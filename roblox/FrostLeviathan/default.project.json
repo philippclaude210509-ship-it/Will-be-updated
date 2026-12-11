@@ -1,0 +1,17 @@
+{
+  "name": "FrostLeviathan",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Leviathan": { "$path": "ReplicatedStorage/Leviathan" }
+    },
+    "ServerScriptService": {
+      "LeviathanServer": { "$path": "ServerScriptService/LeviathanServer.server.luau" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "LeviathanClient": { "$path": "StarterPlayerScripts/LeviathanClient.client.luau" }
+      }
+    }
+  }
+}
