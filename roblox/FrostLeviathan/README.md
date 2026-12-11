@@ -35,6 +35,23 @@ Ein Event auf der Scholle: Eine riesige Eis-Seeschlange schwimmt unter dem klare
 - LocalScript `LeviathanClient` in StarterPlayer → StarterPlayerScripts.
 - Den Inhalt jeweils aus der gleichnamigen Datei kopieren.
 
+## Detailliertes Blender-Modell importieren (empfohlen)
+
+Ohne diesen Schritt baut der Code den Leviathan aus normalen Parts. Das funktioniert, sieht aber einfacher aus. Mit den Blender-Meshes bekommt er Noppen-Platten, einen Flossen-Kamm, geschwungene Barthaare und ein Eis-Geweih wie in der Vorschau.
+
+1. Öffne in Studio den 3D-Importer (**Home → Import 3D**) und wähle `blender/export/FrostLeviathan.fbx`.
+2. Importiere die Datei. Es erscheint ein Model mit 15 MeshParts (`Head_Body`, `Seg_Plate` usw.).
+3. Benenne das Model in `Meshes` um und verschiebe es nach **ReplicatedStorage → Leviathan**.
+4. Drück Play. Der Code findet die Meshes automatisch. Farben und Materialien kommen aus `Config.Colors`.
+
+**Wenn er falsch herum aussieht:**
+- Liegt er auf der Seite oder schwimmt rückwärts, stell `Config.MeshRotation` um, z. B. auf `CFrame.Angles(0, math.pi, 0)`.
+- Das Teil `Calib` ist ein Pfeil zum Prüfen: In Roblox sollte er 1 breit, 2 hoch und 6 lang sein.
+
+Den Installer kannst du jederzeit erneut ausführen. Der Ordner `Meshes` bleibt dabei erhalten.
+
+**Modell ändern:** `blender/build_leviathan.py` baut das ganze Modell per Skript. Danach `blender -b -P build_leviathan.py -- export` ausführen und `export/MeshLayout.luau` nach `ReplicatedStorage/Leviathan/` kopieren. `blender/render_showcase.py` rendert die Showcase-Bilder und das Video.
+
 ## An dein Spiel anschließen (wichtig)
 
 In `Config` gibt es zwei Stellen, die nur du ausfüllen kannst, weil ich dein Eis- und Datensystem nicht kenne:
@@ -71,6 +88,8 @@ Die Sounds sind leer, weil ich keine Sound-IDs prüfen kann.
 | Wie oft er durchbricht | `Breaches` |
 | Belohnungen und Wahrscheinlichkeiten | `Rewards` |
 | Farben | `Colors` |
+| Leuchten (Bloom) | `BloomIntensity` |
+| Mesh-Ausrichtung | `MeshRotation` |
 | Testmodus aus | `StudioTestMode = false` (gilt ohnehin nur in Studio) |
 
 ## Technik

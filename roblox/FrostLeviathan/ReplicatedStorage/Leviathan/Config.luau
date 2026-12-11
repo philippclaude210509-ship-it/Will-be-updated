@@ -43,14 +43,20 @@ Config.BreachLength = 70 -- Abstand zwischen Auftauchen und Eintauchen
 Config.UnderIceDepth = 11 -- wie tief er unter dem Eis schwimmt (sichtbar durch klares Eis)
 
 Config.Colors = {
-	Body = Color3.fromRGB(28, 52, 122),
-	Plate = Color3.fromRGB(118, 186, 240),
-	Belly = Color3.fromRGB(222, 240, 255),
-	Glow = Color3.fromRGB(110, 236, 255),
-	Horn = Color3.fromRGB(176, 230, 255),
-	Eye = Color3.fromRGB(210, 255, 255),
+	Body = Color3.fromRGB(24, 44, 118), -- dunkelblauer Körper
+	Plate = Color3.fromRGB(224, 238, 255), -- weiße Noppen-Platten, Zähne, Flossen
+	Glow = Color3.fromRGB(70, 210, 255), -- Neon: Rückenkristalle, Mähne, Streifen
+	Horn = Color3.fromRGB(150, 215, 255), -- Eis-Geweih (Glas)
+	Eye = Color3.fromRGB(190, 255, 255),
 	Mouth = Color3.fromRGB(60, 200, 255),
+	Whisker = Color3.fromRGB(235, 245, 255),
 }
+
+-- Nur für die Blender-Meshes (Ordner "Meshes"): Falls der Leviathan nach dem Import
+-- gedreht oder verzerrt aussieht, hier korrigieren, z. B. CFrame.Angles(0, math.pi, 0)
+-- (umgedreht) oder CFrame.Angles(-math.pi / 2, 0, 0) (liegt auf der Seite).
+Config.MeshRotation = CFrame.identity
+Config.BloomIntensity = 0.7 -- Leuchten während des Events (0 = aus)
 Config.LightEvery = 6 -- jedes n-te Segment leuchtet (weniger = schöner, mehr = schneller auf Handys)
 
 ------------------------------------------------------------------------

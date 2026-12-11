@@ -84,8 +84,17 @@ local mood = Instance.new("ColorCorrectionEffect")
 mood.Name = "LeviathanMood"
 mood.Parent = Lighting
 
+-- Bloom nur während des Events: lässt Neon-Kristalle, Augen und Maul leuchten wie in den Videos
+local bloom = Instance.new("BloomEffect")
+bloom.Name = "LeviathanBloom"
+bloom.Intensity = 0
+bloom.Size = 30
+bloom.Threshold = 0.95
+bloom.Parent = Lighting
+
 local function setMood(on: boolean)
 	local info = TweenInfo.new(if on then 2 else 3, Enum.EasingStyle.Sine)
+	TweenService:Create(bloom, info, { Intensity = if on then Config.BloomIntensity else 0 }):Play()
 	TweenService:Create(mood, info, {
 		TintColor = if on then Color3.fromRGB(196, 214, 255) else Color3.new(1, 1, 1),
 		Brightness = if on then -0.07 else 0,
