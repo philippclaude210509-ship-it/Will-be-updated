@@ -86,10 +86,12 @@ def to_world(m, p):
 def build_mesh(m):
     rs = rects(m)
     grids = [texel_grid(m, r) for r in rs]
+    extra = slab_quads(m)  # (ecken in Welt-Koordinaten, Farbfeld, gewünschte Normale)
+    grids += [g for _, g, _ in extra]
     # Atlas packen
     for T in (8, 6, 4, 3, 2):
         pad = 2
-        items = sorted(range(len(rs)), key=lambda i: -grids[i].shape[0])
+        items = sorted(range(len(grids)), key=lambda i: -grids[i].shape[0])
         size = 1024
         x = y = shelf = 0
         place, ok = {}, True
@@ -135,7 +137,52 @@ def build_mesh(m):
         verts += quad
         uvs += uv
         faces.append((k, k + 1, k + 2, k + 3))
-    return verts, faces, uvs, img, len(rs)
+    for k2, (quad, g, want_n) in enumerate(extra):
+        px, py = place[len(rs) + k2]
+        h, w = g.shape[:2]
+        uv = [(px / size, 1 - py / size), ((px + w * T) / size, 1 - py / size),
+              ((px + w * T) / size, 1 - (py + h * T) / size), (px / size, 1 - (py + h * T) / size)]
+        v0, v1, v2 = (np.array(q) for q in quad[:3])
+        if np.dot(np.cross(v1 - v0, v2 - v1), want_n) < 0:
+            quad, uv = quad[::-1], uv[::-1]
+        k = len(verts)
+        verts += list(quad)
+        uvs += uv
+        faces.append((k, k + 1, k + 2, k + 3))
+    return verts, faces, uvs, img, len(rs) + len(extra)
+
+
+def slab_quads(m):
+    out = []
+    for sl in m.slabs:
+        (c0, c1), (f0, f1), z0, t = sl["c"], sl["f"], sl["z0"], sl["thick"]
+        pc, ang = sl["pivot_c"], math.radians(sl["angle"])
+        sgn = 1 if (c0 + c1) / 2 < pc else -1  # Ende weg vom Drehpunkt geht nach oben
+
+        def P(c, f, z):
+            dc, dz = c - pc, z - z0
+            a = ang * sgn
+            # Drehung in der (c, z)-Ebene: positives sgn*angle hebt Punkte mit kleinerem c
+            rc = dc * math.cos(a) + dz * math.sin(a)
+            rz = -dc * math.sin(a) + dz * math.cos(a)
+            return to_world(m, (pc + rc, f, z0 + rz))
+
+        w, h = round((c1 - c0) * SUB), round((f1 - f0) * SUB)
+        top = sl["tex"](w, h)
+        edge = np.zeros((SUB, max(w, h), 3)) + np.array([120, 184, 200])
+        ctr = np.mean([P(c, f, z) for c in (c0, c1) for f in (f0, f1) for z in (z0, z0 + t)], axis=0)
+        faces = [
+            ([P(c0, f0, z0 + t), P(c1, f0, z0 + t), P(c1, f1, z0 + t), P(c0, f1, z0 + t)], top),
+            ([P(c0, f0, z0), P(c1, f0, z0), P(c1, f1, z0), P(c0, f1, z0)], top),
+            ([P(c0, f0, z0), P(c1, f0, z0), P(c1, f0, z0 + t), P(c0, f0, z0 + t)], edge[:, :w]),
+            ([P(c0, f1, z0), P(c1, f1, z0), P(c1, f1, z0 + t), P(c0, f1, z0 + t)], edge[:, :w]),
+            ([P(c0, f0, z0), P(c0, f1, z0), P(c0, f1, z0 + t), P(c0, f0, z0 + t)], edge[:, :h]),
+            ([P(c1, f0, z0), P(c1, f1, z0), P(c1, f1, z0 + t), P(c1, f0, z0 + t)], edge[:, :h]),
+        ]
+        for quad, g in faces:
+            n = np.mean(quad, axis=0) - ctr
+            out.append((quad, g, n))
+    return out
 
 
 def export(m):

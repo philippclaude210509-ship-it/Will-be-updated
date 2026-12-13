@@ -137,14 +137,23 @@ def biene():
         m.box((c, c + 1), (2, 3), (7, 9), DARK, front=False, side=False)  # Fühler
         m.box((c, c + 1), (0, 3), (9, 10), DARK, front=False, side=False)
     m.box((7, 9), (16, 18), (6, 7), DARK, front=False, back=False, side=False)  # Stachel
-    # Flügel: schräg nach oben-außen, stufig
-    for i in range(8):
-        zb = 10 + round(i * 3 / 7)
-        for c in (6 - i, 9 + i):
-            if not 0 <= c < 16:
-                continue
-            m.box((c, c + 1), (9, 13), (zb, zb + 2), WING, front=False, back=False, side=False)
+    # Flügel: dünne Platten, schräg nach oben-außen (ca. 25 Grad wie in der Vorlage)
+    m.slab((0, 7.5), (8.5, 13.5), 10, 0.5, 7.5, 25, wing_tex)
+    m.slab((8.5, 16), (8.5, 13.5), 10, 0.5, 8.5, 25, wing_tex)
     return m
+
+
+def wing_tex(w, h):
+    """Pixel-Flügel: hellblaue Fläche, dunklerer Rand, helle Glanzstreifen."""
+    rng = np.random.default_rng(5)
+    base = np.array([[166, 220, 231], [180, 230, 238], [152, 210, 224]])
+    g = base[rng.integers(0, 3, size=(h, w))].astype(float)
+    g[0, :] = g[-1, :] = [122, 188, 205]
+    g[:, 0] = g[:, -1] = [122, 188, 205]
+    for j in range(1, h - 1):  # zwei Glanzstreifen längs
+        if j in (h // 3, h // 3 + 1):
+            g[j, 2:w - 3] = [212, 243, 248]
+    return g
 
 
 # ------------------------------------------------------------------ Frosch

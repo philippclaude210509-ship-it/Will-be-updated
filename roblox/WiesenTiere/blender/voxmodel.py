@@ -51,6 +51,7 @@ class VoxModel:
         self.occ = np.zeros((W, D, H), dtype=np.int32) - 1  # Index der Box je Voxel
         self.boxes = []
         self.decals = {}
+        self.slabs = []
         self.rng = random.Random(seed)
 
     def decal(self, d, c, z, color, f=None):
@@ -69,6 +70,14 @@ class VoxModel:
         self.boxes.append(dict(pal=pal, top=top, front=front, back=back, side=side, over=over or {}))
         self.occ[c[0]:c[1], f[0]:f[1], z[0]:z[1]] = i
         return i
+
+    def slab(self, c, f, z0, thick, pivot_c, angle, tex):
+        """Dünne, schräg gestellte Platte (z. B. Flügel), unabhängig vom Klötzchen-Gitter.
+        c, f: Ausdehnung (von, bis) in Blöcken, z0: Unterkante, thick: Dicke in Blöcken.
+        Gedreht um die Achse entlang f durch (pivot_c, z0); angle > 0 hebt das Ende,
+        das weiter von pivot_c weg liegt. tex(w, h) liefert ein Farbfeld [h][w][3]
+        für Ober-/Unterseite (w entlang c, h entlang f, je SUB pro Block)."""
+        self.slabs.append(dict(c=c, f=f, z0=z0, thick=thick, pivot_c=pivot_c, angle=angle, tex=tex))
 
     def clear(self, c, f, z):
         self.occ[c[0]:c[1], f[0]:f[1], z[0]:z[1]] = -1

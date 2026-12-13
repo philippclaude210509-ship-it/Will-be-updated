@@ -27,7 +27,7 @@ Alles liegt im Ordner `export/`.
 |---|---|---|---|
 | Schaf | 2364 | 308 | 3,5 × 5,25 × 5,5 |
 | Hase | 2286 | 314 | 3,5 × 6,5 × 5,75 |
-| Biene | 970 | 250 | 4 × 3,75 × 4,5 |
+| Biene | 858 + 2 Flügel | 176 | 3,65 × 3,4 × 4,5 |
 | Frosch | 3669 | 406 | 6,25 × 5 × 5 |
 
 Gleich gefärbte, aneinanderliegende Flächen sind zusammengefasst. Deshalb hat jedes Tier nur wenige Hundert Dreiecke und läuft auch auf dem Handy flüssig.
