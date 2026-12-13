@@ -80,8 +80,11 @@ class VoxModel:
         für Ober-/Unterseite (w entlang c, h entlang f, je SUB pro Block)."""
         self.slabs.append(dict(c=c, f=f, z0=z0, thick=thick, pivot_c=pivot_c, angle=angle, tex=tex))
 
-    def beam(self, a, b, thick, pal):
-        """Schräger Balken (z. B. Geweih-Ast) von Punkt a nach b, je (c, f, z) in Blöcken."""
+    def beam(self, a, b, thick, pal, solid=False):
+        """Schräger Balken (z. B. Geweih-Ast) von Punkt a nach b, je (c, f, z) in Blöcken.
+        solid=True: eine einzige Farbe aus der Palette für den ganzen Balken."""
+        if solid:
+            pal = [(self.rng.choices([c for c, _ in pal], [w for _, w in pal])[0], 1)]
         self.beams.append(dict(a=a, b=b, thick=thick, pal=pal))
 
     def clear(self, c, f, z):

@@ -1,15 +1,18 @@
-# Tiere für Polar Sweep (Welt 1 und Welt 2)
+# Tiere für Polar Sweep (Welt 1 bis 3)
 
-Acht Tiere, Block für Block nach deinen Vorlagen (`vorlagen/`) nachgebaut:
+Zwölf Tiere, Block für Block nach deinen Vorlagen (`vorlagen/`) nachgebaut:
 
 - **Welt 1:** Wiesen-Schaf, Wiesen-Hase, Wiesen-Biene, Wiesen-Frosch
 - **Welt 2:** Moos-Fuchs, Pilz-Dachs, Rinden-Hirsch, Wald-Eule
+- **Welt 3:** Quarz-Schildkröte, Saphir-Otter, Kiesel-Krabbe, Prisma-Reiher
 
 Jedes Tier besteht aus einzelnen Klötzchen. Die Farben jedes Klötzchens stammen direkt aus der Vorder-, Seiten- bzw. Rückansicht der Vorlage, mit 2 × 2 Farbfeldern pro Blockseite. Augen und Augenlichter sind als ganze Pixel gesetzt.
 
 ![Vergleich Welt 1](vorschau/Alle_Vergleich.png)
 
 ![Vergleich Welt 2](vorschau/Welt2_Vergleich.png)
+
+![Vergleich Welt 3](vorschau/Welt3_Vergleich.png)
 
 In jedem Paar zeigt die obere Reihe deine Vorlage und die untere Reihe das 3D-Modell.
 
@@ -33,11 +36,20 @@ Alles liegt im Ordner `export/`.
 | Pilz-Dachs | 8997 | 572 | 6,25 × 6,25 × 10,75 |
 | Rinden-Hirsch | 3291 + Geweihäste | 570 | 5,5 × 9,75 × 7,75 |
 | Wald-Eule | 5862 + Schwanzfedern | 642 | 5,6 × 7,75 × 6,1 |
+| Quarz-Schildkröte | 17970 + Kristalle | 528 | 7,9 × 7,75 × 12 |
+| Saphir-Otter | 8642 + Kristalle | 786 | 4,75 × 7,6 × 15,5 |
+| Kiesel-Krabbe | 3194 + Beine, Kristalle | 782 | 8,9 × 5,4 × 5,9 |
+| Prisma-Reiher | 5291 + Federn, Schnabel | 758 | 3,75 × 13,7 × 11,5 |
 
 **Hinweise zu Welt 2:**
 - Der Fuchs sitzt in deiner Vorderansicht, steht aber in der Seiten- und Schrägansicht. Ich habe ihn stehend gebaut. Gesicht und Brust stammen aus der Vorderansicht.
 - Die Geweihäste des Hirsches und die Schwanzfedern der Eule sind schräge Balken statt Treppenstufen, so wie in den Vorlagen.
 - Die Eule sitzt auf ihrem Ast. Der Ast gehört zum Modell.
+
+**Hinweise zu Welt 3:**
+- Die Krabbe ist in deinen Vorlagen schräg von oben fotografiert. Ihre Form ist deshalb nach Maß gebaut. Farben, Augen, Mund und Rillen sind als feste Farben gesetzt und nicht aus dem Bild übernommen.
+- Kristalle, Beine der Krabbe, Barthaare des Otters sowie Federkrone, Schnabel und Federstäbe des Reihers sind schräge Balken.
+- Der Otter steht in der Seitenansicht lang gestreckt. Die Rückansicht der Vorlage ist schräg von oben, deshalb ist sein Rücken einfarbig.
 
 Gleich gefärbte, aneinanderliegende Flächen sind zusammengefasst. Deshalb hat jedes Tier nur wenige Hundert Dreiecke und läuft auch auf dem Handy flüssig.
 

@@ -424,6 +424,270 @@ def eule():
     return m
 
 
+# ---------------- Welt 3 ----------------
+CRYSTAL = [("#cfe8f0", 8), ("#c2e1ec", 2), ("#e2f3f8", 1)]
+CRYSTAL_BLUE = [("#4f9be6", 8), ("#3f8ad8", 2), ("#76b6f0", 1)]
+
+
+def crystal(m, base, tip, thick, pal=CRYSTAL):
+    """Kristall: dicker Schaft von base nach tip plus spitzes Ende."""
+    b, t = np.array(base, float), np.array(tip, float)
+    u = t - b
+    m.beam(tuple(b), tuple(t), thick, pal)
+    m.beam(tuple(t - u * 0.02), tuple(t + u / np.linalg.norm(u) * thick * 0.6), thick * 0.55, pal)
+
+
+SHELL = [("#a9aaa6", 5), ("#b9bab5", 3), ("#9a9b97", 2), ("#c6d3d6", 1)]
+SKIN = [("#5fa59a", 5), ("#4f9488", 3), ("#6fb3a8", 2)]
+TOE = [("#b8c4bf", 3), ("#a9b6b1", 1)]
+PLASTRON = [("#b49a6a", 4), ("#a58b5d", 2), ("#c2a877", 1)]
+
+
+def top_outline(m, c, f, z, color="#6d7270"):
+    """Dunkle Fuge am Rand einer Panzerstufe (Oberseite der Blöcke in Höhe z)."""
+    for ci in range(c[0], c[1]):
+        for fi in range(f[0], f[1]):
+            if ci in (c[0], c[1] - 1) or fi in (f[0], f[1] - 1):
+                m.decal("top", ci, z, color, f=fi)
+
+
+def schildkroete():
+    m = mk("QuarzSchildkroete", "schildkroete", 30, 48, 31,
+           front=(117, 527, 10, 9.6), side=(510, 520, 9.6), back=(129.5, 947, 10.2, 9.8),
+           crops=[(105, 225, 450, 540), (500, 220, 985, 530), (105, 625, 460, 960), (535, 595, 965, 965)])
+    # Beine mit hellen Zehen
+    for c in ((1, 9), (21, 29)):
+        m.box(c, (12, 20), (2, 12), SKIN, back=False)
+        m.box(c, (11, 20), (0, 2), TOE, back=False)
+        m.box(c, (32, 41), (2, 10), SKIN, top="side", back=False)
+        m.box(c, (31, 41), (0, 2), TOE, back=False)
+    # Körper unter dem Panzer, Bauchpanzer
+    m.box((6, 24), (14, 40), (5, 9), SKIN)
+    m.box((3, 27), (12, 41), (7, 11), PLASTRON, top="side")
+    # Panzer: Rand und gestufte Kuppel
+    m.box((0, 30), (13, 43), (11, 16), SHELL)
+    m.box((1, 29), (12, 42), (16, 20), SHELL)
+    m.box((3, 27), (13, 41), (20, 23), SHELL)
+    m.box((6, 24), (16, 38), (23, 25), SHELL)
+    m.box((10, 20), (20, 32), (25, 28), SHELL)
+    for c, f, z in (((0, 30), (13, 43), 15), ((1, 29), (12, 42), 19), ((3, 27), (13, 41), 22),
+                    ((6, 24), (16, 38), 24), ((10, 20), (20, 32), 27)):
+        top_outline(m, c, f, z)
+    for f in range(20, 32):  # Mittellinie quer über die obere Platte
+        if f == 26:
+            for c in range(10, 20):
+                m.decal("top", c, 27, "#6d7270", f=f)
+    # Schwanz
+    m.box((13, 17), (40, 45), (9, 13), SKIN, top="side")
+    m.box((14, 16), (45, 48), (10, 12), SKIN, top="side")
+    # Hals und Kopf
+    m.box((11, 19), (8, 16), (10, 17), SKIN, top="side")
+    m.box((10, 20), (0, 11), (11, 20), SKIN, top="side")
+    # Quarz-Kristalle links und rechts auf dem Panzer
+    for s in (1, -1):
+        cx = 15 + s * 10.5
+        crystal(m, (cx - s * 1.0, 19, 21), (cx + s * 2.0, 17, 27.5), 3.4)
+        crystal(m, (cx + s * 0.5, 22, 20), (cx + s * 3.8, 21, 23.5), 2.2)
+        crystal(m, (cx - s * 1.0, 33, 21), (cx + s * 2.0, 35.5, 28.5), 3.6)
+        crystal(m, (cx + s * 0.5, 30, 20), (cx + s * 3.8, 30, 23.5), 2.2)
+    return m
+
+
+OTTER = [("#8a6448", 5), ("#7d5940", 3), ("#966f52", 2)]
+OTTER_CREAM = [("#e2cfae", 4), ("#d6c19e", 2), ("#ecdcc0", 1)]
+OTTER_PAW = [("#6a4a35", 3), ("#5c3f2d", 2)]
+WHISKER = [("#7cc4f0", 3), ("#5aaee8", 2)]
+OTTER_BODY = [(8.7, 21.3), (12.7, 25.5), (17.5, 19.8), (40, 19.3), (40, 7.1), (16, 7.1), (15.5, 8.7)]
+OTTER_TAIL = [(39, 19.3), (47, 15.5), (53, 10), (61.5, 8.4), (61.5, 5), (53, 5), (47, 5.5), (39, 7.1)]
+OTTER_CRYSTALS = [(18.9, 21, 2.2), (23.3, 23.8, 2.6), (27.8, 24, 2.6), (32.2, 26.6, 3.2), (36.7, 22.4, 2.6),
+                  (39.7, 18.8, 2.0), (43.3, 16, 2.0), (47.5, 12.4, 1.8), (51.4, 9.9, 1.5), (54.7, 8.8, 1.3),
+                  (58.1, 7.9, 1.2)]
+
+
+def otter():
+    m = mk("SaphirOtter", "otter", 16, 62, 30,
+           front=(160.5, 499, 9), side=(430, 499, 9), back=(160.5, 499, 9),
+           crops=[(125, 225, 345, 505), (420, 225, 990, 505), (120, 575, 380, 995), (435, 600, 975, 940)])
+    kw = dict(back=False)
+    # Beine mit Pfoten
+    for c in ((0, 5), (11, 16)):
+        m.box(c, (15, 21), (2, 14), OTTER, **kw)
+        m.box(c, (12, 21), (0, 2), OTTER_PAW, top="side", **kw)
+        m.box(c, (31, 40), (2, 14), OTTER, **kw)
+        m.box(c, (29, 40), (0, 2), OTTER_PAW, top="side", **kw)
+    # Hals, Körper und Schwanz als grobe Blockstufen wie in der Vorlage
+    m.box((3, 13), (8, 13), (15, 24), OTTER, **kw)
+    m.box((3, 13), (11, 16), (9, 21), OTTER, **kw)
+    m.box((1, 15), (15, 40), (7, 20), OTTER, **kw)
+    m.box((4, 12), (40, 47), (7, 16), OTTER, **kw)
+    m.box((5, 11), (47, 54), (5, 11), OTTER, top="side", **kw)
+    m.box((6, 10), (54, 62), (5, 8), OTTER, top="side", **kw)
+    # Kopf, Schnauze, Ohren
+    m.box((2, 14), (2, 12), (19, 28), OTTER, **kw)
+    m.box((4, 12), (0, 4), (17, 24), OTTER_CREAM, top="side", **kw)
+    sym(m, (0, 2), (9, 12), (24, 27), OTTER, top="side", **kw)
+    # Saphir auf der Stirn und Kristalle auf dem Rücken
+    crystal(m, (8, 3.5, 27.5), (8, 3.5, 29.2), 2.2, CRYSTAL_BLUE)
+    for f, ztop, t in OTTER_CRYSTALS:
+        zb = max(z for z in range(m.H) if m.occ[8, int(f), z] >= 0) + 0.6
+        crystal(m, (8, f, zb), (8, f + 0.3, max(ztop - t * 0.6, zb + 0.8)), t, CRYSTAL_BLUE)
+    # seitliche Kristalle im großen Büschel auf dem Rücken
+    for c, f, h, t, tilt in ((5.2, 30, 4.5, 2.6, -1.5), (10.8, 30, 4.5, 2.6, 1.5), (5.5, 25.5, 2.5, 2.0, -1),
+                             (10.5, 26, 2.5, 2.0, 1), (6, 34.5, 2.5, 1.8, -1), (10, 34, 2.8, 1.8, 1)):
+        crystal(m, (c, f, 20.4), (c + tilt, f, 20.4 + h), t, CRYSTAL_BLUE)
+    # blaue Saphir-Punkte auf dem Rücken
+    rnd = np.random.default_rng(7)
+    for _ in range(14):
+        c, f = int(rnd.integers(1, 15)), int(rnd.integers(16, 40))
+        m.decal("top", c, 19, "#5aa8ea" if rnd.random() < 0.6 else "#3f8bdc", f=f)
+    # Barthaare: dünne hellblaue Striche seitlich an der Schnauze
+    for s in (1, -1):
+        x0 = 8 + s * 4
+        for dz, dc in ((22.5, 5.5), (21.3, 5.0), (20.2, 4.2)):
+            m.beam((x0, 2.5, dz), (x0 + s * dc, 2.5, dz + (0.3 if dz > 22 else -0.6)), 0.45, WHISKER)
+    return m
+
+
+STONE = [("#a3a7ab", 5), ("#b4b8bb", 3), ("#9a9ea2", 2)]
+STONE_DARK = [("#7b7f83", 3), ("#6f7377", 2)]
+CRAB_TAN = [("#c9bfa9", 4), ("#bcb19a", 2)]
+EYE_BLACK = [("#1f2226", 1)]
+
+
+def krabbe():
+    # Die Vorlage ist leicht von oben fotografiert: Form nach Maß, Farben aus der Palette,
+    # Gesicht (Augen, Mund, Bauchplatte) Pixel für Pixel als feste Farben.
+    m = mk("KieselKrabbe", "krabbe", 36, 22, 22,
+           front=(10.3, 456, 11.1), side=(10.3, 456, 11.1), back=(66.2, 892.5, 11.1),
+           crops=[(60, 225, 485, 545), (530, 230, 960, 535), (60, 630, 485, 935), (535, 610, 985, 965)])
+    kw = dict(front=False, back=False, side=False)
+    D = "#6f7377"
+    # Bauchplatte und Körper
+    m.box((12, 24), (6, 18), (5, 8), CRAB_TAN, **kw)
+    m.box((9, 27), (5, 19), (8, 14), STONE, **kw)
+    m.box((8, 28), (6, 18), (8, 13), STONE, **kw)
+    m.box((7, 29), (7, 17), (9, 12), STONE, **kw)
+    m.box((10, 26), (6, 18), (14, 15), STONE, **kw)
+    m.box((12, 24), (7, 17), (15, 16), STONE, **kw)
+    # Rillen rundum
+    for z in (10, 12):
+        for c in range(7, 29):
+            for d_ in ("front", "back"):
+                try:
+                    m.decal(d_, c, z, D)
+                except StopIteration:
+                    pass
+    for (c0, c1), (f0, f1), z in (((7, 29), (7, 17), 10), ((8, 28), (6, 18), 12)):
+        for f in range(f0, f1):
+            m.decal("cneg", c0, z, D, f=f)
+            m.decal("cpos", c1 - 1, z, D, f=f)
+    # Mund und Bauchplatte vorne
+    for c in range(15, 21):
+        m.decal("front", c, 9, "#2c2f33", f=5)
+    m.decal("front", 14, 9, "#2c2f33", f=5)
+    m.decal("front", 21, 9, "#2c2f33", f=5)
+    for c in range(14, 22):
+        for z in (5, 6, 7):
+            if not (17 <= c <= 18 and z == 7) and not (c in (14, 21) and z == 5):
+                m.decal("front", c, z, "#cfc5af" if (c + z) % 3 else "#c2b79f", f=6)
+    for c in range(14, 22):
+        m.decal("front", c, 8, "#cfc5af", f=5)
+    m.decal("front", 17, 8, "#9fa3a7", f=5)
+    m.decal("front", 18, 8, "#9fa3a7", f=5)
+    # Augen auf Stielen
+    for c in ((13, 15), (21, 23)):
+        m.box(c, (4, 6), (12, 15), CRAB_TAN, **kw)
+        m.box(c, (4, 6), (15, 18), EYE_BLACK, **kw)
+        m.decal("front", c[0] + (1 if c[0] == 13 else 0), 17, "#f2f2f2", f=4)
+    # Scheren mit Armen
+    def claws(s):
+        def C(a, b):
+            return (a, b) if s > 0 else (36 - b, 36 - a)
+        m.box(C(8, 12), (3, 7), (5, 8), STONE, **kw)
+        m.box(C(3, 10), (0, 6), (2, 9), STONE, **kw)
+        m.box(C(10, 15), (0, 2), (2, 4), STONE, **kw)
+        m.box(C(10, 14), (0, 2), (6, 8), STONE, **kw)
+    claws(1)
+    claws(-1)
+    # Beine: je vier pro Seite, aufgefächert
+    for f, df in ((8, -2.2), (11.3, -0.8), (14.6, 0.8), (17.9, 2.2)):
+        for s in (1, -1):
+            def P(c, ff, z):
+                return (c if s > 0 else 36 - c, ff, z)
+            knee = (3.0, f + df * 1.4, 12.5)
+            foot = (1.4, f + df * 2.0, 1.6)
+            m.beam(P(8.5, f, 10.5), P(*knee), 2.6, STONE)
+            m.beam(P(knee[0], knee[1], knee[2] + 0.9), P(*foot), 2.4, STONE)
+            m.beam(P(foot[0], foot[1], 2.0), P(foot[0], foot[1], 0), 2.45, STONE_DARK)
+    # Kristalle
+    for base, tip, t in (((12.5, 9, 15.5), (11.5, 8.5, 19.0), 2.0), ((14, 8, 15.5), (14.3, 7.8, 16.8), 1.1),
+                         ((11.2, 10.5, 14.6), (10.4, 10.5, 16.8), 1.3), ((23.5, 9, 15.5), (24.8, 8.5, 20.0), 2.2),
+                         ((21.8, 9.5, 15.5), (21, 9, 18.0), 1.5), ((25, 10.5, 14.6), (26, 10.5, 17.0), 1.2),
+                         ((22.5, 7.5, 15.5), (22.5, 7.3, 16.6), 1.0), ((6, 2.5, 8.6), (6, 2.5, 10.0), 1.4),
+                         ((3, 1, 5.0), (2.2, 0.6, 5.2), 1.1)):
+        crystal(m, base, tip, t)
+    return m
+
+
+PRISM = [("#d9eef5", 4), ("#c3e3ef", 3), ("#e7f2f8", 2), ("#c8c3ea", 1), ("#f0dbe8", 1)]
+PRISM_ROD = [("#e4f0f8", 3), ("#cfc7f0", 2), ("#f3d6e6", 2), ("#bfe6ef", 2), ("#d6ecd9", 1)]
+HERON_LEG = [("#93b8cb", 3), ("#86acc1", 2)]
+HERON_KNEE = [("#6f93ab", 1)]
+HERON_BEAK = [("#e2a646", 4), ("#eab55c", 2)]
+HERON_BEAK_TIP = [("#f1d9a8", 1)]
+HERON_BODY = [(19, 35), (22, 36.5), (34, 33.5), (40, 26), (36, 20.5), (20, 19.5)]
+HERON_WING = [(20, 34), (23, 36.5), (36, 31.5), (46, 17), (40.5, 16.5), (30, 22), (21, 23.5)]
+
+
+def reiher():
+    m = mk("PrismaReiher", "reiher", 15, 47, 55,
+           front=(228, 525, 7), side=(560, 529, 7), back=(228.8, 974, 7.5),
+           crops=[(200, 140, 360, 535), (525, 140, 900, 535), (185, 560, 385, 985), (580, 580, 880, 985)])
+    # Beine mit Kniegelenk und Zehen
+    for c in ((3, 5), (10, 12)):
+        m.box(c, (24, 26), (2, 20), HERON_LEG, top="side")
+        m.box(c, (24, 26), (13, 15), HERON_KNEE, front=False, back=False, side=False)
+        m.box(c, (23, 27), (0, 2), HERON_LEG, top="side")
+        cx = (c[0] + c[1]) / 2
+        for tc, tf in ((cx - 2.6, 20.5), (cx, 19.5), (cx + 2.6, 20.5), (cx, 29)):
+            m.beam((cx, 25, 0.6), (tc, tf, 0.5), 1.0, HERON_LEG)
+    # Körper und angelegte Flügel (Umriss aus der Seitenansicht)
+    for f in range(m.D):
+        for z in range(m.H):
+            p = (f + 0.5, z + 0.5)
+            if inside(HERON_BODY, *p):
+                m.box((2, 13), (f, f + 1), (z, z + 1), PRISM, top="side")
+            if inside(HERON_WING, *p):
+                sym(m, (0, 2), (f, f + 1), (z, z + 1), PRISM, top="side")
+                if m.occ[7, f, z] < 0:
+                    m.box((2, 13), (f, f + 1), (z, z + 1), PRISM, top="side")
+    # S-förmiger Hals
+    m.box((6, 9), (14, 19), (30, 37), PRISM, top="side")
+    m.box((6, 9), (13, 18), (36, 41), PRISM, top="side")
+    m.box((6, 9), (15, 20), (40, 44), PRISM, top="side")
+    # Kopf
+    m.box((4, 11), (11, 19), (43, 50), PRISM, top="side")
+    # Schnabel: oben lang und hell an der Spitze, unten kürzer
+    m.beam((7.5, 11.5, 44.6), (7.5, 2.5, 43.7), 2.0, HERON_BEAK, solid=True)
+    m.beam((7.5, 11.5, 43.3), (7.5, 3.0, 42.9), 1.5, HERON_BEAK, solid=True)
+    m.beam((7.5, 2.8, 43.6), (7.5, 0.0, 43.3), 1.1, HERON_BEAK_TIP, solid=True)
+    # Federkrone
+    for a, b, t in (((7.5, 15, 49.5), (7.5, 13.2, 54.5), 1.3), ((7.5, 17, 49.5), (7.5, 24.5, 53.5), 1.2),
+                    ((6.5, 18, 48.5), (5.5, 26.5, 47.3), 1.1), ((8.5, 18, 49), (9.5, 26, 50.3), 1.1),
+                    ((5, 16, 49.5), (3.8, 20.5, 52), 1.0), ((10, 16, 49.5), (11.2, 20.5, 52), 1.0)):
+        m.beam(a, b, t, PRISM_ROD, solid=True)
+    # hängende Brustfedern
+    for c, z1 in ((5.2, 25), (6.6, 23.5), (8.4, 23.5), (9.8, 25)):
+        m.beam((c, 14.8, 33), (c, 14.0, z1), 0.9, PRISM, solid=True)
+    # Prisma-Federstäbe auf dem Rücken und an den Schultern
+    for a, b in (((3, 27, 34.5), (2.5, 33.5, 39.5)), ((12, 27, 34.5), (12.5, 33.5, 39.5)),
+                 ((7.5, 28, 34.5), (7.5, 37.5, 38.5)), ((4, 30, 33), (3.5, 40.5, 34)),
+                 ((11, 30, 33), (11.5, 40.5, 34)), ((2.5, 22, 35), (1.6, 20.5, 37.3)),
+                 ((12.5, 22, 35), (13.4, 20.5, 37.3))):
+        m.beam(a, b, 1.2, PRISM_ROD, solid=True)
+    return m
+
+
 ANIMALS = {
     "WiesenSchaf": schaf,
     "WiesenHase": hase,
@@ -433,4 +697,8 @@ ANIMALS = {
     "PilzDachs": dachs,
     "RindenHirsch": hirsch,
     "WaldEule": eule,
+    "QuarzSchildkroete": schildkroete,
+    "SaphirOtter": otter,
+    "KieselKrabbe": krabbe,
+    "PrismaReiher": reiher,
 }
