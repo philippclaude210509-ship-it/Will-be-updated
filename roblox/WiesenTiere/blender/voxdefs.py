@@ -189,9 +189,248 @@ def frosch():
     return m
 
 
+# ================================================================== Welt 2
+# ------------------------------------------------------------------ Moos-Fuchs
+ORANGE = [("#d8733b", 5), ("#cb6833", 2), ("#e2834b", 2)]
+CREAM = [("#ead9c0", 4), ("#e2cfb3", 2), ("#f1e4d0", 1)]
+PAW = [("#5b3a2c", 3), ("#4b3025", 2)]
+MOSS = [("#7aa843", 4), ("#6b9838", 2), ("#8dbb52", 2)]
+MUSH_CAP = [("#b98f72", 3), ("#a97f63", 2)]
+MUSH_STEM = [("#eadfcf", 1)]
+
+
+def fuchs():
+    m = mk("MoosFuchs", "fuchs", 18, 39, 28,
+           front=(175.8, 519.3, 11.82), side=(512.2, 519, 12.18, 11.84), back=(175.3, 955, 12.9, 13.3),
+           crops=[(165, 190, 410, 530), (500, 190, 990, 530), (165, 585, 410, 975), (565, 595, 955, 955)])
+    kw = dict(back=False)
+    # Beine: Pfoten, Unterschenkel, Schulter / Keule
+    for c in ((4, 7), (11, 14)):
+        m.box(c, (8, 12), (0, 2), PAW, front=False, **kw)
+        m.box(c, (9, 12), (2, 6), ORANGE, front=False, **kw)
+        m.box(c, (19, 23), (0, 2), PAW, front=False, **kw)
+        m.box(c, (19, 22), (2, 5), ORANGE, front=False, **kw)
+    sym(m, (3, 7), (9, 13), (5, 10), ORANGE, front=False, **kw)
+    sym(m, (3, 7), (18, 24), (4, 11), ORANGE, front=False, **kw)
+    # Körper (Moos oben aus der Seitenansicht) und Brust
+    m.box((4, 14), (8, 24), (6, 15), ORANGE, top="side", front=False, **kw)
+    m.box((5, 13), (6, 8), (6, 13), CREAM, **kw)
+    # Schwanz in drei Stücken nach hinten unten, Spitze hell
+    m.box((6, 12), (24, 28), (7, 14), ORANGE, top="side", front=False, **kw)
+    m.box((6, 12), (28, 32), (4, 12), ORANGE, top="side", front=False, **kw)
+    m.box((6, 12), (32, 38), (3, 8), CREAM, top="side", front=False, **kw)
+    # Kopf mit Moos-Kappe, Wangenfell, Schnauze, Nase
+    m.box((3, 15), (4, 13), (13, 22), ORANGE, top="side")
+    sym(m, (1, 3), (5, 9), (14, 16), CREAM, **kw)
+    m.box((6, 12), (0, 4), (13, 17), CREAM, top="side", **kw)
+    # Ohren mit dunklen Spitzen
+    sym(m, (2, 6), (7, 10), (22, 24), ORANGE)
+    sym(m, (2, 5), (8, 10), (24, 25), ORANGE)
+    sym(m, (2, 4), (8, 10), (25, 27), PAW)
+    # Pilze auf dem Rücken
+    for c in (6, 11):
+        m.box((c, c + 1), (21, 22), (15, 16), MUSH_STEM, front=False, side=False, **kw)
+        m.box((c - 1, c + 2), (20, 23), (16, 17), MUSH_CAP, front=False, side=False, **kw)
+    # Moos-Sprossen
+    for c, f, z in ((8, 6, 22), (9, 6, 23), (5, 14, 15), (13, 17, 15), (9, 15, 15), (10, 16, 16),
+                    (8, 30, 11), (10, 34, 8), (11, 35, 9)):
+        m.box((c, c + 1), (f, f + 1), (z, z + 1), MOSS, front=False, side=False, **kw)
+    return m
+
+
+# ------------------------------------------------------------------ Pilz-Dachs
+GRAY = [("#4b5059", 5), ("#42464f", 2), ("#565b64", 2)]
+DIRT = [("#5e432c", 5), ("#6b4d33", 2), ("#53412b", 2), ("#5a6a2e", 1)]
+WHITE = [("#e8e1d5", 4), ("#ddd5c7", 2)]
+CLAW = [("#26272b", 1)]
+RED = [("#d6453a", 6), ("#c43a31", 2), ("#e05a4d", 1), ("#f3ede4", 1)]
+GRASS = [("#7c9a3a", 3), ("#6a8a31", 2)]
+
+
+def mushroom(m, c, f, z, w, big=False):
+    """Fliegenpilz: Stiel (1-2 breit) und roter Hut mit weißen Punkten."""
+    sc = (c + w // 2 - (1 if big else 0), c + w // 2 + 1)
+    sf = (f + w // 2 - (1 if big else 0), f + w // 2 + 1)
+    kw = dict(front=False, back=False, side=False)
+    m.box(sc, sf, (z, z + 2), MUSH_STEM, **kw)
+    m.box((c, c + w), (f, f + w), (z + 2, z + 4), RED, **kw)
+    if big:
+        m.box((c + 1, c + w - 1), (f + 1, f + w - 1), (z + 4, z + 5), RED, **kw)
+    for dc, df in ((1, 1), (w - 2, w - 2), (w - 2, 1)):
+        top = z + (5 if big else 4)
+        cc, ff = c + dc, f + df
+        if m.occ[cc, ff, top - 1] >= 0:
+            m.decal("top", cc, top - 1, "#f3ede4", f=ff)
+
+
+def dachs():
+    m = mk("PilzDachs", "dachs", 25, 43, 26,
+           front=(119.2, 510, 11.4), side=(485.8, 510, 11.52, 11.4), back=(119.2, 940, 11.4),
+           crops=[(105, 210, 400, 530), (475, 210, 985, 520), (110, 615, 405, 955), (510, 590, 955, 960)])
+    kw = dict(back=False)
+    # Beine mit Krallen
+    for c in ((4, 9), (16, 21)):
+        for f in ((15, 20), (30, 36)):
+            m.box(c, f, (0, 5), GRAY, **kw)
+            for k in range(3):
+                cc = c[0] + k * 2
+                m.box((cc, cc + 1), (f[0] - 1, f[0]), (0, 1), CLAW, front=False, side=False, **kw)
+    # Körper: unten grau, oben Erde mit Moos; hinten abfallend
+    for f, ztop in (((15, 34), 20), ((34, 36), 17), ((36, 38), 14)):
+        m.box((3, 22), f, (5, 11), GRAY, top="side", **kw)
+        m.box((3, 22), f, (11, ztop), DIRT, top="side", **kw)
+    # Schwanz
+    m.box((10, 15), (38, 41), (8, 12), GRAY, **kw)
+    m.box((11, 14), (41, 43), (7, 10), GRAY, **kw)
+    # Kopf, Schnauze, Ohren
+    m.box((5, 20), (5, 15), (7, 19), GRAY, top="side", **kw)
+    m.box((10, 15), (0, 5), (8, 13), WHITE, top="side", **kw)
+    sym(m, (6, 9), (9, 11), (19, 21), WHITE, **kw)
+    # Pilze
+    mushroom(m, 6, 24, 20, 6, big=True)
+    mushroom(m, 15, 18, 20, 4)
+    for c in (0, 21):
+        m.box((c + (2 if c == 0 else 1), c + (3 if c == 0 else 2)), (23, 25), (13, 15), MUSH_STEM, side=False, **kw)
+        m.box((c, c + 4), (22, 26), (15, 17), RED, side=False, **kw)
+    # Gras-Sprossen
+    for c, f, z in ((6, 17, 20), (7, 18, 20), (14, 16, 20), (15, 29, 20), (10, 31, 20), (18, 33, 20), (4, 27, 20)):
+        m.box((c, c + 1), (f, f + 1), (z, z + 2 if c % 2 else z + 1), GRASS, front=False, side=False, **kw)
+    return m
+
+
+# ------------------------------------------------------------------ Rinden-Hirsch
+BARK = [("#6b4c36", 5), ("#5d4230", 2), ("#7a5a41", 2), ("#4f3828", 1)]
+DEER_CREAM = [("#d8ccb0", 4), ("#cbbd9f", 2), ("#e3d9c1", 1)]
+HOOF2 = [("#2f241e", 1)]
+ANTLER = [("#5c4a33", 5), ("#4e3f2c", 2), ("#66523a", 2), ("#6f8f3e", 1)]
+LEAF = [("#8db454", 3), ("#7aa346", 2), ("#a2c766", 1)]
+
+# Linkes Geweih als schräge Äste: (Spalte, Tiefe, Höhe) von -> bis, abgelesen aus Vorder- und Seitenansicht
+ANTLER_BEAMS = [((10.0, 9.5, 29.5), (6.5, 11.5, 33.8)),   # Hauptast unten
+                ((6.5, 11.5, 33.8), (3.8, 13.5, 38.0)),   # Hauptast oben
+                ((8.0, 10.5, 31.8), (8.6, 8.0, 35.2)),    # vorderer Spross
+                ((5.8, 12.0, 34.6), (2.0, 12.0, 32.0)),   # äußerer unterer Spross
+                ((4.6, 13.0, 36.2), (1.4, 13.0, 36.8)),   # äußerer oberer Spross
+                ((5.4, 12.6, 35.6), (7.6, 13.0, 37.6))]   # innerer oberer Spross
+ANTLER_LEAVES = [(8.6, 8.0, 35.2), (2.0, 12.0, 32.0), (1.4, 13.0, 36.8), (7.6, 13.0, 37.6), (3.8, 13.5, 38.0)]
+
+
+def hirsch():
+    m = mk("RindenHirsch", "hirsch", 23, 32, 38,
+           front=(159.0, 537, 9.78), side=(563.5, 537, 9.78), back=(159.0, 960, 9.78),
+           crops=[(150, 160, 395, 545), (555, 160, 890, 545), (150, 570, 395, 980), (600, 570, 875, 980)])
+    kw = dict(back=False)
+    # Beine mit Hufen
+    for c in ((7, 10), (13, 16)):
+        m.box(c, (13, 16), (1, 11), BARK, **kw)
+        m.box(c, (13, 16), (0, 1), HOOF2, **kw)
+        m.box(c, (27, 30), (1, 8), BARK, **kw)
+        m.box(c, (27, 30), (0, 1), HOOF2, **kw)
+        m.box(c, (24, 29), (7, 12), BARK, **kw)
+    # Körper, Brust (Latz), Hals
+    m.box((6, 17), (11, 30), (11, 21), BARK, top="side", **kw)
+    m.box((8, 15), (8, 11), (12, 21), DEER_CREAM, **kw)
+    m.box((8, 15), (8, 13), (19, 24), BARK, **kw)
+    # Schwanz
+    m.box((10, 13), (29, 32), (18, 22), DEER_CREAM, top="side", **kw)
+    for c in range(9, 14):  # heller Spiegel am Hinterteil
+        for z in range(14, 19):
+            m.decal("back", c, z, "#d6c9ab" if (c + z) % 3 else "#cbbd9f")
+    # Kopf, Schnauze, Ohren
+    m.box((8, 15), (5, 11), (22, 30), BARK, top="side", **kw)
+    m.box((9, 14), (1, 5), (22, 26), BARK, top="side", **kw)
+    sym(m, (4, 8), (9, 11), (26, 29), BARK, **kw)
+    # Geweih: schräge Äste mit Blättern an den Spitzen (beide Seiten gespiegelt)
+    def mir(p):
+        return (m.W - p[0], p[1], p[2])
+    for a, b in ANTLER_BEAMS:
+        m.beam(a, b, 1.4, ANTLER)
+        m.beam(mir(a), mir(b), 1.4, ANTLER)
+    for p in ANTLER_LEAVES:
+        for q in (p, mir(p)):
+            m.beam((q[0] - 0.9, q[1], q[2]), (q[0] + 0.9, q[1], q[2]), 1.8, LEAF)
+    # Zweige mit Blättern an den Schultern
+    for c, f, z, pal in ((5, 13, 18, ANTLER), (4, 13, 19, LEAF), (5, 12, 20, LEAF), (4, 14, 17, LEAF)):
+        for cc in (c, m.W - 1 - c):
+            m.box((cc, cc + 1), (f, f + 1), (z, z + 1), pal, front=False, side=False, **kw)
+    return m
+
+
+OWL = [("#8a6a4f", 5), ("#7a5a41", 3), ("#9a7a5c", 2)]
+OWL_CREAM = [("#dccbaf", 4), ("#cfbb9c", 2), ("#e6d8bf", 1)]
+OWL_DARK = [("#4a3628", 3), ("#3d2c20", 2)]
+WOOD = [("#a07c4c", 4), ("#8f6d42", 2), ("#b08a56", 2)]
+FOOT = [("#e1b22f", 4), ("#d29f22", 2)]
+TALON = [("#5a4a3c", 1)]
+BEAK = [("#7d6450", 3), ("#6e5644", 1)]
+TAIL = [("#6e5240", 3), ("#5f4535", 2), ("#7d5f49", 1)]
+# Flügel in der Seitenansicht als Vieleck (Tiefe f, Höhe z)
+LEAF_DARK = [("#4f7a2c", 3), ("#5e8a35", 2)]
+OWL_WING = [(5, 15.3), (11.2, 19.2), (15.7, 18.6), (21, 7.2), (16.4, 5.1), (12.1, 6.6), (7.9, 8.4)]
+
+
+def inside(poly, x, y):
+    hit = False
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i], poly[i - 1]
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            hit = not hit
+    return hit
+
+
+def eule():
+    m = mk("WaldEule", "eule", 22, 25, 32,
+           front=(154.3, 548.5, 10.9, 10.88), side=(626.1, 543.3, 10.9, 10.88), back=(154.3, 954.5, 10.9, 10.88),
+           crops=[(140, 195, 410, 560), (615, 195, 915, 560), (140, 600, 410, 975), (605, 600, 905, 975)])
+    # Ast
+    m.box((2, 20), (6, 13), (0, 3), WOOD, top="side")
+    # Füße mit Krallen, die vorne über den Ast hängen
+    for c in ((5, 9), (13, 17)):
+        m.box(c, (6, 12), (3, 4), FOOT, top="side")
+    for tc in (5, 8, 13, 16):
+        m.box((tc, tc + 1), (5, 6), (2, 3), FOOT)
+        m.box((tc, tc + 1), (5, 6), (1, 2), TALON)
+    # Bauchunterseite / Beine
+    m.box((5, 17), (7, 13), (4, 5), OWL_DARK)
+    # Körper (vorne gewölbt)
+    for (z0, z1), f0 in (((5, 7), 6), ((7, 9), 4), ((9, 11), 3), ((11, 17), 2), ((17, 19), 3)):
+        cc = (5, 17) if z0 == 5 else (4, 18)
+        m.box(cc, (f0, 15), (z0, z1), OWL, top="side")
+    # Kopf
+    m.box((3, 19), (1, 16), (19, 26), OWL, top="side")
+    m.box((3, 19), (2, 15), (26, 27), OWL, top="side")
+    m.box((4, 18), (3, 15), (27, 28), OWL, top="side")
+    m.box((7, 15), (7, 14), (28, 29), OWL, top="side")
+    # Federohren
+    sym(m, (2, 7), (4, 9), (28, 29), OWL, top="side")
+    sym(m, (3, 6), (5, 9), (29, 30), OWL, top="side")
+    sym(m, (2, 4), (5, 9), (30, 31), OWL, top="side")
+    # Schnabel
+    m.box((10, 12), (0, 1), (18, 22), BEAK, top="side")
+    # Flügel (Treppenform aus der Seitenansicht), außen mit Moos
+    for f in range(m.D):
+        for z in range(m.H):
+            if inside(OWL_WING, f + 0.5, z + 0.5):
+                sym(m, (1, 4), (f, f + 1), (z, z + 1), OWL, top="side")
+    # dünne Blätter außen am Flügel
+    for (a, b) in (((0.9, 10.5, 18.0), (0.2, 11.5, 13.0)), ((0.9, 12.5, 16.0), (0.1, 13.5, 11.5))):
+        for mir in (False, True):
+            pa = (m.W - a[0], a[1], a[2]) if mir else a
+            pb = (m.W - b[0], b[1], b[2]) if mir else b
+            m.beam(pa, pb, 0.6, LEAF_DARK)
+    # Schwanzfedern (schräg nach hinten unten)
+    for c in (9.6, 11.0, 12.4):
+        m.beam((c, 17.0, 7.2), (c, 23.6 + (c - 11) * 0.3, 2.2), 1.4, TAIL)
+    return m
+
+
 ANIMALS = {
     "WiesenSchaf": schaf,
     "WiesenHase": hase,
     "WiesenBiene": biene,
     "WiesenFrosch": frosch,
+    "MoosFuchs": fuchs,
+    "PilzDachs": dachs,
+    "RindenHirsch": hirsch,
+    "WaldEule": eule,
 }

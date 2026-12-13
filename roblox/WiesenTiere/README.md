@@ -1,15 +1,15 @@
-# Wiesen-Tiere für Polar Sweep (Welt 1)
+# Tiere für Polar Sweep (Welt 1 und Welt 2)
 
-Vier Tiere, Block für Block nach deinen Vorlagen (`vorlagen/`) nachgebaut:
+Acht Tiere, Block für Block nach deinen Vorlagen (`vorlagen/`) nachgebaut:
 
-- Wiesen-Schaf
-- Wiesen-Hase
-- Wiesen-Biene
-- Wiesen-Frosch
+- **Welt 1:** Wiesen-Schaf, Wiesen-Hase, Wiesen-Biene, Wiesen-Frosch
+- **Welt 2:** Moos-Fuchs, Pilz-Dachs, Rinden-Hirsch, Wald-Eule
 
 Jedes Tier besteht aus einzelnen Klötzchen. Die Farben jedes Klötzchens stammen direkt aus der Vorder-, Seiten- bzw. Rückansicht der Vorlage, mit 2 × 2 Farbfeldern pro Blockseite. Augen und Augenlichter sind als ganze Pixel gesetzt.
 
-![Vergleich](vorschau/Alle_Vergleich.png)
+![Vergleich Welt 1](vorschau/Alle_Vergleich.png)
+
+![Vergleich Welt 2](vorschau/Welt2_Vergleich.png)
 
 In jedem Paar zeigt die obere Reihe deine Vorlage und die untere Reihe das 3D-Modell.
 
@@ -29,6 +29,15 @@ Alles liegt im Ordner `export/`.
 | Hase | 2286 | 314 | 3,5 × 6,5 × 5,75 |
 | Biene | 858 + 2 Flügel | 176 | 3,65 × 3,4 × 4,5 |
 | Frosch | 3669 | 406 | 6,25 × 5 × 5 |
+| Moos-Fuchs | 3602 | 546 | 4 × 6,75 × 9,5 |
+| Pilz-Dachs | 8997 | 572 | 6,25 × 6,25 × 10,75 |
+| Rinden-Hirsch | 3291 + Geweihäste | 570 | 5,5 × 9,75 × 7,75 |
+| Wald-Eule | 5862 + Schwanzfedern | 642 | 5,6 × 7,75 × 6,1 |
+
+**Hinweise zu Welt 2:**
+- Der Fuchs sitzt in deiner Vorderansicht, steht aber in der Seiten- und Schrägansicht. Ich habe ihn stehend gebaut. Gesicht und Brust stammen aus der Vorderansicht.
+- Die Geweihäste des Hirsches und die Schwanzfedern der Eule sind schräge Balken statt Treppenstufen, so wie in den Vorlagen.
+- Die Eule sitzt auf ihrem Ast. Der Ast gehört zum Modell.
 
 Gleich gefärbte, aneinanderliegende Flächen sind zusammengefasst. Deshalb hat jedes Tier nur wenige Hundert Dreiecke und läuft auch auf dem Handy flüssig.
 

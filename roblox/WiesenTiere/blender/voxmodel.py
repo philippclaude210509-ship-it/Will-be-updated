@@ -52,6 +52,7 @@ class VoxModel:
         self.boxes = []
         self.decals = {}
         self.slabs = []
+        self.beams = []
         self.rng = random.Random(seed)
 
     def decal(self, d, c, z, color, f=None):
@@ -79,6 +80,10 @@ class VoxModel:
         für Ober-/Unterseite (w entlang c, h entlang f, je SUB pro Block)."""
         self.slabs.append(dict(c=c, f=f, z0=z0, thick=thick, pivot_c=pivot_c, angle=angle, tex=tex))
 
+    def beam(self, a, b, thick, pal):
+        """Schräger Balken (z. B. Geweih-Ast) von Punkt a nach b, je (c, f, z) in Blöcken."""
+        self.beams.append(dict(a=a, b=b, thick=thick, pal=pal))
+
     def clear(self, c, f, z):
         self.occ[c[0]:c[1], f[0]:f[1], z[0]:z[1]] = -1
 
@@ -95,6 +100,9 @@ class VoxModel:
                 return True
             if self.occ[p[0], p[1], p[2]] >= 0:
                 return False
+
+    def pal_color_from(self, pal):
+        return hexrgb(self.rng.choices([c for c, _ in pal], [w for _, w in pal])[0])
 
     def pal_color(self, bi):
         pal = self.boxes[bi]["pal"]

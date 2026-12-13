@@ -152,8 +152,37 @@ def build_mesh(m):
     return verts, faces, uvs, img, len(rs) + len(extra)
 
 
-def slab_quads(m):
+def beam_quads(m):
     out = []
+    for bm in m.beams:
+        A = np.array(to_world(m, bm["a"]))
+        B = np.array(to_world(m, bm["b"]))
+        u = B - A
+        L = np.linalg.norm(u)
+        un = u / L
+        ref = np.array([0, 1.0, 0]) if abs(un[1]) < 0.9 else np.array([1.0, 0, 0])
+        v = np.cross(un, ref)
+        v = v / np.linalg.norm(v) * bm["thick"] * PX / 2
+        w = np.cross(un, v)
+        w = w / np.linalg.norm(w) * bm["thick"] * PX / 2
+        n_len = max(1, round(L / PX * SUB))
+        n_t = max(1, round(bm["thick"] * SUB))
+
+        def tex(h, wd):
+            return np.array([[m.pal_color_from(bm["pal"]) for _ in range(wd)] for _ in range(h)])
+        ctr = (A + B) / 2
+        sides = [(v, w), (w, -v), (-v, -w), (-w, v)]
+        for p, q in sides:
+            quad = [A + p - q, B + p - q, B + p + q, A + p + q]
+            out.append((quad, tex(n_t, n_len), np.mean(quad, axis=0) - ctr))
+        for E, sg in ((A, -1), (B, 1)):
+            quad = [E - v - w, E + v - w, E + v + w, E - v + w]
+            out.append((quad, tex(n_t, n_t), un * sg))
+    return out
+
+
+def slab_quads(m):
+    out = beam_quads(m)
     for sl in m.slabs:
         (c0, c1), (f0, f1), z0, t = sl["c"], sl["f"], sl["z0"], sl["thick"]
         pc, ang = sl["pivot_c"], math.radians(sl["angle"])
