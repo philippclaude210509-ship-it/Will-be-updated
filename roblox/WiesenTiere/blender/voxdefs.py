@@ -691,6 +691,239 @@ def reiher():
     return m
 
 
+# ---------------- Wüste ----------------
+JACKAL = [("#d6a86c", 5), ("#cc9c60", 3), ("#e0b77d", 2)]
+JACKAL_CREAM = [("#e6d6bc", 4), ("#dccaad", 2)]
+JACKAL_DARK = [("#7a5a46", 3), ("#6a4c3b", 2)]
+JACKAL_SADDLE = [("#7d5d48", 4), ("#8e6a50", 2), ("#c99a62", 2)]
+
+
+def schakal():
+    m = mk("DuneJackal", "schakal", 14, 52, 37,
+           front=(178, 539, 10), side=(445, 539, 10), back=(172.5, 985, 11, 11.05),
+           crops=[(150, 170, 340, 545), (435, 170, 960, 545), (140, 580, 360, 990), (505, 585, 940, 980)])
+    kw = dict(back=False)
+    # Beine mit dunklen Pfoten
+    for c in ((1, 5), (9, 13)):
+        m.box(c, (16, 20), (2, 14), JACKAL, **kw)
+        m.box(c, (15, 20), (0, 2), JACKAL_DARK, top="side", **kw)
+        m.box(c, (30, 38), (12, 20), JACKAL, **kw)
+        m.box(c, (34, 38), (6, 12), JACKAL, **kw)
+        m.box(c, (35, 39), (2, 6), JACKAL, **kw)
+        m.box(c, (33, 39), (0, 2), JACKAL_DARK, top="side", **kw)
+    # Körper und Hals
+    m.box((1, 13), (16, 38), (13, 24), JACKAL, back=True)
+    m.box((2, 12), (18, 36), (23, 24), JACKAL_SADDLE, side=True, back=True)
+    m.box((3, 11), (12, 20), (13, 22), JACKAL, top="side", **kw)
+    m.box((3, 11), (11, 17), (20, 27), JACKAL_SADDLE, top="side", **kw)
+    # Schwanz in Stufen nach hinten unten, dunkle Spitze
+    m.box((5, 9), (37, 41), (17, 23), JACKAL_SADDLE, top="side")
+    m.box((5, 9), (40, 44), (13, 19), JACKAL, top="side")
+    m.box((5, 9), (43, 47), (10, 15), JACKAL, top="side")
+    m.box((5, 9), (46, 51), (8, 12), JACKAL_DARK, top="side")
+    # Kopf, Schnauze, Backenfell, Ohren
+    m.box((2, 12), (5, 14), (22, 30), JACKAL, top="side", **kw)
+    m.box((5, 9), (0, 7), (21, 26), JACKAL, top="side", **kw)
+    sym(m, (0, 2), (6, 10), (22, 25), JACKAL_CREAM, **kw)
+    sym(m, (1, 5), (9, 12), (30, 33), JACKAL, **kw)
+    sym(m, (1, 4), (9, 12), (33, 35), JACKAL, **kw)
+    sym(m, (1, 3), (9, 11), (35, 37), JACKAL_DARK, **kw)
+    return m
+
+
+CACTUS = [("#6aa84f", 5), ("#5d9a45", 3), ("#78b65a", 2)]
+ARM_TAN = [("#e2b98a", 4), ("#d6ac7c", 2), ("#ebc79c", 1)]
+CORAL = [("#e9775f", 4), ("#f08a70", 2), ("#d9654e", 2)]
+SPINE = [("#efe2b0", 1)]
+
+
+def flower(m, c, f, z, big=False):
+    """Kaktusblüte: Blütenboden, Blütenblätter an Ecken und Kanten, gelbe Mitte."""
+    kw = dict(front=False, back=False, side=False)
+    r = 2 if big else 1
+    m.box((c - r, c + r + 1), (f - r, f + r + 1), (z, z + 1), CORAL, **kw)
+    m.box((c - r + 1, c + r), (f - r + 1, f + r), (z + 1, z + 2), CORAL, **kw)
+    for dc, df in ((-r, -r), (r, -r), (-r, r), (r, r), (0, -r), (0, r), (-r, 0), (r, 0)):
+        if big or (dc and df):
+            m.box((c + dc, c + dc + 1), (f + df, f + df + 1), (z + 1, z + 3 if big else z + 2), CORAL, **kw)
+    m.decal("top", c, z + 1, "#f2c94c", f=f)
+
+
+def guerteltier():
+    m = mk("CactusArmadillo", "guerteltier", 23, 44, 28,
+           front=(135, 523, 11), side=(490, 523, 11), back=(115, 950, 12.65),
+           crops=[(110, 200, 415, 535), (475, 200, 995, 535), (110, 595, 415, 965), (525, 590, 960, 955)])
+    kw = dict(back=False)
+    # Beine
+    for c in ((4, 9), (14, 19)):
+        m.box(c, (13, 19), (0, 8), ARM_TAN, top="side", **kw)
+        m.box(c, (22, 29), (0, 8), ARM_TAN, top="side", **kw)
+    # Bauch
+    m.box((3, 20), (12, 34), (6, 9), ARM_TAN, **kw)
+    # Kaktus-Panzer: gerundete Lagen
+    shell = []
+    for (z0, z1), rc, (f0, f1) in (((7, 9), 10.5, (12, 34)), ((9, 18), 11.5, (11, 35.5)), ((18, 20), 10.5, (12, 34.5)),
+                                    ((20, 22), 9.0, (13, 33.5)), ((22, 23), 7.0, (15, 31))):
+        fc, rf = (f0 + f1) / 2, (f1 - f0) / 2
+        for c in range(m.W):
+            for f in range(m.D):
+                if (abs(c + 0.5 - 11.5) / rc) ** 4 + (abs(f + 0.5 - fc) / rf) ** 4 <= 1:
+                    m.box((c, c + 1), (f, f + 1), (z0, z1), CACTUS, back=True)
+                    shell.append((c, f))
+    m.box((8, 15), (18, 26), (23, 24), CACTUS, back=True)
+    # Schwanz
+    m.box((10, 13), (32, 37), (4, 9), ARM_TAN, top="side")
+    m.box((10, 13), (36, 40), (3, 7), ARM_TAN, top="side")
+    m.box((10, 13), (39, 44), (3, 5), ARM_TAN, top="side")
+    # Kopf mit grüner Kopfplatte, Schnauze, Ohren
+    m.box((7, 16), (4, 12), (8, 17), ARM_TAN, top="side", **kw)
+    m.box((9, 14), (0, 5), (8, 13), ARM_TAN, top="side", **kw)
+    m.box((8, 15), (2, 6), (13, 15), CACTUS, top="side", **kw)
+    sym(m, (5, 8), (8, 10), (15, 20), ARM_TAN, **kw)
+    # Blüten: oben, vorne und hinten an beiden Seiten
+    flower(m, 11, 22, 24, big=True)
+    for c, f in ((5, 14), (17, 14), (5, 29), (17, 29)):
+        zt = max(z for z in range(m.H) if m.occ[c, f, z] >= 0) + 1
+        flower(m, c, f, zt)
+    # Stacheln: kurze helle Stifte rundum auf dem Panzer
+    rnd = np.random.default_rng(11)
+    for _ in range(9):
+        f, z = int(rnd.integers(13, 34)), int(rnd.integers(9, 21))
+        for s in (1, -1):
+            cs = [c for c in range(m.W) if m.occ[c, f, z] >= 0]
+            if not cs:
+                continue
+            c = min(cs) if s > 0 else max(cs) + 1
+            m.beam((c, f + 0.5, z + 0.5), (c - s * 1.5, f + 0.5, z + 1.0), 0.6, SPINE)
+    for _ in range(6):
+        c, f = int(rnd.integers(5, 18)), int(rnd.integers(15, 32))
+        zt = max(z for z in range(m.H) if m.occ[c, f, z] >= 0) + 1
+        m.beam((c + 0.5, f + 0.5, zt), (c + 0.5, f + 0.2, zt + 1.2), 0.55, SPINE)
+    return m
+
+
+FALCON = [("#e0a040", 5), ("#d18b33", 3), ("#eab452", 2)]
+FALCON_CREAM = [("#efe2c8", 4), ("#e5d4b5", 2)]
+FALCON_TAIL = [("#e9c37a", 3), ("#d98f3a", 3), ("#f0d9a0", 2)]
+SANDSTONE = [("#e8d6b0", 4), ("#dcc89f", 2), ("#efe0c0", 1)]
+FALCON_LEG = [("#e8b828", 4), ("#d9a51f", 2)]
+FALCON_TALON = [("#4a4440", 1)]
+FALCON_WING = [(9.6, 20.8), (12.8, 24.8), (23.3, 20.5), (35, 12), (25.3, 10), (14.3, 12.5), (9.6, 17)]
+
+
+def falke():
+    m = mk("SunFalcon", "falke", 23, 40, 37,
+           front=(155.5, 533, 10), side=(562.5, 533, 10), back=(154.5, 955, 10),
+           crops=[(145, 165, 420, 545), (550, 165, 960, 545), (145, 585, 420, 995), (605, 585, 940, 980)])
+    # Sockel aus Sandstein
+    m.box((2, 21), (8, 23), (0, 4), SANDSTONE, top="side")
+    # Füße mit dunklen Krallen, Beine, Oberschenkel
+    for c, toes in (((4, 10), (4, 7, 9)), ((13, 19), (13, 15, 18))):
+        m.box(c, (10, 19), (4, 5), FALCON_LEG, top="side")
+        for tc in toes:
+            m.box((tc, tc + 1), (9, 10), (4, 5), FALCON_TALON, front=False, side=False, back=False)
+        m.box((c[0] + 2, c[0] + 4), (19, 20), (4, 5), FALCON_TALON, front=False, side=False, back=False)
+    for c in ((6, 10), (13, 17)):
+        m.box(c, (13, 17), (5, 9), FALCON_LEG, top="side")
+        m.box(c, (12, 20), (8, 14), FALCON, top="side")
+    m.box((10, 13), (12, 20), (5, 11), FALCON, top="side")
+    # Körper mit gewölbter Brust
+    for (z0, z1), f0 in (((11, 14), 8), ((14, 24), 6), ((24, 27), 7)):
+        m.box((6, 17), (f0, 21), (z0, z1), FALCON, top="side")
+    # Kopf und Hakenschnabel
+    m.box((7, 16), (3, 14), (25, 33), FALCON, top="side")
+    m.box((10, 13), (0, 4), (28, 31), FALCON_LEG, top="side")
+    m.box((10, 13), (0, 2), (26, 28), FALCON_LEG, top="side")
+    # Federkrone
+    for c in (8.5, 10.5, 12.5, 14.5):
+        m.beam((c, 7.5, 32.5), (c + (c - 11.5) * 0.3, 10.5, 34.8), 1.1, FALCON, solid=True)
+    for s in (1, -1):
+        m.beam((11.5 + s * 4, 9, 31.5), (11.5 + s * 5.5, 12, 34), 1.1, FALCON, solid=True)
+    # angelegte Flügel (Umriss aus der Seitenansicht)
+    for f in range(m.D):
+        for z in range(m.H):
+            if inside(FALCON_WING, f + 0.5, z + 0.5):
+                sym(m, (2, 6), (f, f + 1), (z, z + 1), FALCON, top="side")
+                if 10 <= z < 23:
+                    sym(m, (0, 2), (f, f + 1), (z, z + 1), FALCON, top="side")
+    # lange Schwanzfedern, hinten aufgefächert
+    for i, c in enumerate((9.2, 10.4, 11.5, 12.6, 13.8)):
+        cend = 11.5 + (c - 11.5) * 1.8
+        zend = (3.5, 6.5, 4.5, 7.5, 5.0)[i]
+        m.beam((c, 21, 13 - i * 0.3), (cend, 38.5 - abs(c - 11.5) * 1.2, zend), 1.3, FALCON_TAIL, solid=True)
+    return m
+
+
+SAND_SC = [("#d4a663", 5), ("#c69654", 3), ("#dfb877", 2)]
+SAND_SC_DARK = [("#a8793f", 3), ("#976b37", 2)]
+GOLD = [("#f0b829", 4), ("#e5a51f", 2), ("#f7cc4f", 2)]
+
+
+def skorpion():
+    # Schräg von oben gezeichnete Vorlage: Form nach Maß (1 Block = 10 Bildpunkte der Seitenansicht),
+    # Farben als Paletten, Augen und Mund als feste Farben.
+    m = mk("SandScorpion", "skorpion", 32, 42, 34,
+           front=(110, 520, 10), side=(530, 520, 10), back=(110, 960, 10),
+           crops=[(85, 180, 460, 560), (525, 190, 950, 535), (85, 620, 460, 965), (525, 575, 960, 985)])
+    kw = dict(front=False, back=False, side=False)
+    C = 16
+    # Körper: Kopfbrust und drei Rückensegmente
+    m.box((11, 21), (12, 19), (9, 16), SAND_SC, **kw)
+    m.box((12, 20), (13, 18), (16, 17), SAND_SC, **kw)
+    m.box((10, 22), (19, 26), (9, 17), SAND_SC, **kw)
+    m.box((11, 21), (26, 30), (10, 16), SAND_SC, **kw)
+    m.box((12, 20), (30, 34), (10, 16), SAND_SC, **kw)
+    for f in (19, 26, 30):  # dunkle Fugen zwischen den Segmenten
+        for c in range(10, 22):
+            for z in range(9, 17):
+                if m.occ[c, f, z] >= 0 and m.occ[c, f - 1, z] >= 0:
+                    pass
+        for c in range(10, 22):
+            try:
+                zt = max(z for z in range(m.H) if m.occ[c, f, z] >= 0)
+                m.decal("top", c, zt, "#a9814c", f=f)
+            except ValueError:
+                pass
+    # Gesicht: goldene Augen, Mund, kleine Kieferzangen
+    for c in (13, 18):
+        m.decal("front", c, 13, "#f2b632", f=12)
+        m.decal("front", c, 12, "#8a5a1c", f=12)
+    for c in (15, 16):
+        m.decal("front", c, 11, "#4a2e1a", f=12)
+    for c in (13, 18):
+        m.box((c, c + 1), (11, 12), (8, 10), SAND_SC_DARK, **kw)
+    # Scheren mit Armen und Zangen
+    for s in (1, -1):
+        def X(c):
+            return C + s * (c - C)
+        def B(a, b):
+            return (a, b) if s > 0 else (2 * C - b, 2 * C - a)
+        m.box(B(2, 10), (4, 12), (2, 9), SAND_SC, **kw)
+        m.beam((X(11), 14, 11), (X(7), 11, 7), 3.0, SAND_SC)
+        m.beam((X(8.2), 6, 7.5), (X(9.6), 1, 7.6), 1.7, SAND_SC)
+        m.beam((X(7.6), 6, 4.3), (X(9.2), 1.5, 4.0), 1.7, SAND_SC)
+        # Beine: je vier, seitlich aufgefächert
+        for fa, ang in ((15, -42), (19, -14), (23, 14), (27, 42)):
+            r = math.radians(ang)
+            dc, df = s * math.cos(r), math.sin(r)
+            a0 = (C + s * 5.5, fa, 11)
+            knee = (a0[0] + dc * 5.5, a0[1] + df * 5.5, 13.0)
+            foot = (a0[0] + dc * 9.5, a0[1] + df * 9.5, 0.8)
+            m.beam(a0, knee, 3.0, SAND_SC)
+            m.beam((knee[0], knee[1], knee[2] + 0.4), foot, 2.7, SAND_SC)
+            m.beam((foot[0], foot[1], 0.7), (foot[0] + dc * 1.4, foot[1] + df * 1.4, 0.6), 1.4, SAND_SC_DARK)
+    # Schwanz: Segmentkette nach oben und vorne, goldener Stachel
+    pts = [(32.5, 13), (36, 15.8), (38.4, 19.4), (39.4, 23.2), (38.2, 26.9), (35, 29.2)]
+    for i in range(len(pts) - 1):
+        (f0, z0), (f1, z1) = pts[i], pts[i + 1]
+        u = np.array([f1 - f0, z1 - z0])
+        p0, p1 = np.array([f0, z0]) + u * 0.06, np.array([f1, z1]) - u * 0.06
+        m.beam((C, p0[0], p0[1]), (C, p1[0], p1[1]), 4.8 - i * 0.2, SAND_SC_DARK if i % 2 else SAND_SC)
+    m.beam((C, 34.6, 29.2), (C, 29.5, 28.4), 4.4, GOLD, solid=True)
+    m.beam((C, 29.8, 27.6), (C, 26, 25.6), 1.5, GOLD, solid=True)
+    return m
+
+
 ANIMALS = {
     "WiesenSchaf": schaf,
     "WiesenHase": hase,
@@ -704,4 +937,8 @@ ANIMALS = {
     "SaphirOtter": otter,
     "KieselKrabbe": krabbe,
     "PrismaReiher": reiher,
+    "DuneJackal": schakal,
+    "CactusArmadillo": guerteltier,
+    "SunFalcon": falke,
+    "SandScorpion": skorpion,
 }
