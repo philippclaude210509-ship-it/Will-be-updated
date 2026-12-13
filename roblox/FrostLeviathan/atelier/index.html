@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier Frost-Leviathan</title>
+<meta name="claude:search" content="3D-Atelier für einen Roblox-Boss: der Frost-Leviathan, eine Eis-Seeschlange im Baustein-Stil, schwebt drehbar auf einer leuchtenden Bühne. Darunter wählt man Farbvarianten, Animationen wie Schweben, Schwimmen, Durchbruch und Brüllen, schaltet Auto-Rotation und Bloom und kopiert die Farben als Roblox-Config. Dunkles Nacht-Design mit Polarlicht, ähnlich einem Modell-Showroom.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c1233;--panel:#151d4a;--row:#1d2860;--ink:#eef3ff;--mute:#a9b6e6;--acc:#e9b6ff;--acc2:#c99bff;--glow:#5fd6ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip}
+#view{position:relative;height:min(62vh,640px);min-height:360px;background:radial-gradient(ellipse at 50% 35%,#24307a 0,#0c1233 70%)}
+#view canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#hint{position:absolute;left:12px;bottom:12px;font-size:13px;color:var(--mute);background:#0c1233b3;padding:4px 10px;border-radius:10px;pointer-events:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);pointer-events:none}
+main{max-width:860px;margin:0 auto;padding:22px 16px 48px}
+.over{font-size:13px;color:var(--mute);letter-spacing:.02em}
+h1{margin:2px 0 4px;font-size:clamp(32px,6vw,48px);line-height:1.05}
+.status{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.status i{width:9px;height:9px;border-radius:50%;background:#7cf2b4;box-shadow:0 0 10px #7cf2b4}
+h2{font-size:17px;margin:26px 0 10px}
+.variants{display:grid;gap:8px}
+.variants button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;text-align:left;font:inherit;color:var(--ink);background:var(--row);border:2px solid transparent;border-radius:14px;padding:10px 14px;min-height:56px;cursor:pointer}
+.variants button small{grid-column:1;color:var(--mute);font-size:13px}
+.variants button span.sw{grid-row:1/3;grid-column:2;display:flex;gap:4px}
+.variants button span.sw b{width:18px;height:18px;border-radius:5px;border:1px solid #fff3}
+.variants button[aria-pressed=true]{background:linear-gradient(90deg,#d9a8ff,#f0c8ff);color:#2a1050;border-color:#fff8}
+.variants button[aria-pressed=true] small{color:#4d2a7a}
+.card{background:var(--panel);border:1px solid #33408a;border-radius:16px;padding:14px 16px;margin-top:14px}
+.card h3{margin:0 0 4px;font-size:18px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button,.tog,.act{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:12px;border:0;cursor:pointer;background:var(--row);color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#2a1050}
+.tog{display:flex;align-items:center;gap:10px}
+.tog::after{content:"";width:40px;height:22px;border-radius:11px;background:#33408a;box-shadow:inset 0 0 0 2px #4a58a8;transition:background .2s}
+.tog[aria-pressed=true]::after{background:var(--acc2);box-shadow:inset -18px 0 0 2px #fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.sl{display:flex;align-items:center;gap:10px;background:var(--row);border-radius:12px;padding:0 14px;min-height:44px}
+input[type=range]{width:140px;accent-color:var(--acc2)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.stats div{background:var(--row);border-radius:14px;padding:10px 12px}
+.stats b{display:block;font-size:24px;line-height:1.1}
+.stats span{font-size:13px;color:var(--mute)}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.act{background:var(--glow);color:#06203f}
+pre{background:#0a0f2a;border-radius:12px;padding:12px;font-size:13px;overflow-x:auto;color:#cfe0ff;margin:10px 0 0}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+</style>
+</head>
+<body>
+<div id="view"><div id="load">Lädt Modell …</div><div id="hint">Ziehen zum Drehen · Mausrad oder zwei Finger zum Zoomen</div></div>
+<main>
+  <div class="over">Atelier 3D · Polar Sweep · Welt 2 · Boss-Event</div>
+  <h1>Frost-Leviathan</h1>
+  <div class="status"><i></i>Version 2 · Blender-Modell · bereit zum Test in Studio</div>
+
+  <h2>Variante</h2>
+  <div class="variants" id="variants"></div>
+  <div class="card"><h3 id="vname"></h3><p id="vdesc"></p></div>
+
+  <h2>Animation</h2>
+  <div class="seg" id="anims"></div>
+
+  <h2>Ansicht</h2>
+  <div class="row">
+    <button class="tog" id="rot" aria-pressed="true">Auto-Rotation</button>
+    <button class="tog" id="bl" aria-pressed="true">Bloom</button>
+    <button class="tog" id="jaw" aria-pressed="false">Maul offen</button>
+    <label class="sl">Größe <input id="size" type="range" min="0.5" max="1.2" step="0.05" value="0.75"></label>
+  </div>
+
+  <h2>Modell</h2>
+  <div class="stats">
+    <div><b>15</b><span>MeshParts</span></div>
+    <div><b>5.430</b><span>Dreiecke</span></div>
+    <div><b>44</b><span>Körpersegmente</span></div>
+    <div><b>≈190</b><span>Studs lang (Scale 1)</span></div>
+  </div>
+
+  <h2>In Roblox übernehmen</h2>
+  <div class="row"><button class="act" id="copy">Farben als Config kopieren</button><span id="copied" class="status"></span></div>
+  <pre id="code"></pre>
+  <p class="note">Ersetzt <code>Config.Colors</code> in ReplicatedStorage › Leviathan › Config. Die Polarlicht- und Goldfrost-Varianten sind Vorschläge, im Spiel gibt es sie noch nicht.</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/GammaCorrectionShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const T = THREE;
+
+// ---------- Varianten (Roblox-Farben, RGB 0-255) ----------
+const VARIANTS = [
+  {id:'frost', name:'Frost', tag:'Standard · Eis / Wasser',
+   desc:'Dunkelblauer Körper mit weißen Noppen-Platten wie Dachziegel, ein Kamm aus weißen Flossen, Eis-Geweih, geschwungene Barthaare und neon-cyanfarbene Rückenkristalle. So steht er gerade in der Config.',
+   c:{Body:[24,44,118], Plate:[224,238,255], Glow:[70,210,255], Horn:[150,215,255], Eye:[190,255,255], Whisker:[235,245,255]}},
+  {id:'aurora', name:'Polarlicht', tag:'Shiny · seltene Variante (Vorschlag)',
+   desc:'Violetter Körper, Kristalle in Polarlicht-Grün und ein rosa Geweih. Passt zum Aurora-Event auf der Scholle, z. B. als seltene Erscheinung während „Aurora: double coins“.',
+   c:{Body:[56,22,104], Plate:[236,226,255], Glow:[110,255,190], Horn:[255,140,220], Eye:[255,210,250], Whisker:[232,218,255]}},
+  {id:'gold', name:'Goldfrost', tag:'Event-Belohnung (Vorschlag)',
+   desc:'Weißer Körper mit goldenen Platten und warm leuchtenden Kristallen. Als Mini-Haustier denkbar für alle, die ihn im Boss-Kampf besiegt haben.',
+   c:{Body:[226,232,246], Plate:[255,200,80], Glow:[255,176,50], Horn:[255,226,150], Eye:[255,255,200], Whisker:[255,236,180]}},
+];
+const ANIMS = [['float','Schweben'],['swim','Schwimmen'],['breach','Durchbruch'],['roar','Brüllen']];
+let variant = VARIANTS[0], anim = 'float', autoRot = true, useBloom = true, jawOpen = false;
+
+$('variants').innerHTML = VARIANTS.map(v=>`<button data-v="${v.id}" aria-pressed="${v===variant}"><span>${v.name}</span><small>${v.tag}</small><span class="sw">${['Body','Plate','Glow','Horn'].map(k=>`<b style="background:rgb(${v.c[k]})"></b>`).join('')}</span></button>`).join('');
+$('anims').innerHTML = ANIMS.map(([id,l])=>`<button data-a="${id}" aria-pressed="${id===anim}">${l}</button>`).join('');
+
+// ---------- Renderer, Szene, Kamera, Bloom ----------
+const view = $('view');
+const renderer = new T.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+view.prepend(renderer.domElement);
+const scene = new T.Scene();
+scene.background = new T.Color(0x02041a);
+scene.fog = new T.Fog(0x02041a, 140, 420);
+const camera = new T.PerspectiveCamera(42, 1, 0.5, 2000);
+const composer = new T.EffectComposer(renderer);
+composer.addPass(new T.RenderPass(scene, camera));
+const bloom = new T.UnrealBloomPass(new T.Vector2(512,512), 0.7, 0.55, 0.9);
+composer.addPass(bloom);
+composer.addPass(new T.ShaderPass(T.GammaCorrectionShader));
+function resize(){ const w=view.clientWidth, h=view.clientHeight; renderer.setSize(w,h,false); composer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(view);
+
+scene.add(new T.HemisphereLight(0xc4d6ff, 0x1a1640, 0.5));
+const key = new T.DirectionalLight(0xffffff, 0.7); key.position.set(-60, 120, 80); scene.add(key);
+const rim = new T.DirectionalLight(0xb48cff, 0.35); rim.position.set(80, 40, -100); scene.add(rim);
+
+const lin = rgb => new T.Color().setRGB(rgb[0]/255, rgb[1]/255, rgb[2]/255).convertSRGBToLinear();
+const M = {
+  Body: new T.MeshStandardMaterial({roughness:.5}),
+  Plate: new T.MeshStandardMaterial({roughness:.42}),
+  Glow: new T.MeshBasicMaterial({toneMapped:false}),
+  Eye: new T.MeshBasicMaterial({toneMapped:false}),
+  Horn: new T.MeshStandardMaterial({roughness:.1, transparent:true, opacity:.85, emissiveIntensity:.6}),
+  Whisker: new T.MeshStandardMaterial({roughness:.4}),
+};
+function applyVariant(){
+  const c = variant.c;
+  M.Body.color.copy(lin(c.Body)); M.Plate.color.copy(lin(c.Plate)); M.Whisker.color.copy(lin(c.Whisker));
+  M.Glow.color.copy(lin(c.Glow)).multiplyScalar(1.7); M.Eye.color.copy(lin(c.Eye)).multiplyScalar(2.2);
+  M.Horn.color.copy(lin(c.Horn)); M.Horn.emissive.copy(lin(c.Horn)).multiplyScalar(.35);
+  ringMat.color.copy(lin(c.Glow)).multiplyScalar(1.3);
+  $('vname').textContent = variant.name + ' · ' + variant.tag;
+  $('vdesc').textContent = variant.desc;
+  const f = k => `Color3.fromRGB(${c[k].join(', ')})`;
+  $('code').textContent = `Config.Colors = {\n\tBody = ${f('Body')},\n\tPlate = ${f('Plate')},\n\tGlow = ${f('Glow')},\n\tHorn = ${f('Horn')},\n\tEye = ${f('Eye')},\n\tMouth = ${f('Glow')},\n\tWhisker = ${f('Whisker')},\n}`;
+}
+const PART_MAT = {Head_Body:'Body', Head_Plate:'Plate', Head_Glow:'Glow', Head_Eye:'Eye', Head_Horn:'Horn', Head_Whisker:'Whisker',
+  Jaw_Body:'Body', Jaw_Plate:'Plate', Seg_Body:'Body', Seg_Plate:'Plate', Seg_Glow:'Glow', Tail_Body:'Body', Tail_Plate:'Plate', Tail_Glow:'Glow'};
+
+// ---------- Bühne: Eisplatten-Plattform, Leuchtringe, Sterne, Funken ----------
+const box = new T.BoxGeometry(1,1,1);
+const ringMat = new T.MeshBasicMaterial({toneMapped:false});
+{
+  const ice = new T.MeshStandardMaterial({color:0x3a5a92, roughness:.3}), iceD = new T.MeshStandardMaterial({color:0x22396a, roughness:.35});
+  const stud = new T.CylinderGeometry(.5,.5,.3,10), studM = new T.MeshStandardMaterial({color:0x4b6aa8, roughness:.3});
+  for (let x=-4;x<=4;x++) for (let z=-4;z<=4;z++){
+    if (Math.hypot(x,z) > 4.3) continue;
+    const t = new T.Mesh(box, Math.random()<.3?iceD:ice); const h=1.2+Math.random()*.4;
+    t.scale.set(7.6,h,7.6); t.position.set(x*8,-h/2-Math.random()*.3,z*8); scene.add(t);
+    if (Math.random()<.4) for (let a=0;a<6;a++) for (let b=0;b<6;b++){ const s=new T.Mesh(stud,studM); s.position.set(x*8+(a-2.5)*1.2,t.position.y+h/2+.15,z*8+(b-2.5)*1.2); scene.add(s); }
+  }
+  for (const [r,w,y] of [[38,.6,.3],[44,.35,.3],[52,1.6,-1]]){
+    const m = new T.Mesh(new T.RingGeometry(r-w,r,96), ringMat); m.rotation.x=-Math.PI/2; m.position.y=y; scene.add(m);
+  }
+  const band = new T.Mesh(new T.CylinderGeometry(70,70,3,96,1,true), new T.MeshBasicMaterial({color:new T.Color(0xffc86a).convertSRGBToLinear().multiplyScalar(1.2), transparent:true, opacity:.35, side:T.DoubleSide, toneMapped:false, depthWrite:false}));
+  band.position.y=-3; scene.add(band);
+  const n=1200, p=new Float32Array(n*3);
+  for (let i=0;i<n;i++){ const a=Math.random()*6.283, e=Math.random()*1.4, r=900; p[i*3]=Math.cos(a)*Math.cos(e)*r; p[i*3+1]=Math.sin(e)*r-60; p[i*3+2]=Math.sin(a)*Math.cos(e)*r; }
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(p,3));
+  scene.add(new T.Points(g,new T.PointsMaterial({color:0xffffff,size:1.8,sizeAttenuation:false,fog:false})));
+}
+const sparkGeo = new T.BufferGeometry(), SP=260, spP=new Float32Array(SP*3), spV=[];
+for (let i=0;i<SP;i++){ spP.set([Math.random()*80-40, Math.random()*60, Math.random()*80-40], i*3); spV.push(1+Math.random()*3); }
+sparkGeo.setAttribute('position', new T.BufferAttribute(spP,3));
+const sparkMat = new T.PointsMaterial({size:.7, transparent:true, opacity:.9, depthWrite:false});
+scene.add(new T.Points(sparkGeo, sparkMat));
+
+// ---------- Geschlossene Bahnen für die Animationen ----------
+function loopFn(kind, u, s){
+  const a = u*Math.PI*2;
+  if (kind==='swim') return new T.Vector3(Math.sin(a)*34*s, (16+4*Math.cos(a))*s, Math.sin(2*a)*17*s);
+  if (kind==='breach') return new T.Vector3(Math.cos(a)*26*s, (12+Math.sin(a)*24)*s, Math.sin(a)*9*s);
+  return new T.Vector3(Math.cos(a)*24*s, (15+5*Math.sin(2*a))*s, Math.sin(a)*24*s);
+}
+function buildLoop(kind, s){
+  const N=720, pos=[], dist=[0];
+  for (let i=0;i<N;i++) pos.push(loopFn(kind, i/N, s));
+  for (let i=1;i<=N;i++) dist.push(dist[i-1]+pos[i%N].distanceTo(pos[i-1]));
+  const L=dist[N], tan=pos.map((p,i)=>pos[(i+1)%N].clone().sub(pos[(i-1+N)%N]).normalize());
+  // Parallel-Transport, Restverdrehung gleichmäßig verteilen, damit sich die Schleife sauber schließt
+  const ups=[]; let up=new T.Vector3(0,1,0).addScaledVector(tan[0],-tan[0].y).normalize(); if (up.length()<.1) up.set(1,0,0);
+  for (let i=0;i<N;i++){ up=up.clone().addScaledVector(tan[i],-up.dot(tan[i])).normalize(); ups.push(up.clone()); }
+  const end=up.clone().addScaledVector(tan[0],-up.dot(tan[0])).normalize();
+  let ang=Math.atan2(ups[0].clone().cross(end).dot(tan[0]), ups[0].dot(end));
+  for (let i=0;i<N;i++) ups[i].applyAxisAngle(tan[i], -ang*i/N);
+  return {N, pos, dist, L, tan, ups};
+}
+const _m=new T.Matrix4(), _r=new T.Vector3(), _u=new T.Vector3(), _b=new T.Vector3();
+function place(loop, d, obj){
+  d = ((d % loop.L) + loop.L) % loop.L;
+  let lo=0, hi=loop.N;
+  while (hi-lo>1){ const m=(lo+hi)>>1; if (loop.dist[m]<=d) lo=m; else hi=m; }
+  const a=(d-loop.dist[lo])/((loop.dist[hi]-loop.dist[lo])||1), j=hi%loop.N;
+  obj.position.copy(loop.pos[lo]).lerp(loop.pos[j], a);
+  _b.copy(loop.tan[lo]).lerp(loop.tan[j],a).normalize().negate();
+  _u.copy(loop.ups[lo]).lerp(loop.ups[j],a).normalize();
+  _r.crossVectors(_u,_b).normalize(); _u.crossVectors(_b,_r);
+  _m.makeBasis(_r,_u,_b); obj.quaternion.setFromRotationMatrix(_m);
+}
+
+// ---------- Körper aus dem Blender-Modell ----------
+const GEO = {}, JAW_PIVOT = new T.Vector3(0,-1.1,-0.4), SEGS=44, SPACING=4.2;
+let body=null, loop=null;
+function build(){
+  if (body) scene.remove(body.root);
+  const s=+$('size').value, root=new T.Group(), segs=[];
+  const part=(n,p,x,y,z)=>{ const m=new T.Mesh(GEO[n], M[PART_MAT[n]]); m.scale.set(x,y,z); p.add(m); };
+  const head=new T.Group(); root.add(head);
+  ['Head_Body','Head_Plate','Head_Glow','Head_Eye','Head_Horn','Head_Whisker'].forEach(n=>part(n,head,s,s,s));
+  const jaw=new T.Group(); jaw.position.copy(JAW_PIVOT).multiplyScalar(s); head.add(jaw);
+  const ji=new T.Group(); ji.position.copy(JAW_PIVOT).multiplyScalar(-s); jaw.add(ji);
+  ['Jaw_Body','Jaw_Plate'].forEach(n=>part(n,ji,s,s,s));
+  const hl=new T.PointLight(0x7fdcff,1.2,40*s); hl.position.set(0,2,-6*s); head.add(hl);
+  segs.push({g:head,d:0,k:1});
+  let d=4.5*s;
+  for (let i=0;i<SEGS;i++){
+    const u=i/(SEGS-1), k=(1-.62*Math.pow(u,1.3))*(u<.12?.9+u:1), len=SPACING*s*(1-.55*Math.pow(u,1.5))*1.12;
+    const g=new T.Group(); root.add(g);
+    ['Seg_Body','Seg_Plate','Seg_Glow'].forEach(n=>part(n,g,k*s,k*s,len/4.7));
+    if (i===SEGS-1){ const t=Math.max(k,.55)*s; ['Tail_Body','Tail_Plate','Tail_Glow'].forEach(n=>part(n,g,t,t,t)); }
+    segs.push({g,d,k}); d+=SPACING*s*(1-.55*Math.pow(u,1.5));
+  }
+  scene.add(root);
+  body={root,segs,jaw,head,s};
+  loop=buildLoop(anim,s);
+}
+
+// ---------- Bedienung ----------
+const press=(sel,btn)=>document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed', b===btn));
+$('variants').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; variant=VARIANTS.find(v=>v.id===b.dataset.v); press('#variants button',b); applyVariant(); };
+$('anims').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; anim=b.dataset.a; press('#anims button',b); if (body) loop=buildLoop(anim,body.s); };
+$('rot').onclick=e=>{ autoRot=!autoRot; e.currentTarget.setAttribute('aria-pressed',autoRot); };
+$('bl').onclick=e=>{ useBloom=!useBloom; e.currentTarget.setAttribute('aria-pressed',useBloom); };
+$('jaw').onclick=e=>{ jawOpen=!jawOpen; e.currentTarget.setAttribute('aria-pressed',jawOpen); };
+$('size').oninput=()=>{ if (ready) build(); };
+$('copy').onclick=async()=>{ try{ await navigator.clipboard.writeText($('code').textContent); $('copied').textContent='Kopiert'; }catch{ $('copied').textContent='Kopieren nicht erlaubt, bitte unten markieren'; } setTimeout(()=>$('copied').textContent='',2500); };
+
+let theta=.6, phi=1.28, rad=86, drag=null, pinch=null;
+const cv=renderer.domElement;
+cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove',e=>{ if(!drag) return; theta-=(e.clientX-drag.x)*.006; phi=Math.min(1.5,Math.max(.35,phi-(e.clientY-drag.y)*.005)); drag={x:e.clientX,y:e.clientY}; });
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('wheel',e=>{ e.preventDefault(); rad=Math.min(260,Math.max(45,rad*(1+Math.sign(e.deltaY)*.08))); },{passive:false});
+cv.addEventListener('touchmove',e=>{ if(e.touches.length!==2) return; e.preventDefault(); const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); if(pinch) rad=Math.min(260,Math.max(45,rad*pinch/d)); pinch=d; },{passive:false});
+cv.addEventListener('touchend',()=>pinch=null);
+
+// ---------- Schleife ----------
+const clock=new T.Clock(); let now=0, ready=false, head=0;
+function frame(){
+  const dt=Math.min(.05,clock.getDelta()); now+=dt;
+  if (body){
+    const roar = anim==='roar';
+    head += dt*(roar?8:anim==='swim'?30:anim==='breach'?34:20)*body.s;
+    body.segs.forEach((sg,i)=>{
+      place(loop, head-sg.d, sg.g);
+      const ph=now*2.3-(i+1)*.42; sg.g.translateX(Math.sin(ph)*1.1*body.s*sg.k*(i?1:.4)); sg.g.rotateY(Math.cos(ph)*.08);
+    });
+    if (roar){ body.head.rotateX(.35+.08*Math.sin(now*14)); body.head.translateY(Math.sin(now*14)*.3); }
+    const open = jawOpen||roar ? .7+.12*Math.sin(now*(roar?16:3)) : .08+.05*Math.sin(now*2);
+    body.jaw.rotation.x = -open;
+    bloom.strength = (roar ? .95+.25*Math.sin(now*10) : .7);
+  }
+  const target=new T.Vector3(0, 13*(body?body.s:.75), 0);
+  if (autoRot && !drag) theta += dt*.18;
+  camera.position.set(target.x+rad*Math.sin(phi)*Math.cos(theta), target.y+rad*Math.cos(phi), target.z+rad*Math.sin(phi)*Math.sin(theta));
+  camera.lookAt(target);
+  for (let i=0;i<SP;i++){ let y=spP[i*3+1]+spV[i]*dt; if (y>60) y=0; spP[i*3+1]=y; }
+  sparkGeo.attributes.position.needsUpdate=true; sparkMat.color.copy(M.Glow.color);
+  if (useBloom) composer.render(); else { renderer.outputEncoding=T.sRGBEncoding; renderer.render(scene,camera); renderer.outputEncoding=T.LinearEncoding; }
+  requestAnimationFrame(frame);
+}
+applyVariant(); resize(); frame();
+
+fetch('FrostLeviathan.json').then(r=>{ if(!r.ok) throw new Error(r.status); return r.text(); })
+  .then(txt=>new T.GLTFLoader().parse(txt,'',gltf=>{
+    gltf.scene.traverse(o=>{ if(o.isMesh) GEO[o.name]=o.geometry; });
+    if (!GEO.Seg_Body) throw new Error('Modell unvollständig');
+    ready=true; $('load').remove(); build();
+  }, err=>{ $('load').textContent='Modell konnte nicht geladen werden.'; console.error(err); }))
+  .catch(err=>{ $('load').textContent='Modell konnte nicht geladen werden.'; console.error(err); });
+}
+</script>
+</body>
+</html>
