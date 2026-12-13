@@ -37,8 +37,8 @@ def rects(m):
         ax = DIRS[d][0]
         p = (c, f, z)
         A, B = PLANE[d]
-        by.setdefault((d, p[ax]), set()).add((p[A], p[B]))
-    for (d, sl), cells in by.items():
+        by.setdefault((d, p[ax], int(m.plab[c, f, z])), set()).add((p[A], p[B]))
+    for (d, sl, pi), cells in by.items():
         cells = set(cells)
         while cells:
             a0, b0 = min(cells, key=lambda t: (t[1], t[0]))
@@ -51,13 +51,13 @@ def rects(m):
             for a in range(a0, a1 + 1):
                 for b in range(b0, b1 + 1):
                     cells.discard((a, b))
-            out.append((d, sl, a0, a1 + 1, b0, b1 + 1))
+            out.append((d, sl, a0, a1 + 1, b0, b1 + 1, pi))
     return out
 
 
 def texel_grid(m, r):
     """Farben eines Rechtecks: Feld [j][i] mit i entlang A, j entlang B (je SUB pro Block)."""
-    d, sl, a0, a1, b0, b1 = r
+    d, sl, a0, a1, b0, b1 = r[:6]
     ax = DIRS[d][0]
     A, B = PLANE[d]
     g = np.zeros(((b1 - b0) * SUB, (a1 - a0) * SUB, 3))
@@ -86,8 +86,8 @@ def to_world(m, p):
 def build_mesh(m):
     rs = rects(m)
     grids = [texel_grid(m, r) for r in rs]
-    extra = slab_quads(m)  # (ecken in Welt-Koordinaten, Farbfeld, gewünschte Normale)
-    grids += [g for _, g, _ in extra]
+    extra = slab_quads(m)  # (ecken in Welt-Koordinaten, Farbfeld, gewünschte Normale, Teil)
+    grids += [g for _, g, _, _ in extra]
     # Atlas packen
     for T in (8, 6, 4, 3, 2):
         pad = 2
@@ -113,9 +113,10 @@ def build_mesh(m):
         tile = np.repeat(np.repeat(np.clip(g, 0, 255).astype(np.uint8), T, 0), T, 1)
         tile = np.pad(tile, ((2, 2), (2, 2), (0, 0)), mode="edge")
         img[py - 2:py - 2 + tile.shape[0], px - 2:px - 2 + tile.shape[1]] = tile
-    verts, faces, uvs = [], [], []
+    verts, faces, uvs, fpart = [], [], [], []
     for i, r in enumerate(rs):
-        d, sl, a0, a1, b0, b1 = r
+        d, sl, a0, a1, b0, b1, pi = r
+        fpart.append(m.parts[pi])
         ax, sg = DIRS[d]
         A, B = PLANE[d]
         plane = sl + (1 if sg > 0 else 0)
@@ -137,7 +138,8 @@ def build_mesh(m):
         verts += quad
         uvs += uv
         faces.append((k, k + 1, k + 2, k + 3))
-    for k2, (quad, g, want_n) in enumerate(extra):
+    for k2, (quad, g, want_n, pname) in enumerate(extra):
+        fpart.append(pname)
         px, py = place[len(rs) + k2]
         h, w = g.shape[:2]
         uv = [(px / size, 1 - py / size), ((px + w * T) / size, 1 - py / size),
@@ -149,7 +151,7 @@ def build_mesh(m):
         verts += list(quad)
         uvs += uv
         faces.append((k, k + 1, k + 2, k + 3))
-    return verts, faces, uvs, img, len(rs) + len(extra)
+    return verts, faces, uvs, img, len(rs) + len(extra), fpart
 
 
 def beam_quads(m):
@@ -174,10 +176,10 @@ def beam_quads(m):
         sides = [(v, w), (w, -v), (-v, -w), (-w, v)]
         for p, q in sides:
             quad = [A + p - q, B + p - q, B + p + q, A + p + q]
-            out.append((quad, tex(n_t, n_len), np.mean(quad, axis=0) - ctr))
+            out.append((quad, tex(n_t, n_len), np.mean(quad, axis=0) - ctr, bm["part"]))
         for E, sg in ((A, -1), (B, 1)):
             quad = [E - v - w, E + v - w, E + v + w, E - v + w]
-            out.append((quad, tex(n_t, n_t), un * sg))
+            out.append((quad, tex(n_t, n_t), un * sg, bm["part"]))
     return out
 
 
@@ -210,25 +212,12 @@ def slab_quads(m):
         ]
         for quad, g in faces:
             n = np.mean(quad, axis=0) - ctr
-            out.append((quad, g, n))
+            out.append((quad, g, n, sl["part"]))
     return out
 
 
-def export(m):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    verts, faces, uvs, img, nrect = build_mesh(m)
-    # Drehpunkt: Mitte unten
-    v = np.array(verts)
-    off = np.array([(v[:, 0].min() + v[:, 0].max()) / 2, (v[:, 1].min() + v[:, 1].max()) / 2, 0])
-    verts = [tuple(p) for p in (v - off)]
-    tex_path = os.path.join(OUT, f"{m.name}_Textur.png")
-    Image.fromarray(img).save(tex_path)
-    me = bpy.data.meshes.new(m.name)
-    me.from_pydata(verts, [], faces)
-    uvl = me.uv_layers.new(name="UVMap")
-    for li, loop in enumerate(me.loops):
-        uvl.data[li].uv = uvs[loop.vertex_index]
-    me.validate()
+def make_objects(m, verts, faces, uvs, fpart, tex_path, names, off, pivots):
+    """Ein Blender-Objekt je Teil, Ursprung im Gelenkpunkt."""
     mat = bpy.data.materials.new(m.name)
     nt = mat.node_tree
     bsdf = nt.nodes.get("Principled BSDF")
@@ -237,25 +226,102 @@ def export(m):
     tex.image = bpy.data.images.load(tex_path)
     tex.interpolation = "Closest"
     nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
-    me.materials.append(mat)
-    ob = bpy.data.objects.new(m.name, me)
-    bpy.context.scene.collection.objects.link(ob)
+    obs = {}
+    for name in names:
+        fi = [i for i, p in enumerate(fpart) if p == name]
+        if not fi:
+            continue
+        piv = np.array(pivots[name])
+        vl, fl, ul = [], [], []
+        for i in fi:
+            k = len(vl)
+            for vi in faces[i]:
+                vl.append(tuple(np.array(verts[vi]) - off - piv))
+                ul.append(uvs[vi])
+            fl.append(tuple(range(k, k + len(faces[i]))))
+        me = bpy.data.meshes.new(name)
+        me.from_pydata(vl, [], fl)
+        uvl = me.uv_layers.new(name="UVMap")
+        for li, loop in enumerate(me.loops):
+            uvl.data[li].uv = ul[loop.vertex_index]
+        me.validate()
+        me.materials.append(mat)
+        ob = bpy.data.objects.new(name, me)
+        ob.location = tuple(piv)
+        bpy.context.scene.collection.objects.link(ob)
+        obs[name] = ob
+    return obs
+
+
+def export_sel(obs, path):
     bpy.ops.object.select_all(action="DESELECT")
-    ob.select_set(True)
-    bpy.context.view_layer.objects.active = ob
-    bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, f"{m.name}.fbx"), use_selection=True,
+    for ob in obs:
+        ob.select_set(True)
+    bpy.context.view_layer.objects.active = obs[0]
+    bpy.ops.export_scene.fbx(filepath=path + ".fbx", use_selection=True,
                              path_mode="COPY", embed_textures=True, object_types={"MESH"},
                              mesh_smooth_type="FACE")
-    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, f"{m.name}.glb"), export_format="GLB",
-                              use_selection=True)
-    dims = tuple(ob.dimensions)
-    print(f"[{m.name}] {int((m.occ >= 0).sum())} Blöcke, {nrect * 2} Dreiecke, "
-          f"Größe {dims[0]:.2f} x {dims[2]:.2f} x {dims[1]:.2f} Studs (B x H x L)")
+    bpy.ops.export_scene.gltf(filepath=path + ".glb", export_format="GLB", use_selection=True)
+
+
+def rb(p):
+    """Blender (x, y, z) -> Roblox (x, y, z): vorne ist -Z, oben ist +Y."""
+    return [round(float(p[0]), 4), round(float(p[2]), 4), round(float(-p[1]), 4)]
+
+
+def export(m):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    verts, faces, uvs, img, nrect, fpart = build_mesh(m)
+    v = np.array(verts)
+    animal = [n for n in m.parts if n not in m.deco]
+    av = np.array([verts[vi] for i, p in enumerate(fpart) if p in animal for vi in faces[i]])
+    # Drehpunkt des Tiers: Mitte unten (ohne Ast/Sockel)
+    off = np.array([(av[:, 0].min() + av[:, 0].max()) / 2, (av[:, 1].min() + av[:, 1].max()) / 2, av[:, 2].min()])
+    tex_path = os.path.join(OUT, f"{m.name}_Textur.png")
+    Image.fromarray(img).save(tex_path)
+    # Mitte und Größe je Teil, Gelenkpunkte
+    info, pivots = {}, {}
+    for name in m.parts:
+        pv = np.array([verts[vi] for i, p in enumerate(fpart) if p == name for vi in faces[i]])
+        if not len(pv):
+            continue
+        lo, hi = pv.min(0) - off, pv.max(0) - off
+        j = m.joints.get(name)
+        piv = (np.array(to_world(m, j["pivot"])) - off) if j else (lo + hi) / 2
+        pivots[name] = piv
+        info[name] = dict(lo=lo, hi=hi, joint=j)
+    names = [n for n in m.parts if n in info]
+    obs = make_objects(m, verts, faces, uvs, fpart, tex_path, names, off, pivots)
+    tier = [obs[n] for n in names if n not in m.deco]
+    export_sel(tier, os.path.join(OUT, m.name))
+    deco = [obs[n] for n in names if n in m.deco]
+    if deco:
+        export_sel(deco, os.path.join(OUT, f"{m.name}_{'_'.join(n for n in names if n in m.deco)}"))
+    # Gelenk-Tabelle für Roblox (Studs, Roblox-Achsen, Ursprung = Mitte unten des Tiers)
+    rig = dict(name=m.name, typ=getattr(m, "typ", "vierbeiner"), teile=[])
+    for n in names:
+        if n in m.deco:
+            continue
+        lo, hi, j = info[n]["lo"], info[n]["hi"], info[n]["joint"]
+        c, s = (lo + hi) / 2, hi - lo
+        rig["teile"].append(dict(name=n, eltern=(j["parent"] if j else ("Wurzel" if n == "Koerper" else "Koerper")),
+                                 gelenk=rb(pivots[n]), mitte=rb(c), groesse=[round(float(s[0]), 4), round(float(s[2]), 4), round(float(s[1]), 4)],
+                                 phase=(j["phase"] if j else 0.0)))
+    import json
+    os.makedirs(os.path.join(OUT, "_rig"), exist_ok=True)
+    with open(os.path.join(OUT, "_rig", m.name + ".json"), "w") as fh:
+        json.dump(rig, fh, indent=1)
+    allv = np.concatenate([np.array(o.bound_box) + np.array(o.location) for o in tier])
+    dims = tuple(allv.max(0) - allv.min(0))
+    print(f"[{m.name}] {int((m.occ >= 0).sum())} Blöcke, {nrect * 2} Dreiecke, {len(tier)} Teile "
+          f"({', '.join(o.name for o in tier)}), Größe {dims[0]:.2f} x {dims[2]:.2f} x {dims[1]:.2f} Studs (B x H x L)")
+    for o in deco:
+        o.hide_render = True
     if RENDER or COMPARE:
-        render(m, ob, dims)
+        render(m, tier, dims, rig)
 
 
-def render(m, ob, dims):
+def render(m, tier, dims, rig):
     from mathutils import Vector
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
@@ -312,6 +378,88 @@ def render(m, ob, dims):
         both.paste(sheet, (0, 480))
         both.save(os.path.join(OUT, f"{m.name}_Vergleich.png"))
     sheet.save(os.path.join(OUT, f"{m.name}_Vorschau.png"))
+    # Bewegungstest: Teile an ihren Gelenken drehen (wie das Roblox-Script)
+    obs = {o.name: o for o in tier}
+    for t in rig["teile"]:
+        o, par = obs[t["name"]], obs.get(t["eltern"])
+        if par is not None:
+            mw = o.matrix_world.copy()
+            o.parent = par
+            o.matrix_parent_inverse = par.matrix_world.inverted()
+            o.matrix_world = mw
+    dv = Vector((-1, 1.1, 0.75)).normalized()
+    cam.location = target + dv * 30
+    cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam.data.ortho_scale = max(dims) * 1.45
+    shots = []
+    for pose in ("Laufen", "Schnuppern", "Fliegen"):
+        for t in rig["teile"]:
+            rx, ry, rz = pose_angles(rig["typ"], t, pose)
+            obs[t["name"]].rotation_euler = (math.radians(rx), math.radians(ry), math.radians(rz))
+        lift = 0.0
+        if pose == "Fliegen" and rig["typ"] in ("vogel", "insekt"):
+            lift = dims[2] * 0.15
+        root = [obs[t["name"]] for t in rig["teile"] if t["eltern"] == "Wurzel"]
+        for o in root:
+            o.location.z += lift
+        p = os.path.join(OUT, "_render", f"{m.name}_pose_{pose}.png")
+        scene.render.filepath = p
+        bpy.ops.render.render(write_still=True)
+        for o in root:
+            o.location.z -= lift
+        shots.append(p)
+    for t in rig["teile"]:
+        obs[t["name"]].rotation_euler = (0, 0, 0)
+    ims = [Image.open(p).convert("RGB") for p in shots]
+    sheet = Image.new("RGB", (480 * 3, 480), (237, 235, 227))
+    for i, im in enumerate(ims):
+        sheet.paste(im, (480 * i, 0))
+    sheet.save(os.path.join(OUT, f"{m.name}_Bewegung.png"))
+
+
+def pose_angles(typ, t, pose, ph=0.25):
+    """Beispiel-Haltung je Teil (Grad, Blender-Achsen) - entspricht TierAnimation.client.lua."""
+    n, x = t["name"], t["gelenk"][0]
+    side = 1 if x > 0 else -1  # +1 = rechte Körperseite des Tiers
+    s = math.sin(2 * math.pi * (ph + t["phase"]))
+    if n.startswith("Bein"):
+        if typ == "achtbeiner":
+            return (0, side * 10 * s, 20 * s) if pose == "Laufen" else (0, 0, 0)
+        if pose == "Laufen":
+            return (28 * s, 0, 0)
+        if pose == "Fliegen" and typ in ("vogel", "insekt"):
+            return (-45, 0, 0)
+        if pose == "Fliegen":
+            return (25 if "V" in n else -25, 0, 0)
+        return (0, 0, 0)
+    if n.startswith("Fluegel"):
+        a = {"Laufen": 15, "Schnuppern": 0, "Fliegen": 85}[pose]
+        return (0, -side * a, 0)
+    if n == "Hals":
+        return {"Laufen": (4, 0, 0), "Schnuppern": (-35, 0, 0), "Fliegen": (-20, 0, 0)}[pose]
+    if n == "Kopf" and typ in ("insekt", "achtbeiner"):
+        return (-10, 0, 0) if pose == "Schnuppern" else (0, 0, 0)
+    if n == "Kopf":
+        return {"Laufen": (6, 0, 0), "Schnuppern": (-28, 0, 12), "Fliegen": (10, 0, 0)}[pose]
+    if n in ("Maul", "Schnabel"):
+        return (-18, 0, 0) if pose != "Fliegen" else (0, 0, 0)
+    if n.startswith("Schwanz") and (typ == "achtbeiner" or n[-1].isdigit()):
+        return {"Laufen": (0, 0, 5), "Schnuppern": (-4, 0, 0), "Fliegen": (0, 0, 0)}[pose]
+    if n.startswith("Schwanz"):
+        if pose == "Laufen":
+            return (0, 0, 20)
+        if pose == "Fliegen" and typ == "vogel":
+            return (-12, 0, 0)
+        return (8, 0, 12)
+    if n.startswith("Ohr"):
+        return (0, side * 15, 0) if pose == "Schnuppern" else (-10, 0, 0)
+    if n.startswith("Schere"):
+        return (0, 0, side * 18) if pose != "Fliegen" else (0, 0, -side * 10)
+    if n.startswith("Fuehler") or n.startswith("Auge"):
+        return (15, 0, side * 10) if pose == "Schnuppern" else (-10, 0, 0)
+    if n == "Koerper":
+        return (-8, 0, 0) if pose == "Schnuppern" else (0, 0, 0)
+    return (0, 0, 0)
 
 
 if __name__ == "__main__":

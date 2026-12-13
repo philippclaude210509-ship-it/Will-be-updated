@@ -54,6 +54,30 @@ class VoxModel:
         self.slabs = []
         self.beams = []
         self.rng = random.Random(seed)
+        # Bewegliche Teile: jedes Klötzchen gehört zu genau einem Teil (Kopf, Bein, Flügel ...)
+        self.part = "Koerper"
+        self.parts = ["Koerper"]
+        self.plab = np.zeros((W, D, H), dtype=np.int32)
+        self.joints = {}  # name: dict(parent, pivot=(c, f, z), phase)
+        self.deco = set()  # Teile, die nicht zum Tier gehören (Ast, Sockel) -> eigene Datei
+
+    def pid(self, name):
+        if name not in self.parts:
+            self.parts.append(name)
+        return self.parts.index(name)
+
+    def assign(self, name, c, f, z, only=None):
+        """Belegte Zellen im Bereich einem Teil zuordnen (only: nur Zellen dieses Teils)."""
+        sl = (slice(max(c[0], 0), c[1]), slice(max(f[0], 0), f[1]), slice(max(z[0], 0), z[1]))
+        mask = self.occ[sl] >= 0
+        if only is not None:
+            mask &= self.plab[sl] == self.pid(only)
+        self.plab[sl][mask] = self.pid(name)
+
+    def joint(self, name, parent, pivot, phase=0.0):
+        """Gelenk: Teil 'name' dreht sich um pivot (c, f, z in Blöcken) und hängt an 'parent'."""
+        self.pid(name)
+        self.joints[name] = dict(parent=parent, pivot=tuple(float(v) for v in pivot), phase=phase)
 
     def decal(self, d, c, z, color, f=None):
         """Feste Farbe für eine Blockseite (z. B. Augen), in Ansichts-Spalte c und Höhe z.
@@ -70,6 +94,7 @@ class VoxModel:
         i = len(self.boxes)
         self.boxes.append(dict(pal=pal, top=top, front=front, back=back, side=side, over=over or {}))
         self.occ[c[0]:c[1], f[0]:f[1], z[0]:z[1]] = i
+        self.plab[c[0]:c[1], f[0]:f[1], z[0]:z[1]] = self.pid(self.part)
         return i
 
     def slab(self, c, f, z0, thick, pivot_c, angle, tex):
@@ -78,14 +103,15 @@ class VoxModel:
         Gedreht um die Achse entlang f durch (pivot_c, z0); angle > 0 hebt das Ende,
         das weiter von pivot_c weg liegt. tex(w, h) liefert ein Farbfeld [h][w][3]
         für Ober-/Unterseite (w entlang c, h entlang f, je SUB pro Block)."""
-        self.slabs.append(dict(c=c, f=f, z0=z0, thick=thick, pivot_c=pivot_c, angle=angle, tex=tex))
+        self.slabs.append(dict(c=c, f=f, z0=z0, thick=thick, pivot_c=pivot_c, angle=angle, tex=tex,
+                               part=self.part))
 
     def beam(self, a, b, thick, pal, solid=False):
         """Schräger Balken (z. B. Geweih-Ast) von Punkt a nach b, je (c, f, z) in Blöcken.
         solid=True: eine einzige Farbe aus der Palette für den ganzen Balken."""
         if solid:
             pal = [(self.rng.choices([c for c, _ in pal], [w for _, w in pal])[0], 1)]
-        self.beams.append(dict(a=a, b=b, thick=thick, pal=pal))
+        self.beams.append(dict(a=a, b=b, thick=thick, pal=pal, part=self.part))
 
     def clear(self, c, f, z):
         self.occ[c[0]:c[1], f[0]:f[1], z[0]:z[1]] = -1
@@ -164,6 +190,7 @@ class VoxModel:
                     for d, (ax, sg) in DIRS.items():
                         p = [c, f, z]
                         p[ax] += sg
-                        if not self.solid(*p):
+                        # sichtbar, wenn frei oder wenn dort ein anderes (bewegliches) Teil beginnt
+                        if not self.solid(*p) or self.plab[p[0], p[1], p[2]] != self.plab[c, f, z]:
                             res.append((d, c, f, z))
         return res
