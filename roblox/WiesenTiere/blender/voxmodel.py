@@ -1,0 +1,149 @@
+"""
+Voxel-Tiere nach Vorlage: einzelne Klötzchen, Farben direkt aus den Vorlage-Ansichten.
+
+Koordinaten in Blöcken:
+  c = Spalte in der Vorderansicht (0 = links im Bild = rechte Körperseite des Tiers)
+  f = Tiefe ab der Schnauze (0 = ganz vorne), entspricht der Spalte in der Seitenansicht
+  z = Höhe (0 = Boden)
+
+Jede sichtbare Blockseite bekommt 2 x 2 Farbfelder (SUB), gemessen in der Vorlage:
+  Vorderseite -> Vorderansicht, Rückseite -> Rückansicht, linke/rechte Seite -> Seitenansicht.
+Seiten, die in der jeweiligen Ansicht verdeckt sind, und Ober-/Unterseiten bekommen
+Farben aus der Palette des Blocks (oder per 'top' aus der Seitenansicht).
+"""
+
+import random
+
+import numpy as np
+
+SUB = 2
+BG = np.array([239.0, 238.0, 233.0])
+DIRS = {  # name: (achse, vorzeichen) in (c, f, z); 'front' zeigt zu kleinerem f
+    "front": (1, -1), "back": (1, +1), "cpos": (0, +1), "cneg": (0, -1), "top": (2, +1), "bottom": (2, -1),
+}
+
+
+def hexrgb(h):
+    h = h.lstrip("#")
+    return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], dtype=float)
+
+
+class View:
+    def __init__(self, img, x0, yb, s, sy=None):
+        self.img, self.x0, self.yb = img, x0, yb
+        self.sx, self.sy = s, (sy or s)
+
+    def sample(self, col, z, du, dv):
+        """Farbe des Unterfelds (du, dv in 0..SUB-1) der Zelle (col, z); du läuft im Bild nach rechts."""
+        k = 1.0 / SUB
+        xa = self.x0 + (col + du * k + 0.2 * k) * self.sx
+        xb = self.x0 + (col + du * k + 0.8 * k) * self.sx
+        ya = self.yb - (z + dv * k + 0.8 * k) * self.sy
+        yb = self.yb - (z + dv * k + 0.2 * k) * self.sy
+        p = self.img[int(ya):int(np.ceil(yb)) + 1, int(xa):int(np.ceil(xb)) + 1].reshape(-1, 3)
+        return np.median(p, axis=0)
+
+
+class VoxModel:
+    def __init__(self, name, W, D, H, views, seed=1):
+        self.name, self.W, self.D, self.H = name, W, D, H
+        self.views = views
+        self.occ = np.zeros((W, D, H), dtype=np.int32) - 1  # Index der Box je Voxel
+        self.boxes = []
+        self.decals = {}
+        self.rng = random.Random(seed)
+
+    def decal(self, d, c, z, color, f=None):
+        """Feste Farbe für eine Blockseite (z. B. Augen), in Ansichts-Spalte c und Höhe z.
+        Ohne f wird die vorderste Seite in Blickrichtung d gesucht."""
+        if f is None:
+            rng = range(self.D) if d == "front" else range(self.D - 1, -1, -1)
+            f = next(i for i in rng if self.occ[c, i, z] >= 0)
+        self.decals[(d, c, f, z)] = color
+
+    def box(self, c, f, z, pal, top="pal", front=True, back=True, side=True, over=None):
+        """c, f, z: (von, bis) inklusive-exklusive. pal: [(hex, gewicht)].
+        front/back/side=False: diese Seiten nicht aus der Ansicht färben, sondern aus der Palette.
+        over: {richtung: farbe} fest vorgegebene Farbe."""
+        i = len(self.boxes)
+        self.boxes.append(dict(pal=pal, top=top, front=front, back=back, side=side, over=over or {}))
+        self.occ[c[0]:c[1], f[0]:f[1], z[0]:z[1]] = i
+        return i
+
+    def clear(self, c, f, z):
+        self.occ[c[0]:c[1], f[0]:f[1], z[0]:z[1]] = -1
+
+    def solid(self, c, f, z):
+        return 0 <= c < self.W and 0 <= f < self.D and 0 <= z < self.H and self.occ[c, f, z] >= 0
+
+    def visible_in_view(self, c, f, z, d):
+        """Ist die Seite (c,f,z,d) in der zugehörigen Orthoansicht die vorderste?"""
+        ax, sg = DIRS[d]
+        p = [c, f, z]
+        while True:
+            p[ax] += sg
+            if not (0 <= p[0] < self.W and 0 <= p[1] < self.D and 0 <= p[2] < self.H):
+                return True
+            if self.occ[p[0], p[1], p[2]] >= 0:
+                return False
+
+    def pal_color(self, bi):
+        pal = self.boxes[bi]["pal"]
+        return hexrgb(self.rng.choices([c for c, _ in pal], [w for _, w in pal])[0])
+
+    def face_colors(self, c, f, z, d):
+        """SUB x SUB Farben, Index [v][u] mit u/v in Malrichtung der Seite (siehe faces())."""
+        bi = self.occ[c, f, z]
+        b = self.boxes[bi]
+        out = np.zeros((SUB, SUB, 3))
+        if (d, c, f, z) in self.decals:
+            out[:] = hexrgb(self.decals[(d, c, f, z)])
+            return out
+        if d in b["over"]:
+            out[:] = hexrgb(b["over"][d])
+            return out
+        use = None
+        if d == "front" and b["front"] and self.visible_in_view(c, f, z, d):
+            use = ("front", c)
+        elif d == "back" and b["back"] and self.visible_in_view(c, f, z, d):
+            use = ("back", self.W - 1 - c)
+        elif d in ("cpos", "cneg") and b["side"] and self.visible_in_view(c, f, z, d):
+            use = ("side", f)
+        elif d in ("top", "bottom") and b["top"] == "side":
+            use = ("side", f)
+        if use:
+            v = self.views[use[0]]
+            for dv in range(SUB):
+                for du in range(SUB):
+                    if d in ("top", "bottom"):
+                        # Mitte der Zelle (Kanten der Vorlage sind oft dunkle Umrisse)
+                        out[dv, du] = v.sample(use[1], z, du, 0.5)
+                    else:
+                        out[dv, du] = v.sample(use[1], z, du, dv)
+            bgd = np.sqrt(((out - BG) ** 2).sum(-1))
+            for dv in range(SUB):
+                for du in range(SUB):
+                    if bgd[dv, du] < 22:  # Vorlage zeigt hier Hintergrund -> Palette
+                        out[dv, du] = self.pal_color(bi)
+            return out
+        for dv in range(SUB):
+            for du in range(SUB):
+                out[dv, du] = self.pal_color(bi)
+        return out
+
+    # ------------------------------------------------------------------ Flächen
+    def faces(self):
+        """Alle sichtbaren Blockseiten als (richtung, c, f, z)."""
+        res = []
+        W, D, H = self.W, self.D, self.H
+        for c in range(W):
+            for f in range(D):
+                for z in range(H):
+                    if self.occ[c, f, z] < 0:
+                        continue
+                    for d, (ax, sg) in DIRS.items():
+                        p = [c, f, z]
+                        p[ax] += sg
+                        if not self.solid(*p):
+                            res.append((d, c, f, z))
+        return res

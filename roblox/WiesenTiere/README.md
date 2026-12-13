@@ -1,13 +1,17 @@
 # Wiesen-Tiere für Polar Sweep (Welt 1)
 
-Vier Tiere im Pixel-Block-Stil, nachgebaut nach deinen Vorlagen:
+Vier Tiere, Block für Block nach deinen Vorlagen (`vorlagen/`) nachgebaut:
 
 - Wiesen-Schaf
 - Wiesen-Hase
 - Wiesen-Biene
 - Wiesen-Frosch
 
-![Alle Tiere](vorschau/Alle_Wiesen-Tiere.png)
+Jedes Tier besteht aus einzelnen Klötzchen. Die Farben jedes Klötzchens stammen direkt aus der Vorder-, Seiten- bzw. Rückansicht der Vorlage, mit 2 × 2 Farbfeldern pro Blockseite. Augen und Augenlichter sind als ganze Pixel gesetzt.
+
+![Vergleich](vorschau/Alle_Vergleich.png)
+
+In jedem Paar zeigt die obere Reihe deine Vorlage und die untere Reihe das 3D-Modell.
 
 ## Welche Datei nehme ich?
 
@@ -15,60 +19,48 @@ Alles liegt im Ordner `export/`.
 
 | Datei | Wofür |
 |---|---|
-| `WiesenSchaf.fbx` (usw.) | **Für den Anfang diese nehmen.** Ein einziges MeshPart mit eingebauter Textur. Einfach importieren, fertig. |
-| `WiesenSchaf.glb` | Dasselbe Modell im glTF-Format. Nimm es, falls die FBX-Datei Probleme macht. |
-| `WiesenSchaf_Teile.fbx` | Einzelne Teile, z. B. Kopf, Beine oder Flügel. Für später, wenn du die Tiere animieren willst (Flügel schlagen, Beine laufen). |
-| `WiesenSchaf_Textur.png` | Die Pixel-Textur. Nur nötig, falls Studio die Textur nicht automatisch übernimmt. |
+| `WiesenSchaf.fbx` (usw.) | **Diese nehmen.** Ein MeshPart mit eingebauter Textur. |
+| `WiesenSchaf.glb` | Dasselbe Modell im glTF-Format, falls die FBX-Datei Probleme macht. |
+| `WiesenSchaf_Textur.png` | Die Textur, nur als Notlösung (siehe unten). |
 
-Eckdaten:
+| Tier | Klötzchen | Dreiecke | Größe in Studs (B × H × L) |
+|---|---|---|---|
+| Schaf | 2364 | 308 | 3,5 × 5,25 × 5,5 |
+| Hase | 2286 | 314 | 3,5 × 6,5 × 5,75 |
+| Biene | 970 | 250 | 4 × 3,75 × 4,5 |
+| Frosch | 3669 | 406 | 6,25 × 5 × 5 |
 
-- Jedes Tier hat nur **130–290 Dreiecke**, das ist auch auf dem Handy kein Problem.
-- Die Textur ist 1024 × 1024 groß. Jeder „Pixel“ ist dort 16 × 16 groß, damit die Kanten in Roblox scharf bleiben.
+Gleich gefärbte, aneinanderliegende Flächen sind zusammengefasst. Deshalb hat jedes Tier nur wenige Hundert Dreiecke und läuft auch auf dem Handy flüssig.
 
 ## Vom Handy auf den PC
 
 1. Öffne am PC github.com und dein Repository **will-be-updated**.
-2. Stell oben links den Branch auf `claude/modest-fermi-okwdmx`.
-3. Klick auf **`WiesenTiere_fuer_Studio.zip`** und dann auf **Download (⤓)**.
-4. Entpacke die ZIP-Datei.
+2. Stell oben den Branch auf `claude/modest-fermi-okwdmx`.
+3. Lade **`WiesenTiere_fuer_Studio.zip`** herunter (Download ⤓) und entpacke die Datei.
 
 ## In Roblox Studio einbauen
 
-1. Öffne deinen Place in Studio.
-2. Wähle **Home → Import 3D** (oder **File → Import 3D**) und dann `export/WiesenSchaf.fbx`.
-3. Lass im Import-Fenster die Standard-Einstellungen und klick auf **Import**. Das Tier erscheint im Workspace.
-4. Klick das MeshPart an und setz `Anchored = true`, wenn es stehen bleiben soll.
-   - Für ein Pet, das dir folgt, lässt du es aus und steuerst es per Script.
-5. Wiederhol das für Hase, Biene und Frosch.
+1. Wähle **Home → Import 3D** und dann `export/WiesenSchaf.fbx`.
+2. Klick auf **Import**.
+3. Setz beim MeshPart `Anchored = true`, wenn das Tier stehen bleiben soll.
+4. Wiederhol das für die anderen Tiere.
+5. Die Größe änderst du mit dem Scale-Werkzeug oder im Script mit `Model:ScaleTo(…)`.
 
-**Größe:**
-- Schaf: etwa 3,5 × 3,75 × 5,5 Studs
-- Hase: etwa 3 × 5 × 4 Studs
-- Biene: etwa 3,5 × 4 × 4 Studs
-- Frosch: etwa 4,5 × 3 × 3,25 Studs
-
-Zum Ändern nimmst du das Scale-Werkzeug oder im Script `Model:ScaleTo(…)`.
-
-**Blickrichtung:** Die Tiere schauen nach vorne, also in die LookVector-Richtung des Parts. Der Drehpunkt liegt unten in der Mitte, damit sie direkt auf dem Boden stehen.
+Die Tiere schauen nach vorne (LookVector). Der Drehpunkt liegt unten in der Mitte.
 
 **Wenn etwas nicht stimmt:**
 - **Das Tier schaut rückwärts:** Dreh es um 180°.
-- **Das Tier ist weiß oder grau:** Die Textur wurde nicht übernommen. Lade `WiesenSchaf_Textur.png` hoch (**Asset Manager → Bulk Import**) und trag die Bild-ID beim MeshPart unter `TextureID` ein.
-- **Die Textur wird hochgeladen, ist danach aber unscharf:** Das liegt an Roblox. Die 16-fache Vergrößerung hält das klein.
+- **Das Tier ist grau:** Lade die passende `_Textur.png` hoch und trag ihre ID beim MeshPart unter `TextureID` ein.
 
 ## Modelle ändern
 
-Die Tiere werden komplett per Skript gebaut:
-
-- `blender/animals.py` legt die Klötzchen und die Pixel-Bemalung fest.
-- `blender/voxel.py` ist die Bibliothek für Klötzchen und Textur.
-- `blender/build.py` exportiert alles und rendert die Vorschaubilder.
-- `blender/check.py` sucht nach überlappenden Flächen, die in Roblox flackern würden.
+- `blender/voxdefs.py`: Die Tiere als Blöcke. Dazu gehören je Tier das Rastermaß der Vorlage und die Lage der Ansichten.
+- `blender/voxmodel.py`: Klötzchen-Gitter und die Farbübernahme aus den Vorlagen.
+- `blender/build_vox.py`: Export (FBX, GLB) und Vergleichsbilder.
 
 So baust du neu:
 
 ```
-pip install bpy
-python3 blender/check.py
-python3 blender/build.py export --render
+pip install bpy pillow numpy
+python3 blender/build_vox.py export --compare
 ```
