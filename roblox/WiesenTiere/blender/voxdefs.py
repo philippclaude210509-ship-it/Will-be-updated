@@ -1,3 +1,4 @@
+import math
 """
 Die vier Wiesen-Tiere, Block für Block nach den Vorlagen (vorlagen/*.jpg) aufgebaut.
 
@@ -429,10 +430,12 @@ CRYSTAL = [("#cfe8f0", 8), ("#c2e1ec", 2), ("#e2f3f8", 1)]
 CRYSTAL_BLUE = [("#4f9be6", 8), ("#3f8ad8", 2), ("#76b6f0", 1)]
 
 
-def crystal(m, base, tip, thick, pal=CRYSTAL):
+def crystal(m, base, tip, thick, pal=CRYSTAL, solid=False):
     """Kristall: dicker Schaft von base nach tip plus spitzes Ende."""
     b, t = np.array(base, float), np.array(tip, float)
     u = t - b
+    if solid:
+        pal = [(m.rng.choices([c for c, _ in pal], [w for _, w in pal])[0], 1)]
     m.beam(tuple(b), tuple(t), thick, pal)
     m.beam(tuple(t - u * 0.02), tuple(t + u / np.linalg.norm(u) * thick * 0.6), thick * 0.55, pal)
 
@@ -548,84 +551,84 @@ def otter():
     return m
 
 
-STONE = [("#a3a7ab", 5), ("#b4b8bb", 3), ("#9a9ea2", 2)]
+STONE = [("#9da1a5", 5), ("#aeb2b5", 3), ("#93979b", 2)]
 STONE_DARK = [("#7b7f83", 3), ("#6f7377", 2)]
 CRAB_TAN = [("#c9bfa9", 4), ("#bcb19a", 2)]
 EYE_BLACK = [("#1f2226", 1)]
 
 
+STONE_MID = [("#767a7e", 3), ("#6e7276", 2)]
+STONE_LIGHT = [("#b9bdc0", 4), ("#c4c7ca", 2), ("#aeb2b5", 2)]
+CRAB_CRYSTAL = [("#8fd0f4", 4), ("#a9ddf7", 3), ("#7cc2ec", 2)]
+
+
 def krabbe():
-    # Die Vorlage ist leicht von oben fotografiert: Form nach Maß, Farben aus der Palette,
-    # Gesicht (Augen, Mund, Bauchplatte) Pixel für Pixel als feste Farben.
-    m = mk("KieselKrabbe", "krabbe", 36, 22, 22,
+    # Die Vorlage ist schräg von oben gezeichnet: Form nach Maß gebaut, Farben als Paletten,
+    # Gesicht (Augen, Stiele, Mund, Bauchplatte) Pixel für Pixel gesetzt.
+    m = mk("KieselKrabbe", "krabbe", 30, 26, 22,
            front=(10.3, 456, 11.1), side=(10.3, 456, 11.1), back=(66.2, 892.5, 11.1),
            crops=[(60, 225, 485, 545), (530, 230, 960, 535), (60, 630, 485, 935), (535, 610, 985, 965)])
     kw = dict(front=False, back=False, side=False)
-    D = "#6f7377"
-    # Bauchplatte und Körper
-    m.box((12, 24), (6, 18), (5, 8), CRAB_TAN, **kw)
-    m.box((9, 27), (5, 19), (8, 14), STONE, **kw)
-    m.box((8, 28), (6, 18), (8, 13), STONE, **kw)
-    m.box((7, 29), (7, 17), (9, 12), STONE, **kw)
-    m.box((10, 26), (6, 18), (14, 15), STONE, **kw)
-    m.box((12, 24), (7, 17), (15, 16), STONE, **kw)
-    # Rillen rundum
-    for z in (10, 12):
-        for c in range(7, 29):
-            for d_ in ("front", "back"):
-                try:
-                    m.decal(d_, c, z, D)
-                except StopIteration:
-                    pass
-    for (c0, c1), (f0, f1), z in (((7, 29), (7, 17), 10), ((8, 28), (6, 18), 12)):
-        for f in range(f0, f1):
-            m.decal("cneg", c0, z, D, f=f)
-            m.decal("cpos", c1 - 1, z, D, f=f)
-    # Mund und Bauchplatte vorne
-    for c in range(15, 21):
-        m.decal("front", c, 9, "#2c2f33", f=5)
-    m.decal("front", 14, 9, "#2c2f33", f=5)
-    m.decal("front", 21, 9, "#2c2f33", f=5)
-    for c in range(14, 22):
-        for z in (5, 6, 7):
-            if not (17 <= c <= 18 and z == 7) and not (c in (14, 21) and z == 5):
-                m.decal("front", c, z, "#cfc5af" if (c + z) % 3 else "#c2b79f", f=6)
-    for c in range(14, 22):
-        m.decal("front", c, 8, "#cfc5af", f=5)
-    m.decal("front", 17, 8, "#9fa3a7", f=5)
-    m.decal("front", 18, 8, "#9fa3a7", f=5)
-    # Augen auf Stielen
-    for c in ((13, 15), (21, 23)):
-        m.box(c, (4, 6), (12, 15), CRAB_TAN, **kw)
-        m.box(c, (4, 6), (15, 18), EYE_BLACK, **kw)
-        m.decal("front", c[0] + (1 if c[0] == 13 else 0), 17, "#f2f2f2", f=4)
-    # Scheren mit Armen
-    def claws(s):
+    CC, FC = 15, 14
+    # Runder, gestufter Panzer: jede Lage ist im Grundriss ein abgerundetes Rechteck
+    layers = [((5, 7), 8.5, 6.5, CRAB_TAN), ((7, 8), 10.0, 7.6, STONE_MID), ((8, 10), 10.8, 8.3, STONE),
+              ((10, 11), 11.5, 8.8, STONE_MID), ((11, 13), 12.0, 9.2, STONE), ((13, 14), 11.5, 8.8, STONE_MID),
+              ((14, 15), 10.8, 8.3, STONE), ((15, 16), 10.0, 7.6, STONE_MID), ((16, 17), 8.5, 6.5, STONE_LIGHT)]
+    for (z0, z1), rc, rf, pal in layers:
+        for c in range(m.W):
+            for f in range(m.D):
+                if (abs(c + 0.5 - CC) / rc) ** 2.6 + (abs(f + 0.5 - FC) / rf) ** 2.6 <= 1:
+                    m.box((c, c + 1), (f, f + 1), (z0, z1), pal, **kw)
+    # Gesichtsplatte vorne und Bauchplatte mit Zacken
+    m.box((11, 19), (4, 6), (5, 9), CRAB_TAN, **kw)
+    tan, gap, dark = "#d2c8b1", "#5d6165", "#25282c"
+    for c in range(11, 19):  # Bauchplatte mit zwei Zähnen (П П)
+        for z in range(5, 9):
+            col = gap if z <= 6 and c in (11, 14, 15, 18) else tan
+            m.decal("front", c, z, col, f=4)
+    for c in range(12, 18):  # Mund (leicht gebogen)
+        m.decal("front", c, 10, dark)
+    for c in (11, 18):
+        m.decal("front", c, 10, dark)
+        m.decal("front", c, 9, dark)
+    # Augen auf Stielen: helle Stiele im Gesicht, schwarze Augen ragen über den Panzer
+    for c0, hl in ((10, 11), (18, 18)):
+        m.box((c0, c0 + 2), (4, 6), (14, 16), EYE_BLACK, **kw)
+        m.box((c0, c0 + 2), (6, 7), (16, 18), EYE_BLACK, **kw)
+        m.decal("front", hl, 15, "#f4f4f4", f=4)
+        for z in (12, 13):
+            m.decal("front", c0 + (0 if c0 == 10 else 1), z, "#cbbfa6")
+    # Scheren direkt vor dem Gesicht, mit kurzem Arm
+    def claw(s):
         def C(a, b):
-            return (a, b) if s > 0 else (36 - b, 36 - a)
-        m.box(C(8, 12), (3, 7), (5, 8), STONE, **kw)
-        m.box(C(3, 10), (0, 6), (2, 9), STONE, **kw)
-        m.box(C(10, 15), (0, 2), (2, 4), STONE, **kw)
-        m.box(C(10, 14), (0, 2), (6, 8), STONE, **kw)
-    claws(1)
-    claws(-1)
-    # Beine: je vier pro Seite, aufgefächert
-    for f, df in ((8, -2.2), (11.3, -0.8), (14.6, 0.8), (17.9, 2.2)):
+            return (a, b) if s > 0 else (m.W - b, m.W - a)
+        m.box(C(8, 11), (7, 10), (3, 5), STONE, **kw)
+        m.box(C(1, 9), (3, 10), (0, 7), STONE, **kw)
+        m.box(C(1, 9), (3, 10), (6, 7), STONE_LIGHT, **kw)
+        m.box(C(4, 11), (0, 3), (0, 3), STONE, **kw)   # untere Zange, länger
+        m.box(C(6, 9), (1, 3), (4, 6), STONE, **kw)    # obere Zange
+        m.box(C(9, 11), (0, 2), (3, 4), STONE, **kw)   # Spitze der unteren Zange
+    claw(1)
+    claw(-1)
+    crystal(m, (4, 6, 7), (3.7, 5.8, 8.8), 1.5, CRAB_CRYSTAL, solid=True)
+    crystal(m, (1, 5, 4), (-0.4, 5, 4.3), 1.2, CRAB_CRYSTAL, solid=True)
+    # Beine: je vier pro Seite, kräftig, rundum aufgefächert, mit dunkler Spitze
+    for fa, ang in ((8.5, -40), (12, -13), (15.5, 13), (19, 40)):
         for s in (1, -1):
-            def P(c, ff, z):
-                return (c if s > 0 else 36 - c, ff, z)
-            knee = (3.0, f + df * 1.4, 12.5)
-            foot = (1.4, f + df * 2.0, 1.6)
-            m.beam(P(8.5, f, 10.5), P(*knee), 2.6, STONE)
-            m.beam(P(knee[0], knee[1], knee[2] + 0.9), P(*foot), 2.4, STONE)
-            m.beam(P(foot[0], foot[1], 2.0), P(foot[0], foot[1], 0), 2.45, STONE_DARK)
-    # Kristalle
-    for base, tip, t in (((12.5, 9, 15.5), (11.5, 8.5, 19.0), 2.0), ((14, 8, 15.5), (14.3, 7.8, 16.8), 1.1),
-                         ((11.2, 10.5, 14.6), (10.4, 10.5, 16.8), 1.3), ((23.5, 9, 15.5), (24.8, 8.5, 20.0), 2.2),
-                         ((21.8, 9.5, 15.5), (21, 9, 18.0), 1.5), ((25, 10.5, 14.6), (26, 10.5, 17.0), 1.2),
-                         ((22.5, 7.5, 15.5), (22.5, 7.3, 16.6), 1.0), ((6, 2.5, 8.6), (6, 2.5, 10.0), 1.4),
-                         ((3, 1, 5.0), (2.2, 0.6, 5.2), 1.1)):
-        crystal(m, base, tip, t)
+            r = math.radians(ang)
+            dc, df = s * math.cos(r), math.sin(r)
+            a0 = (CC + s * 10.5, fa, 8.5)
+            knee = (a0[0] + dc * 5.0, a0[1] + df * 5.0, 10.0)
+            foot = (a0[0] + dc * 8.5, a0[1] + df * 8.5, 1.6)
+            m.beam(a0, knee, 2.3, STONE)
+            m.beam((knee[0], knee[1], knee[2] + 0.5), foot, 2.1, STONE)
+            m.beam((foot[0], foot[1], 2.1), (foot[0], foot[1], 0), 2.15, STONE_DARK)
+    # Kristalle auf dem Panzer (vorne links und rechts)
+    for base, tip, t in (((10.5, 9, 16.6), (8.8, 8.4, 21), 2.4), ((12.3, 8, 16.6), (12.6, 7.8, 18.2), 1.2),
+                         ((9, 11, 16.2), (8.0, 11, 18.4), 1.4), ((19.5, 9, 16.6), (20.8, 8.6, 22), 2.6),
+                         ((17.8, 9.5, 16.6), (17.0, 9.2, 19.6), 1.7), ((21.2, 10.8, 16.4), (22.3, 10.8, 18.8), 1.4),
+                         ((18.5, 7.2, 16.6), (18.5, 7.0, 17.8), 1.0), ((14.5, 12, 16.6), (14.5, 12, 17.6), 0.9)):
+        crystal(m, base, tip, t, CRAB_CRYSTAL, solid=True)
     return m
 
 

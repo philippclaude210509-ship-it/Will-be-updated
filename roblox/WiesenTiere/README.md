@@ -38,7 +38,7 @@ Alles liegt im Ordner `export/`.
 | Wald-Eule | 5862 + Schwanzfedern | 642 | 5,6 × 7,75 × 6,1 |
 | Quarz-Schildkröte | 17970 + Kristalle | 528 | 7,9 × 7,75 × 12 |
 | Saphir-Otter | 8642 + Kristalle | 786 | 4,75 × 7,6 × 15,5 |
-| Kiesel-Krabbe | 3194 + Beine, Kristalle | 782 | 8,9 × 5,4 × 5,9 |
+| Kiesel-Krabbe | 4478 + Beine, Kristalle | 1622 | 9,9 × 5,9 × 6,4 |
 | Prisma-Reiher | 5291 + Federn, Schnabel | 758 | 3,75 × 13,7 × 11,5 |
 
 **Hinweise zu Welt 2:**
@@ -47,7 +47,7 @@ Alles liegt im Ordner `export/`.
 - Die Eule sitzt auf ihrem Ast. Der Ast gehört zum Modell.
 
 **Hinweise zu Welt 3:**
-- Die Krabbe ist in deinen Vorlagen schräg von oben fotografiert. Ihre Form ist deshalb nach Maß gebaut. Farben, Augen, Mund und Rillen sind als feste Farben gesetzt und nicht aus dem Bild übernommen.
+- Die Krabbe ist in deinen Vorlagen schräg von oben fotografiert. Ihre Form ist deshalb nach Maß gebaut: ein runder, gestufter Panzer mit Rillen, Augen auf Stielen, Mund und Bauchplatte mit zwei Zähnen, Scheren mit Zange und acht aufgefächerte Beine. Farben und Gesicht sind als feste Farben gesetzt. `vorschau/KieselKrabbe_Vergleich_von_oben.png` zeigt sie aus demselben Blickwinkel wie deine Vorlage.
 - Kristalle, Beine der Krabbe, Barthaare des Otters sowie Federkrone, Schnabel und Federstäbe des Reihers sind schräge Balken.
 - Der Otter steht in der Seitenansicht lang gestreckt. Die Rückansicht der Vorlage ist schräg von oben, deshalb ist sein Rücken einfarbig.
 
