@@ -14,6 +14,9 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from voxdefs import ANIMALS  # noqa: E402
+from voxdefs2 import ANIMALS2  # noqa: E402
+
+ANIMALS.update(ANIMALS2)
 from voxmodel import DIRS, SUB  # noqa: E402
 
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
@@ -270,6 +273,8 @@ def rb(p):
 
 
 def export(m):
+    global PX
+    PX = getattr(m, "px", 0.25)  # Blockgröße in Studs (neue Tiere: je Tier passend zur Größe)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     verts, faces, uvs, img, nrect, fpart = build_mesh(m)
     v = np.array(verts)

@@ -74,6 +74,18 @@ class VoxModel:
             mask &= self.plab[sl] == self.pid(only)
         self.plab[sl][mask] = self.pid(name)
 
+    def assign_mask(self, name, mask):
+        """Belegte Zellen einer 3D-Maske einem Teil zuordnen."""
+        self.plab[mask & (self.occ >= 0)] = self.pid(name)
+
+    def fill(self, mask, pal, top="pal", front=True, back=True, side=True):
+        """Alle Zellen einer 3D-Maske mit einer 'Box' (gemeinsame Palette/Färberegeln) belegen."""
+        i = len(self.boxes)
+        self.boxes.append(dict(pal=pal, top=top, front=front, back=back, side=side, over={}))
+        self.occ[mask] = i
+        self.plab[mask] = self.pid(self.part)
+        return i
+
     def joint(self, name, parent, pivot, phase=0.0):
         """Gelenk: Teil 'name' dreht sich um pivot (c, f, z in Blöcken) und hängt an 'parent'."""
         self.pid(name)
@@ -157,6 +169,28 @@ class VoxModel:
             use = ("side", f)
         elif d in ("top", "bottom") and b["top"] == "side":
             use = ("side", f)
+        elif d == "top" and b["top"] == "mix":
+            # Oberseite: Seitenansicht an dieser Tiefe, dazu die Vorderansicht, wenn die Zelle dort
+            # die oberste ist (sonst sähe man in der Vorderansicht etwas anderes, z. B. den Kopf)
+            vs, vf = self.views["side"], self.views["front"]
+            topfront = getattr(self, "Fmask", None) is not None and (z + 1 >= self.H or not self.Fmask[c, z + 1])
+            if topfront:
+                # nur vorne (sonst entstehen Längsstreifen über das ganze Tier)
+                col_ = self.occ[c, :, z] >= 0
+                topfront = col_.any() and f - int(np.argmax(col_)) < 3
+            for dv in range(SUB):
+                for du in range(SUB):
+                    zz = max(z - 1, 0)  # eine Reihe tiefer: die oberste Reihe der Vorlage ist oft eine helle Kante
+                    col = vs.sample(f, zz, du, 0.5)
+                    if topfront:
+                        col = 0.5 * col + 0.5 * vf.sample(c, zz, du, 0.5)
+                    out[dv, du] = col
+            bgd = np.sqrt(((out - getattr(self, "bg", BG)) ** 2).sum(-1))
+            for dv in range(SUB):
+                for du in range(SUB):
+                    if bgd[dv, du] < 22:
+                        out[dv, du] = self.pal_color(bi)
+            return out
         if use:
             v = self.views[use[0]]
             for dv in range(SUB):
@@ -166,7 +200,7 @@ class VoxModel:
                         out[dv, du] = v.sample(use[1], z, du, 0.5)
                     else:
                         out[dv, du] = v.sample(use[1], z, du, dv)
-            bgd = np.sqrt(((out - BG) ** 2).sum(-1))
+            bgd = np.sqrt(((out - getattr(self, "bg", BG)) ** 2).sum(-1))
             for dv in range(SUB):
                 for du in range(SUB):
                     if bgd[dv, du] < 22:  # Vorlage zeigt hier Hintergrund -> Palette
