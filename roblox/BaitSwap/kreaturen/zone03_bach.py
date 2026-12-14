@@ -1,6 +1,6 @@
 """Zone 3 – Crystal Creek (Kristall-Bach)."""
 from skizze import Kreatur
-from teile import auge, seitenauge, kristall, flecken
+from teile import auge, seitenauge, kristall, flecken, bausch
 
 ZONE = "Zone 3 · Crystal Creek"
 
@@ -36,11 +36,11 @@ def pebble_crab():
     k.b("Eye_*", (1.5, 2), (1, 1.5), (6.25, 7.75), "auge", sym=True)
     k.b("Eye_*", (1.25, 2.25), (0.75, 1.75), (7.75, 8.25), "auge", sym=True)
     # Kristalle
-    kristall(k, "Body", 0, -0.5, 6.25, 1.5, w=1)
-    kristall(k, "Body", -1, 0.25, 6.25, 1, w=1, neig=(-0.25, 0))
-    kristall(k, "Body", 2, -1.25, 5.5, 1.25, w=1, neig=(0.25, 0))
-    kristall(k, "Body", -2.5, -1.75, 5.5, 0.75, w=1)
-    kristall(k, "Body", 3.25, 1.5, 5.5, 0.75, w=0.5)
+    kristall(k, "Body", 0, -0.5, 6.25, 1.5, w=1, schraeg=(-8, 6, 0))
+    kristall(k, "Body", -1, 0.25, 6.25, 1, w=1, schraeg=(5, -22, 0))
+    kristall(k, "Body", 2, -1.25, 5.5, 1.25, w=1, schraeg=(-12, 25, 0))
+    kristall(k, "Body", -2.5, -1.75, 5.5, 0.75, w=1, schraeg=(-15, -18, 0))
+    kristall(k, "Body", 3.25, 1.5, 5.5, 0.75, w=0.5, schraeg=(12, 20, 0))
     # Beine: 4 Paare
     for i, y in enumerate((-2.25, -0.75, 0.75, 2.25)):
         leg = f"Leg_*{i+1}"
@@ -61,6 +61,12 @@ def pebble_crab():
     k.b("Claw_*", (3.5, 4), (-9.5, -9), (2.25, 3), "stein_tief", sym=True)
     k.b("Claw_*", (5, 5.75), (-9, -8), (1.5, 2.25), "stein_dunkel", sym=True)
     kristall(k, "Claw_*", 4.75, -6.5, 4.25, 0.75, w=1, sym=True)
+    # schräg angebaute Teile
+    for i, a in enumerate((-18, -6, 6, 18)):
+        k.dreh(f"Leg_*{i+1}", (0, -8, a), sym=True)
+    k.dreh("Arm_*", (0, 0, -10), sym=True)
+    k.dreh("Claw_*", (-15, 0, 0), sym=True)
+    k.dreh("Eye_*", (-10, 14, 0), sym=True)
     k.pv("Root", (0, 0, 0), "–")
     k.pv("Arm_*_Pivot", (3.5, -3.5, 3), "Root", sym=True)
     k.pv("Claw_*_Pivot", (4.75, -5, 2.75), "Arm_*_Pivot", sym=True)
@@ -97,11 +103,11 @@ def sapphire_otter():
                         ((2.25, 2.5), (3, 3.5), (3.25, 3.75), "saphir"), ((2.25, 2.5), (-3, -2.5), (4.75, 5.25), "saphir_hell"),
                         ((2.25, 2.5), (0.5, 3), (2.75, 3.5), "fell_hell")], sym=True)
     # Kristallkamm
-    kristall(k, "Body", 0, 1.5, 6.5, 2.25, w=1, farben=("saphir", "saphir_hell", "saphir_dunkel"))
-    kristall(k, "Body", -1, 2.25, 6.25, 1.5, w=1, neig=(-0.25, 0), farben=("saphir", "saphir_hell", "saphir_dunkel"))
-    kristall(k, "Body", 1, 0.5, 6.25, 1.75, w=1, neig=(0.25, 0), farben=("saphir", "saphir_hell", "saphir_dunkel"))
-    kristall(k, "Body", 0.25, 3.75, 6.25, 1.25, w=1, farben=("saphir", "saphir_hell", "saphir_dunkel"))
-    kristall(k, "Body", -0.5, -1, 6.5, 1, w=1, farben=("saphir", "saphir_hell", "saphir_dunkel"))
+    kristall(k, "Body", 0, 1.5, 6.5, 2.25, w=1, farben=("saphir", "saphir_hell", "saphir_dunkel"), schraeg=(6, 4, 0))
+    kristall(k, "Body", -1, 2.25, 6.25, 1.5, w=1, farben=("saphir", "saphir_hell", "saphir_dunkel"), schraeg=(8, -25, 0))
+    kristall(k, "Body", 1, 0.5, 6.25, 1.75, w=1, farben=("saphir", "saphir_hell", "saphir_dunkel"), schraeg=(-10, 22, 0))
+    kristall(k, "Body", 0.25, 3.75, 6.25, 1.25, w=1, farben=("saphir", "saphir_hell", "saphir_dunkel"), schraeg=(20, 8, 0))
+    kristall(k, "Body", -0.5, -1, 6.5, 1, w=1, farben=("saphir", "saphir_hell", "saphir_dunkel"), schraeg=(-15, -10, 0))
     kristall(k, "Body", 0.25, -2.75, 6.5, 0.5, w=0.5, farben=("saphir", "saphir_hell", "saphir_dunkel"))
     # Hals + Kopf
     k.b("Head", (-1.75, 1.75), (-6.5, -4.25), (4.5, 7.25), "fell")
@@ -114,7 +120,7 @@ def sapphire_otter():
     k.b("Head", (-0.25, 0.25), (-10.25, -10), (5.75, 6.5), "nase")
     auge(k, "Head", (0.75, 1.5), (7, 7.75), -9, xs=2, iris=False)
     k.b("Ear_*", (1.5, 2.25), (-6.75, -6), (8.25, 9), "fell_dunkel", sym=True)
-    kristall(k, "Head", 0, -7.5, 8.5, 0.75, w=1, farben=("saphir", "saphir_hell", "saphir_dunkel"))
+    kristall(k, "Head", 0, -7.5, 8.5, 0.75, w=1, farben=("saphir", "saphir_hell", "saphir_dunkel"), schraeg=(-15, 0, 0))
     # Schnurrhaare (Neon)
     k.b("Head", (1.5, 3.5), (-9.75, -9.5), (6.25, 6.5), "schimmer", sym=True)
     k.b("Head", (1.5, 3.25), (-9.75, -9.5), (5.75, 6), "schimmer", sym=True)
@@ -130,6 +136,12 @@ def sapphire_otter():
     kristall(k, "Tail", 0, 7.5, 4.75, 0.75, w=1, farben=("saphir", "saphir_hell", "saphir_dunkel"))
     kristall(k, "Tail2", 0, 10.5, 4, 0.5, w=0.5, farben=("saphir", "saphir_hell", "saphir_dunkel"))
     kristall(k, "Tail3", 0, 13.25, 3.25, 0.5, w=0.5, farben=("saphir", "saphir_hell", "saphir_dunkel"))
+    # schräg angebaute Teile
+    k.dreh("Head", (-8, 0, 0))
+    k.dreh("Tail", (-6, 0, 0))
+    k.dreh("Tail2", (-6, 0, 0))
+    k.dreh("Tail3", (12, 0, 0))
+    bausch(k, "Brustfell#1", (0, -5.25, 4.5), (2, 1.75), "-y", "creme", rot=(10, 0, 8))
     k.pv("Root", (0, 0, 0), "–")
     k.pv("Head_Pivot", (0, -4.5, 6), "Root")
     k.pv("Leg_*F_Pivot", (1.875, -4.125, 2.75), "Root", sym=True)
@@ -178,11 +190,11 @@ def quartz_turtle():
     k.f((-5.5, 5.5), (-6.25, 6.25), (4.75, 5), "panzer_dunkel")
     # Quarz
     q3 = ("quarz", "quarz_hell", "quarz_dunkel")
-    kristall(k, "Body", 4.25, -3, 6.75, 2.25, w=1, neig=(0.25, 0), farben=q3, sym=True)
-    kristall(k, "Body", 4.75, -1.75, 5.5, 1.25, w=1, neig=(0.25, 0), farben=q3, sym=True)
-    kristall(k, "Body", 4, 3, 6.75, 1.75, w=1, neig=(0.25, 0.25), farben=q3, sym=True)
-    kristall(k, "Body", 0.75, 2.75, 9.75, 1.25, w=1, farben=q3)
-    kristall(k, "Body", -0.75, 2.25, 9.75, 0.75, w=1, farben=q3)
+    kristall(k, "Body", 4.25, -3, 6.75, 2.25, w=1, farben=q3, sym=True, schraeg=(-10, 22, 0))
+    kristall(k, "Body", 4.75, -1.75, 5.5, 1.25, w=1, farben=q3, sym=True, schraeg=(5, 35, 0))
+    kristall(k, "Body", 4, 3, 6.75, 1.75, w=1, farben=q3, sym=True, schraeg=(15, 20, 0))
+    kristall(k, "Body", 0.75, 2.75, 9.75, 1.25, w=1, farben=q3, schraeg=(12, 10, 0))
+    kristall(k, "Body", -0.75, 2.25, 9.75, 0.75, w=1, farben=q3, schraeg=(5, -18, 0))
     # Hals + Kopf
     k.b("Head", (-1.5, 1.5), (-7, -4.5), (2.75, 5.25), "haut")
     k.b("Head", (-2, 2), (-9.75, -6.5), (3, 6.5), "haut")
@@ -199,6 +211,11 @@ def quartz_turtle():
     # Schwanz
     k.b("Tail", (-0.75, 0.75), (5.75, 7.25), (2.5, 3.5), "haut")
     k.b("Tail", (-0.5, 0.5), (7.25, 8), (2.5, 3), "haut")
+    # schräg angebaute Teile
+    k.dreh("Head", (-8, 0, 0))
+    k.dreh("Leg_*F", (0, -6, -8), sym=True)
+    k.dreh("Leg_*B", (0, -6, 8), sym=True)
+    k.dreh("Tail", (-15, 0, 0))
     k.pv("Root", (0, 0, 0), "–")
     k.pv("Head_Pivot", (0, -5, 4), "Root")
     k.pv("Leg_*F_Pivot", (4.125, -3.875, 3.25), "Root", sym=True)
@@ -255,9 +272,14 @@ def prism_heron():
     k.b("Head", (-0.5, 0.5), (-8, -4), (19, 19.75), "schnabel")
     k.b("Head", (-0.5, 0.5), (-7.5, -4), (18.75, 19), "schnabel_dunkel")
     k.b("Head", (-0.25, 0.25), (-8.5, -8), (19.25, 19.5), "schnabel_dunkel")
-    k.b("Head", (-0.25, 0.25), (-0.75, 1.75), (20, 20.5), "lila")
-    k.b("Head", (-0.25, 0.25), (-0.75, 2.25), (19.5, 20), "blau")
-    k.b("Head", (-0.25, 0.25), (-1.5, 0.5), (20.5, 21), "rosa")
+    # schräg angebaute Teile
+    k.dreh("Head", (-5, 0, 0))
+    for i, (c, z, r) in enumerate((("lila", 20.25, (28, 0, 0)), ("blau", 19.75, (15, 0, 6)), ("rosa", 20.5, (42, 0, -6)))):
+        k.b(f"Schopf#{i+1}", (-0.25, 0.25), (-1, 2.5), (z, z + 0.5), c)
+        k.dreh(f"Schopf#{i+1}", r, um=(0, -1, z + 0.25), eltern="Head")
+    for i, (y, c, r) in enumerate(((5.5, "lila", (-20, 0, 6)), (6.25, "rosa", (-28, 0, 10)), (7, "mint", (-36, 0, 14)))):
+        k.b(f"Schwungfeder#{i+1}*", (2, 2.5), (y, y + 2), (8.5, 9), c, sym=True)
+        k.dreh(f"Schwungfeder#{i+1}*", r, um=(2.25, y, 8.75), eltern="Wing_*", sym=True)
     k.pv("Root", (0, 0, 0), "–")
     k.pv("Leg_*_Pivot", (1, 0, 8.25), "Root", sym=True)
     k.pv("Neck_Pivot", (0, -2, 12.25), "Root")

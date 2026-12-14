@@ -1,6 +1,6 @@
 """Zone 2 – Mossy Forest (Moos-Wald)."""
 from skizze import Kreatur
-from teile import auge, seitenauge, pilz, halm, flecken
+from teile import auge, seitenauge, pilz, halm, flecken, bausch
 
 ZONE = "Zone 2 · Mossy Forest"
 
@@ -35,10 +35,10 @@ def moss_fox():
                         ((-1.5, 0), (3, 4.25), (8.75, 9), "moos_hell")])
     flecken(k, "Body", [((2.75, 3), (-2, 4), (7.5, 8.75), "moos"), ((2.75, 3), (-1, 0.5), (6.25, 7.5), "moos"),
                         ((2.75, 3), (2, 3.25), (5.75, 7.5), "moos_dunkel"), ((2.75, 3), (-3.5, -2.5), (5, 6), "moos_hell")], sym=True)
-    pilz(k, "Body", 1.25, 3, 8.75, r=0.5, h=0.75)
-    pilz(k, "Body", -1.5, -1.75, 8.75, r=0.5, h=0.5)
-    halm(k, "Body", 0.25, 0.75, 8.75, 1.5, "moos_hell", "moos")
-    halm(k, "Body", -2.25, 2.5, 8.75, 1.25, "moos", "moos_hell")
+    pilz(k, "Body", 1.25, 3, 8.75, r=0.5, h=0.75, schraeg=(10, 15, 0))
+    pilz(k, "Body", -1.5, -1.75, 8.75, r=0.5, h=0.5, schraeg=(-12, -10, 0))
+    halm(k, "Body", 0.25, 0.75, 8.75, 1.5, "moos_hell", "moos", schraeg=(15, 20, 0))
+    halm(k, "Body", -2.25, 2.5, 8.75, 1.25, "moos", "moos_hell", schraeg=(-10, -25, 0))
     halm(k, "Body", 3, 1, 7.5, 1, "moos_hell", sym=True)
     # Kopf
     k.b("Head", (-3.25, 3.25), (-8, -3.5), (7.5, 12.25), "orange")
@@ -53,7 +53,7 @@ def moss_fox():
     auge(k, "Head", (1, 2), (9.75, 10.75), -8, xs=3.25)
     k.b("Head", (-2.5, 1.5), (-6.5, -4), (12.25, 12.5), "moos")
     k.b("Head", (-1.75, -0.5), (-6, -5), (12.5, 12.75), "moos_hell")
-    halm(k, "Head", -1, -5.25, 12.5, 1.25, "moos_hell", "moos")
+    halm(k, "Head", -1, -5.25, 12.5, 1.25, "moos_hell", "moos", schraeg=(-20, -15, 0))
     # Ohren
     k.b("Ear_*", (1.25, 3), (-5.5, -4.5), (12.25, 14), "orange", sym=True)
     k.b("Ear_*", (1.5, 2.75), (-5.5, -4.5), (14, 15), "orange", sym=True)
@@ -64,10 +64,19 @@ def moss_fox():
     k.b("Tail", (-1.25, 1.25), (5.25, 8.5), (8.5, 8.75), "moos")
     k.b("Tail2", (-1.5, 1.5), (8.5, 10.5), (5, 8.25), "moos")
     k.b("Tail2", (-1.5, 1.5), (8.75, 9.5), (8.25, 8.5), "moos_hell")
-    halm(k, "Tail2", 0.5, 9.5, 8.25, 1, "moos_hell", "moos")
+    halm(k, "Tail2", 0.5, 9.5, 8.25, 1, "moos_hell", "moos", schraeg=(20, 15, 0))
     k.b("Tail2", (-1.25, 1.25), (10.5, 12.5), (4.75, 7.5), "creme")
     k.b("Tail2", (-0.75, 0.75), (12.5, 13), (5.25, 7), "creme")
     k.b("Tail2", (-1.25, 1.25), (10.5, 12.5), (4.75, 5), "creme_schatten")
+    # schräg angebaute Teile
+    k.dreh("Ear_*", (-8, 12, 0), sym=True)
+    k.dreh("Head", (-3, 6, 0))
+    k.dreh("Tail", (-10, 0, 0))
+    k.dreh("Tail2", (18, 0, 0))
+    bausch(k, "Brustfell#1", (-0.75, -4.75, 6.5), (2, 1.75), "-y", "creme", rot=(10, 0, 8))
+    bausch(k, "Brustfell#2", (0.75, -4.75, 5), (1.75, 1.5), "-y", "creme_schatten", rot=(-8, 0, -6))
+    k.b("Wangenfell#1*", (3, 4), (-6.75, -5.25), (7.5, 8.75), "creme", sym=True)
+    k.dreh("Wangenfell#1*", (0, 15, -12), um=(3.25, -6, 8), eltern="Head", sym=True)
     k.pv("Root", (0, 0, 0), "–")
     k.pv("Head_Pivot", (0, -4, 9), "Root")
     k.pv("Ear_*_Pivot", (2.125, -5, 12.25), "Head_Pivot", sym=True)
@@ -105,11 +114,11 @@ def mushroom_badger():
     flecken(k, "Body", [((-4, -1), (-4, -1.5), (8.25, 8.5), "moos"), ((0.5, 4), (0, 3), (8.25, 8.5), "moos"),
                         ((-3, 0), (3, 5.75), (8.25, 8.5), "moos_hell"), ((1, 3), (-4, -2.5), (8.25, 8.5), "moos_hell"),
                         ((-0.5, 0.5), (6.25, 6.5), (6, 8), "moos")])
-    pilz(k, "Body", -2, -2.75, 8.5, r=0.75, h=1)
-    pilz(k, "Body", 2.25, 1.5, 8.5, r=1, h=1.25)
-    pilz(k, "Body", -1, 3.5, 8.5, r=0.75, h=0.75)
-    halm(k, "Body", 0.5, -1.25, 8.5, 1, "moos_hell", "moos")
-    halm(k, "Body", -3.5, 1, 8.5, 1.25, "moos_hell", "moos")
+    pilz(k, "Body", -2, -2.75, 8.5, r=0.75, h=1, schraeg=(-12, -10, 0))
+    pilz(k, "Body", 2.25, 1.5, 8.5, r=1, h=1.25, schraeg=(6, 12, 0))
+    pilz(k, "Body", -1, 3.5, 8.5, r=0.75, h=0.75, schraeg=(15, -6, 0))
+    halm(k, "Body", 0.5, -1.25, 8.5, 1, "moos_hell", "moos", schraeg=(-15, 20, 0))
+    halm(k, "Body", -3.5, 1, 8.5, 1.25, "moos_hell", "moos", schraeg=(10, -25, 0))
     # seitliche Pilze (waagrecht aus der Flanke)
     k.b("Body", (4.25, 5.25), (-0.75, -0.25), (5.25, 5.75), "stiel", sym=True)
     k.b("Body", (5.25, 5.75), (-1.5, 0.5), (4.5, 6.5), "kappe", sym=True)
@@ -131,6 +140,12 @@ def mushroom_badger():
     # Schwanz
     k.b("Tail", (-0.75, 0.75), (6, 8), (4.25, 5.75), "grau_hell")
     k.b("Tail", (-0.5, 0.5), (8, 8.75), (4, 5), "grau_hell")
+    # schräg angebaute Teile
+    k.dreh("Head", (4, 0, 0))
+    k.dreh("Ear_*", (0, 15, 10), sym=True)
+    k.dreh("Tail", (20, 0, 0))
+    bausch(k, "Wangenfell#1", (3, -7.5, 4), (1.5, 1.25), "+x", "creme", rot=(0, 10, -12))
+    bausch(k, "Wangenfell#2", (-3, -7.5, 4), (1.5, 1.25), "-x", "creme", rot=(0, -10, 12))
     k.pv("Root", (0, 0, 0), "–")
     k.pv("Head_Pivot", (0, -5, 5.25), "Root")
     k.pv("Ear_*_Pivot", (2.875, -5.625, 7.25), "Head_Pivot", sym=True)
@@ -203,6 +218,15 @@ def bark_stag():
     # Schwanz
     k.b("Tail", (-0.75, 0.75), (6, 7), (9.5, 11), "fell_hell")
     k.b("Tail", (-0.75, 0.75), (6, 7), (9.5, 10), "bauch")
+    # schräg angebaute Teile
+    k.dreh("Neck", (8, 0, 0))
+    k.dreh("Head", (-4, 0, 0))
+    k.dreh("Antler_*", (-12, 12, 0), sym=True)
+    k.dreh("Ear_*", (0, 22, 10), sym=True)
+    k.dreh("Tail", (25, 0, 0))
+    for i, (y, z, r) in enumerate(((-3.75, 10.25, (20, 25, 0)), (-2.75, 10.75, (-15, 30, 10)))):
+        k.b(f"Blatt#{i+1}*", (2.25, 3.25), (y - 0.5, y + 0.5), (z, z + 0.75), "blatt_hell" if i else "blatt", sym=True)
+        k.dreh(f"Blatt#{i+1}*", r, um=(2.25, y, z), sym=True)
     k.pv("Root", (0, 0, 0), "–")
     k.pv("Neck_Pivot", (0, -5, 11), "Root")
     k.pv("Head_Pivot", (0, -7, 14.5), "Neck_Pivot")
@@ -254,8 +278,9 @@ def forest_owl():
     k.b("Head", (-0.25, 0.25), (-3.75, -3.5), (8.25, 8.75), "schnabel_dunkel")
     flecken(k, "Head", [((-2, 0), (-1.5, 0.5), (12.5, 12.75), "braun_hell"), ((0.75, 2.5), (0.75, 2.5), (12.5, 12.75), "braun_hell"),
                         ((-1.5, 1.5), (3, 3.25), (9, 11.5), "braun_hell")])
-    k.b("Head", (2.5, 3.5), (-1, 0.5), (12.5, 13.5), "braun", sym=True)
-    k.b("Head", (3, 3.75), (-1, 0.5), (13.5, 14.25), "fluegel", sym=True)
+    k.b("Federohr_*", (2.5, 3.5), (-1, 0.5), (12.25, 13.5), "braun", sym=True)
+    k.b("Federohr_*", (3, 3.75), (-1, 0.5), (13.5, 14.25), "fluegel", sym=True)
+    k.pv("Federohr_*_Pivot", (3, -0.25, 12.5), "Head_Pivot", sym=True)
     # Flügel
     k.b("Wing_*", (3, 3.75), (-2, 2.5), (2, 7.75), "fluegel", sym=True)
     k.b("Wing_*", (3, 3.75), (0.5, 3), (1, 2), "fluegel", sym=True)
@@ -268,6 +293,13 @@ def forest_owl():
     # Schwanz
     k.b("Tail", (-1.5, 1.5), (2.5, 3.5), (0.5, 3), "fluegel")
     k.b("Tail", (-1, 1), (3.5, 4), (0.25, 1.75), "fluegel_hell")
+    # schräg angebaute Teile
+    k.dreh("Federohr_*", (-8, 18, 0), sym=True)
+    k.dreh("Head", (0, 8, 0))
+    k.dreh("Wing_*", (0, -6, 0), sym=True)
+    k.dreh("Tail", (-12, 0, 0))
+    for i, (x, z, r) in enumerate(((-1.25, 6.25, (10, 0, 8)), (1, 4.5, (8, 0, -10)), (-0.25, 2.75, (6, 0, 6)))):
+        bausch(k, f"Brustfeder#{i+1}", (x, -2.75, z), (1.75, 1.25), "-y", "gesicht_schatten", rot=r, dicke=0.5)
     k.pv("Root", (0, 0, 0), "–")
     k.pv("Head_Pivot", (0, 0, 7.5), "Root")
     k.pv("Wing_*_Pivot", (3, 0, 7.5), "Root", sym=True)
