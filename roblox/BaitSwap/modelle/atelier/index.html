@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Atelier Welten 1–3</title>
-<meta name="claude:search" content="3D-Atelier für zwölf Roblox-Kreaturen aus den Welten 1 bis 3 (Wiese, Wald, Kristall-Bach) von Bait & Swap, als Klötzchen-Modelle wie die Vorlagen auf nächtlichen Bühnen mit Glühwürmchen, Leuchtpilzen und Kristallen. Man dreht und zoomt das Modell, wählt Farbvarianten und Animationen wie Laufen, Fliegen, Grasen, Graben, Röhren oder Fischen und kopiert die Farben als Roblox-Config. Ähnlich einem Modell-Showroom.">
+<title>Atelier Welten 1–10</title>
+<meta name="claude:search" content="3D-Atelier für alle 40 Roblox-Kreaturen der zehn Welten von Bait & Swap (Wiese, Wald, Kristall-Bach, Dünen-Canyon, Schattensumpf, Lavaschlucht, Frostgipfel, Uhrwerk-Ruinen, Leerenriss, Kern-Heiligtum), als Klötzchen-Modelle wie die Vorlagen auf nächtlichen Bühnen je Welt. Man dreht und zoomt das Modell, wählt Farbvarianten und Animationen wie Laufen, Fliegen, Stechen, Trompeten oder Bodenschlag und kopiert die Farben als Roblox-Config. Ähnlich einem Modell-Showroom.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -16,8 +16,8 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,s
 #hint{position:absolute;left:12px;bottom:12px;font-size:13px;color:var(--mute);background:#061412b3;padding:4px 10px;border-radius:10px;pointer-events:none}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);pointer-events:none}
 #pick{position:absolute;left:0;right:0;top:12px;display:grid;gap:8px;padding:0 12px}
-#pick div{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-#pick button.w{min-height:44px;font-size:14px;background:#0a1d19aa;border-color:#ffffff22}
+#pick div{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+#pick button.w{min-height:44px;font-size:13px;padding:0 10px;background:#0a1d19aa;border-color:#ffffff22}
 #pick button.w[aria-pressed=true]{background:var(--glow);color:#06301a}
 #pick button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid #ffffff30;background:#0a1d19cc;color:var(--ink);cursor:pointer;backdrop-filter:blur(4px)}
 #pick button[aria-pressed=true]{background:var(--acc);color:#3a2600;border-color:#fff8}
@@ -117,6 +117,34 @@ const Q = {
   move(t,P,o={}){ const w=t*(o.sp||7), A=o.leg||28; P.walk(t*(o.circ||.55),o.R||8); P.root(0,(o.bob||.2)*Math.abs(S(w)),0, 0,0,1.5*S(w));
     P.r('BeinVR',A*S(w),0,0); P.r('BeinHL',A*S(w),0,0); P.r('BeinVL',-A*S(w),0,0); P.r('BeinHR',-A*S(w),0,0);
     P.r('Kopf',3*S(w*2),0,0); P.r('Ohr*',0,0,6*S(w*2)); P.r('Schwanz',0,12*S(w),0); P.r('Schwanz2',0,14*S(w-1),0); },
+};
+// Gemeinsame Bewegungen für Skorpione, Vögel, Echsen und Riesen
+const segs = n => ['Schwanz',...Array.from({length:n-1},(_,i)=>'Schwanz'+(i+2))];
+const B = {
+  scorp:{Schwanz:'Koerper', Schwanz2:'Schwanz', Schwanz3:'Schwanz2', SchereR:'Koerper', SchereL:'Koerper'},
+  bird:{Kopf:'Koerper', Schnabel:'Kopf', FluegelR:'Koerper', FluegelL:'Koerper', Schwanz:'Koerper'},
+  legs8(t,P,w,A,L){ for (let i=1;i<=4;i++){ const p=S(w+i*1.6); P.r(`Bein${i}R`,0,A*p,L*bump(p)); P.r(`Bein${i}L`,0,A*p,-L*bump(-p)); } },
+  scIdle(t,P,n){ P.s('Koerper',1,1+.02*S(t*2),1); segs(n).forEach((s,i)=>P.r(s,2*S(t*1.4-i*.4),3*S(t*.9-i*.3),0));
+    P.r('SchereR',0,8*bump(S(t*1.3))**2,0); P.r('SchereL',0,-8*bump(S(t*1.1+1))**2,0); for (let i=1;i<=4;i++) P.r(`Bein${i}*`,0,0,2*S(t*1.5+i)); },
+  scMove(t,P,n){ const w=t*12; P.walk(t*.45,8); P.root(0,.06*Math.abs(S(w)),0); B.legs8(t,P,w,14,10);
+    P.r('Schere*',0,6*S(w*.5),0); segs(n).forEach((s,i)=>P.r(s,3*S(w*.5-i*.5),0,0)); },
+  scStrike(t,P,n){ const c=t%1.8, k=c<.6?-.5*ease(c/.6):c<.75?-.5+1.5*ease((c-.6)/.15):1-ease((c-.75)/1.05);
+    segs(n).forEach(s=>P.r(s,(n>3?9:14)*k,0,0)); P.r('Stachel',10*k,0,0); P.r('SchereR',0,-14*Math.max(0,k),0); P.r('SchereL',0,14*Math.max(0,k),0); P.root(0,0,0, -3*k,0,0); },
+  birdIdle(t,P){ P.s('Koerper',1,1+.015*S(t*2),1); P.r('Kopf',3*S(t*.9),40*S(t*.55)**3,0); P.r('Fluegel*',0,0,3*S(t*2)); P.r('Schwanz',4*S(t*1.3),0,0); P.r('Schnabel',4*bump(S(t*1.7))**8,0,0); },
+  birdFly(t,P,o){ P.fly(t*.7,9,2); P.root(0,o.h+.6*S(t*8),0, 10,0,0); P.r('Fluegel*',0,0,30+50*S(t*8)); P.r('Bein*',35,0,0); P.r('Schwanz',-10,0,0); P.r('Kopf',-8,0,0); },
+  birdSpread(t,P){ const g=ease(t/.7); P.r('Fluegel*',0,0,75*g+6*S(t*6)*g); P.r('Kopf',-12*g,20*S(t*1.4)*g,0); P.r('Schnabel',12*bump(S(t*4))*g,0,0); P.r('Schwanz',-15*g,0,0); P.r('Koerper',-5*g,0,0); P.root(0,.3*g,0); },
+  lzIdle(t,P){ P.s('Koerper',1+.02*S(t*1.8),1+.02*S(t*1.8),1); P.r('Kopf',3*S(t*.8),12*S(t*.45),0); P.r('Maul',3*bump(S(t*.6))**6,0,0);
+    P.r('Schwanz',0,10*S(t*1.2),0); P.r('Schwanz2',0,14*S(t*1.2-.8),0); },
+  lzMove(t,P,o){ const w=t*(o.sp||9), A=o.leg||26; P.walk(t*(o.sp||9)/16,o.R||8); P.root(0,.04*Math.abs(S(w)),0);
+    P.r('Koerper',0,6*S(w),0); P.r('BeinVR',A*S(w),0,6*bump(S(w))); P.r('BeinHL',A*S(w),0,-6*bump(S(w))); P.r('BeinVL',-A*S(w),0,-6*bump(-S(w))); P.r('BeinHR',-A*S(w),0,6*bump(-S(w)));
+    P.r('Kopf',0,-6*S(w),0); P.r('Schwanz',0,-14*S(w),0); P.r('Schwanz2',0,-18*S(w-1),0); },
+  lzSnap(t,P,o={}){ const c=t%2.2, up=c<.7?ease(c/.7):c<.85?1:1-ease((c-.85)/.6), open=c<.7?ease(c/.7):c<.78?1-ease((c-.7)/.08):0;
+    const k=o.big?1.6:1; P.r('Kopf',-14*up*k,0,0); P.r('Maul',22*open*k,0,0); P.r('Koerper',-4*up,0,0); P.r('Schwanz',0,10*S(t*4),0); P.root(0,0,.3*(c>.7&&c<.9?1:0)); },
+  gIdle(t,P){ P.s('Koerper',1+.015*S(t*1.4),1+.02*S(t*1.4),1); P.r('Kopf',2*S(t*.7),10*S(t*.4),0); P.r('ArmR',3*S(t*1.4),0,2+2*S(t*1.4)); P.r('ArmL',3*S(t*1.4),0,-2-2*S(t*1.4)); P.r('Hand*',4*S(t*1.4),0,0); },
+  gWalk(t,P){ const w=t*4.5; P.walk(t*.3,9); P.root(0,.18*Math.abs(S(w)),0, 0,0,3*S(w)); P.r('BeinR',22*S(w),0,0); P.r('BeinL',-22*S(w),0,0);
+    P.r('ArmR',-18*S(w),0,4); P.r('ArmL',18*S(w),0,-4); P.r('Kopf',2*S(w*2),0,0); },
+  gSlam(t,P){ const c=t%2.6, up=c<.9?ease(c/.9):c<1.05?1-ease((c-.9)/.15):0, hit=c>1.05&&c<1.6?1-ease((c-1.05)/.55):0;
+    P.r('Arm*',155*up-20*hit,0,10*up); P.r('Koerper',-8*up+14*hit,0,0); P.r('Kopf',-12*up+8*hit,0,0); P.root(0,.2*up-.35*hit+.12*hit*S(c*60),0); P.r('BeinR',-8*hit,0,0); P.r('BeinL',-8*hit,0,0); },
 };
 const CR = [
  {id:'WiesenSchaf', world:'w1', name:'Wiesen-Schaf', role:'Vierbeiner · läuft, grast, schnüffelt', glow:[255,216,107],
@@ -283,12 +311,358 @@ const CR = [
    idle(t,P){ P.r('Hals',4*S(t*.7),6*S(t*.5),0); P.r('Kopf',6*S(t*1.1),15*S(t*.5),0); P.r('Fluegel*',0,0,2*S(t*1.6)); },
    move(t,P){ const w=t*4; P.walk(t*.35,8); P.root(0,.15*Math.abs(S(w)),0); P.r('BeinR',24*S(w),0,0); P.r('BeinL',-24*S(w),0,0); P.r('Hals',8*S(w*2),0,0); P.r('Kopf',-8*S(w*2),0,0); },
    spec(t,P){ const c=t%2.6, k=c<1?.4*ease(c):c<1.25?.4+.6*ease((c-1)/.25):c<1.7?1:1-ease((c-1.7)/.7);
-     P.r('Hals',55*k,0,0); P.r('Kopf',20*k,0,0); P.r('Schnabel',c>1.05&&c<1.6?12:0,0,0); P.r('Koerper',8*k,0,0); } }},
+     P.r('Hals',55*k,0,0); P.r('Kopf',20*k,0,0); P.r('Schnabel',c>1.05&&c<1.6?12:0,0,0); P.r('Koerper',8*k,0,0); } }}, // ===================== Welt 4 · Dünen-Canyon =====================
+ {id:'SandScorpion', world:'w4', name:'Sand-Skorpion', role:'Achtbeiner · krabbelt, sticht mit dem Schwanz', glow:[255,200,90],
+  parent:{...B.scorp, Schwanz4:'Schwanz3', Schwanz5:'Schwanz4', Stachel:'Schwanz5'},
+  variants:[
+   {id:'std', name:'Düne', tag:'Standard · wie die Vorlage', desc:'Sandfarbener Skorpion mit Pixel-Maserung, breiten Block-Scheren, acht Beinen und einem gebogenen Schwanz aus fünf Gliedern mit goldenem Stachel.'},
+   {id:'shiny', name:'Obsidian', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Schwarzglänzender Panzer, der Stachel bleibt golden.', wahl:(h,s,l)=>h<45&&s<.75, neu:(h,s,l)=>[260,.18,l*.38]},
+   {id:'rot', name:'Rotfels', tag:'Event-Belohnung (Vorschlag)', desc:'Rostroter Canyon-Stein statt Sand, gedacht für ein Sonnenuntergangs-Event.', wahl:(h,s,l)=>h<45, neu:(h,s,l)=>[h-22,Math.min(1,s*1.15),l*.8]},
+  ],
+  clips:[['idle','Idle'],['move','Krabbeln'],['spec','Stechen']],
+  anim:{ idle(t,P){ B.scIdle(t,P,5); }, move(t,P){ B.scMove(t,P,5); }, spec(t,P){ B.scStrike(t,P,5); } }},
+ {id:'CactusArmadillo', world:'w4', name:'Kaktus-Gürteltier', role:'Vierbeiner · tippelt, rollt sich ein', glow:[255,120,110],
+  parent:Q.par,
+  variants:[
+   {id:'std', name:'Düne', tag:'Standard · wie die Vorlage', desc:'Sandbraunes Gürteltier mit einem grünen Kaktus-Panzer voller heller Stacheln und roten Blüten obendrauf, spitze Schnauze und geringelter Schwanz.'},
+   {id:'shiny', name:'Blütenpracht', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Der Kaktus-Panzer wird türkis und die Blüten violett.', wahl:(h,s,l)=>(h>60&&h<160)||((h<15||h>340)&&s>.4), neu:(h,s,l)=>h>60&&h<160?[175,s*1.1,l]:[285,s,l]},
+   {id:'herbst', name:'Wüstenherbst', tag:'Event-Belohnung (Vorschlag)', desc:'Ein orange-goldener Kaktus mit weißen Blüten.', wahl:(h,s,l)=>(h>60&&h<160)||((h<15||h>340)&&s>.4), neu:(h,s,l)=>h>60&&h<160?[32,Math.min(1,s*1.4),l*1.05]:[45,.15,.9]},
+  ],
+  clips:[['idle','Idle'],['move','Tippeln'],['spec','Einrollen']],
+  anim:{
+   idle(t,P){ Q.idle(t,P,{wag:8,wf:2}); },
+   move(t,P){ Q.move(t,P,{sp:10,leg:24,R:7,bob:.12}); },
+   spec(t,P){ const g=ease(t/.6)*(t<3?1:1-ease((t-3)/.6)); P.r('Kopf',60*g,0,0); P.r('Bein*',-30*g,0,0); P.s('Bein*',1,1-.5*g,1);
+     P.r('Schwanz',-45*g,0,0); P.r('Ohr*',0,0,-15*g); P.root(0,-.9*g,0); P.r('Koerper',8*g*S(t*6)*(t>.6&&t<3?1:0),0,0); } }},
+ {id:'DuneJackal', world:'w4', name:'Dünen-Schakal', role:'Vierbeiner · trabt, heult', glow:[255,190,110],
+  parent:Q.par,
+  variants:[
+   {id:'std', name:'Düne', tag:'Standard · wie die Vorlage', desc:'Sandgelber Schakal mit dunkler Sattel-Zeichnung, hellem Hals, großen Ohren, rotem Halsband und dunkler Schwanzspitze.'},
+   {id:'shiny', name:'Mondschakal', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Silbergraues Fell mit bläulicher Zeichnung.', wahl:(h,s,l)=>h>10&&h<50&&s>.2, neu:(h,s,l)=>[220,.12,Math.min(.9,l*1.15)]},
+   {id:'schatten', name:'Schattenschakal', tag:'Event-Belohnung (Vorschlag)', desc:'Fast schwarzes Fell, gedacht für ein Nacht-Event im Canyon.', wahl:(h,s,l)=>h>10&&h<50&&s>.2, neu:(h,s,l)=>[260,.2,l*.4]},
+  ],
+  clips:[['idle','Idle'],['move','Traben'],['spec','Heulen']],
+  anim:{
+   idle(t,P){ Q.idle(t,P,{wag:14,wf:2.4}); },
+   move(t,P){ Q.move(t,P,{sp:8,leg:32,R:8}); },
+   spec(t,P){ const g=ease(t/.7); P.r('Kopf',-45*g,0,0); P.r('Maul',(t>.8?14+4*S(t*20):0)*g,0,0); P.r('Koerper',-6*g,0,0); P.r('Ohr*',0,0,-8*g); P.r('Schwanz',-15*g,0,0); } }},
+ {id:'SunFalcon', world:'w4', name:'Sonnen-Falke', role:'Vogel · fliegt, spreizt die Sonnenschwingen', glow:[255,190,80],
+  parent:B.bird,
+  variants:[
+   {id:'std', name:'Düne', tag:'Standard · wie die Vorlage', desc:'Goldorangener Falke mit heller Brust, Federkrone auf dem Kopf, gelbem Hakenschnabel, gefächertem Schwanz und gelben Krallen.'},
+   {id:'shiny', name:'Mondfalke', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Silberweißes Gefieder mit blassblauen Federspitzen.', wahl:(h,s,l)=>h<55&&s>.3, neu:(h,s,l)=>[210,.3,Math.min(.92,l*1.25)]},
+   {id:'rubin', name:'Glutfalke', tag:'Event-Belohnung (Vorschlag)', desc:'Tiefrotes Gefieder mit goldenen Spitzen.', wahl:(h,s,l)=>h<55&&s>.3, neu:(h,s,l)=>[h-28,s,l*.9]},
+  ],
+  clips:[['idle','Idle'],['move','Fliegen'],['spec','Schwingen spreizen']],
+  anim:{ idle(t,P){ B.birdIdle(t,P); }, move(t,P){ B.birdFly(t,P,{h:4.5}); }, spec(t,P){ B.birdSpread(t,P); } }},
+
+ // ===================== Welt 5 · Schattensumpf =====================
+ {id:'MireNewt', world:'w5', name:'Moor-Molch', role:'Echse · schlängelt, schnappt nach Mücken', glow:[150,230,90],
+  parent:Q.par,
+  variants:[
+   {id:'std', name:'Sumpf', tag:'Standard · wie die Vorlage', desc:'Olivgrüner Molch mit fleckiger Moor-Haut, hellem Bauch, leuchtend grünen Punkten, gespreizten Zehen und langem Schwanz.'},
+   {id:'shiny', name:'Feuermolch', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Schwarz mit orangen Flecken wie ein Feuersalamander.', wahl:(h,s,l)=>h>45&&h<140, neu:(h,s,l)=>s>.35?[28,.95,l*1.1]:[h,s*.3,l*.55]},
+   {id:'axolotl', name:'Axolotl', tag:'Event-Belohnung (Vorschlag)', desc:'Zartrosa Haut mit pinken Punkten.', wahl:(h,s,l)=>h>45&&h<140, neu:(h,s,l)=>[340,.55,Math.min(.85,l*1.8+.1)]},
+  ],
+  clips:[['idle','Idle'],['move','Schlängeln'],['spec','Schnappen']],
+  anim:{ idle(t,P){ B.lzIdle(t,P); }, move(t,P){ B.lzMove(t,P,{}); }, spec(t,P){ B.lzSnap(t,P); } }},
+ {id:'WispToad', world:'w5', name:'Irrlicht-Kröte', role:'Hüpfer · hüpft, das Irrlicht flackert', glow:[110,255,220],
+  parent:{Kopf:'Koerper', Maul:'Kopf', Flamme:'Koerper'},
+  variants:[
+   {id:'std', name:'Sumpf', tag:'Standard · wie die Vorlage', desc:'Dunkle, schiefergrüne Kröte mit hellem Bauch, türkis leuchtenden Augen und einem schwebenden Irrlicht über dem Rücken.'},
+   {id:'shiny', name:'Blutmond', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Augen und Irrlicht leuchten rot statt türkis.', wahl:(h,s,l)=>h>140&&h<200&&s>.3, neu:(h,s,l)=>[355,s,l]},
+   {id:'gold', name:'Goldlicht', tag:'Event-Belohnung (Vorschlag)', desc:'Ein goldenes Irrlicht und eine moosgrüne Haut.', wahl:(h,s,l)=>true, neu:(h,s,l)=>h>140&&h<200&&s>.3?[45,s,l]:s<.25?[95,.25,l*1.1]:[h,s,l]},
+  ],
+  clips:[['idle','Idle'],['move','Hüpfen'],['spec','Irrlicht rufen']],
+  anim:{
+   idle(t,P){ P.s('Koerper',1+.04*bump(S(t*3))**2,1,1+.04*bump(S(t*3))**2); P.t('Flamme',0,.3*S(t*2),0); P.s('Flamme',1+.08*S(t*11),1+.12*S(t*7),1+.08*S(t*11)); P.r('Kopf',3*S(t*.7),8*S(t*.4),0); },
+   move(t,P){ const c=(t*1.4)%1, j=S(c*Math.PI); P.walk(t*.45,8); P.root(0,2.2*j,0, -12*S(c*6.28),0,0);
+     P.r('BeinH*',-50*j,0,0); P.r('BeinV*',30*j,0,0); P.t('Flamme',0,-.6*j,0); },
+   spec(t,P){ const g=ease(t/.8); P.t('Flamme',0,2.5*g+.3*S(t*4),0); P.s('Flamme',1+.6*g+.1*S(t*13),1+.8*g,1+.6*g); P.r('Kopf',-20*g,0,0); P.r('Maul',10*bump(S(t*5))*g,0,0); P.s('Koerper',1+.06*S(t*5)*g,1,1); } }},
+ {id:'ShadowAlligator', world:'w5', name:'Schatten-Alligator', role:'Echse · gleitet, schnappt zu', glow:[190,120,255],
+  parent:Q.par,
+  variants:[
+   {id:'std', name:'Sumpf', tag:'Standard · wie die Vorlage', desc:'Schwarzvioletter Alligator mit Panzerplatten und Zacken auf dem Rücken, violett glimmenden Augen und hellen Zähnen.'},
+   {id:'shiny', name:'Albino', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Cremeweiße Schuppen, die Augen bleiben violett.', wahl:(h,s,l)=>s<.3&&l<.6, neu:(h,s,l)=>[40,.2,Math.min(.92,l*2.4+.35)]},
+   {id:'moor', name:'Moorgrün', tag:'Event-Belohnung (Vorschlag)', desc:'Dunkelgrüne Sumpf-Schuppen.', wahl:(h,s,l)=>s<.3&&l<.6, neu:(h,s,l)=>[110,.35,l*1.25+.04]},
+  ],
+  clips:[['idle','Idle'],['move','Gleiten'],['spec','Zuschnappen']],
+  anim:{ idle(t,P){ B.lzIdle(t,P); }, move(t,P){ B.lzMove(t,P,{sp:6,leg:22,R:8}); }, spec(t,P){ B.lzSnap(t,P,{big:1}); } }},
+ {id:'SwampBasilisk', world:'w5', name:'Sumpf-Basilisk', role:'Echse · richtet sich auf, faucht', glow:[200,240,80],
+  parent:Q.par,
+  variants:[
+   {id:'std', name:'Sumpf', tag:'Standard · wie die Vorlage', desc:'Tannendunkler Basilisk mit Nackenkragen, giftgrünen Rückenzacken und Augen, langem gezacktem Schwanz und Krallen.'},
+   {id:'shiny', name:'Giftgelb', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Die leuchtenden Zacken werden violett, die Schuppen schwarzblau.', wahl:(h,s,l)=>true, neu:(h,s,l)=>s>.4&&h>40&&h<100?[285,s,l]:[235,Math.max(s,.15),l]},
+   {id:'rost', name:'Rostkragen', tag:'Event-Belohnung (Vorschlag)', desc:'Orange Zacken auf olivbraunen Schuppen.', wahl:(h,s,l)=>true, neu:(h,s,l)=>s>.4&&h>40&&h<100?[22,s,l]:[45,Math.max(s,.18),l*1.1]},
+  ],
+  clips:[['idle','Idle'],['move','Laufen'],['spec','Fauchen']],
+  anim:{
+   idle(t,P){ B.lzIdle(t,P); },
+   move(t,P){ B.lzMove(t,P,{sp:8,leg:30,R:8}); },
+   spec(t,P){ const g=ease(t/.6); P.r('Koerper',-14*g,0,0); P.r('BeinV*',14*g,0,0); P.r('Kopf',-10*g,8*S(t*3)*g,0); P.r('Maul',(16+5*S(t*25))*g,0,0); P.r('Schwanz',0,15*S(t*5)*g,0); } }},
+
+ // ===================== Welt 6 · Lavaschlucht =====================
+ {id:'EmberSalamander', world:'w6', name:'Glut-Salamander', role:'Echse · krabbelt, glüht auf', glow:[255,130,40],
+  parent:Q.par,
+  variants:[
+   {id:'std', name:'Lava', tag:'Standard · wie die Vorlage', desc:'Basaltschwarzer Salamander mit orange glühenden Lava-Adern, Glut-Kamm auf dem Rücken, glühenden Augen und flammender Schwanzspitze.'},
+   {id:'shiny', name:'Blaue Glut', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Die Lava-Adern glühen blau wie Gasflammen.', wahl:(h,s,l)=>h<50&&s>.55, neu:(h,s,l)=>[205,s,l]},
+   {id:'gold', name:'Goldader', tag:'Event-Belohnung (Vorschlag)', desc:'Goldene Adern auf hellem Aschegrau.', wahl:(h,s,l)=>true, neu:(h,s,l)=>h<50&&s>.55?[48,s,l*1.05]:[h,s,Math.min(.6,l*1.6+.05)]},
+  ],
+  clips:[['idle','Idle'],['move','Krabbeln'],['spec','Aufglühen']],
+  anim:{
+   idle(t,P){ B.lzIdle(t,P); },
+   move(t,P){ B.lzMove(t,P,{}); },
+   spec(t,P){ const g=ease(t/.5); P.s('Koerper',1+.06*g*bump(S(t*8)),1+.1*g*bump(S(t*8)),1); P.r('Kopf',-18*g,0,0); P.r('Maul',12*g,0,0); P.r('Schwanz',25*g,25*S(t*9)*g,0); P.r('Schwanz2',20*g,25*S(t*9-1)*g,0); } }},
+ {id:'AshScorpion', world:'w6', name:'Asche-Skorpion', role:'Achtbeiner · krabbelt, sticht mit Glutstachel', glow:[255,120,40],
+  parent:{...B.scorp, Stachel:'Schwanz3'},
+  variants:[
+   {id:'std', name:'Lava', tag:'Standard · wie die Vorlage', desc:'Aschgrauer Skorpion mit glühenden Lava-Rissen, kantigen Scheren, acht Beinen und einem hohen Schwanz mit glühendem Stachel.'},
+   {id:'shiny', name:'Frostglut', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Die Risse glühen eisblau.', wahl:(h,s,l)=>h<50&&s>.5, neu:(h,s,l)=>[195,s,l]},
+   {id:'smaragd', name:'Giftglut', tag:'Event-Belohnung (Vorschlag)', desc:'Giftgrün glühende Risse.', wahl:(h,s,l)=>h<50&&s>.5, neu:(h,s,l)=>[100,s,l]},
+  ],
+  clips:[['idle','Idle'],['move','Krabbeln'],['spec','Stechen']],
+  anim:{ idle(t,P){ B.scIdle(t,P,3); }, move(t,P){ B.scMove(t,P,3); }, spec(t,P){ B.scStrike(t,P,3); } }},
+ {id:'MagmaGolem', world:'w6', name:'Magma-Golem', role:'Riese · stapft, schlägt auf den Boden', glow:[255,110,40],
+  parent:{Kopf:'Koerper', ArmR:'Koerper', ArmL:'Koerper'},
+  variants:[
+   {id:'std', name:'Lava', tag:'Standard · wie die Vorlage', desc:'Massiger Golem aus dunklem Basalt mit orange glühenden Magma-Rissen, glühenden Augen, breiten Schultern und schweren Block-Fäusten.'},
+   {id:'shiny', name:'Kristallgolem', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Violett glühende Risse in fast schwarzem Stein.', wahl:(h,s,l)=>true, neu:(h,s,l)=>h<50&&s>.5?[280,s,l]:[250,.12,l*.8]},
+   {id:'eis', name:'Lavaeis', tag:'Event-Belohnung (Vorschlag)', desc:'Hellgrauer Stein mit türkis glühenden Rissen.', wahl:(h,s,l)=>true, neu:(h,s,l)=>h<50&&s>.5?[180,s,l]:[205,.1,Math.min(.75,l*1.8+.1)]},
+  ],
+  clips:[['idle','Idle'],['move','Stapfen'],['spec','Bodenschlag']],
+  anim:{ idle(t,P){ B.gIdle(t,P); }, move(t,P){ B.gWalk(t,P); }, spec(t,P){ B.gSlam(t,P); } }},
+ {id:'EmberPhoenixChick', world:'w6', name:'Glut-Phönixküken', role:'Küken · watschelt, flattert', glow:[255,150,60],
+  parent:B.bird,
+  variants:[
+   {id:'std', name:'Lava', tag:'Standard · wie die Vorlage', desc:'Rundes rot-oranges Küken mit goldener Brust, Flammenschopf, kurzen Flammenflügeln, gelbem Schnabel und Krallen.'},
+   {id:'shiny', name:'Blaue Flamme', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Ein Küken aus blauem Feuer mit hellem Bauch.', wahl:(h,s,l)=>(h<50||h>340)&&s>.4, neu:(h,s,l)=>[h+205,s,l]},
+   {id:'gold', name:'Sonnenküken', tag:'Event-Belohnung (Vorschlag)', desc:'Goldgelbes Gefieder.', wahl:(h,s,l)=>(h<50||h>340)&&s>.4, neu:(h,s,l)=>[44,s,Math.min(.75,l*1.12)]},
+  ],
+  clips:[['idle','Idle'],['move','Watscheln'],['spec','Flattern']],
+  anim:{
+   idle(t,P){ B.birdIdle(t,P); P.root(0,.15*bump(S(t*2.5))**4,0); },
+   move(t,P){ const w=t*9; P.walk(t*.5,6); P.root(0,.15*Math.abs(S(w)),0, 0,0,8*S(w)); P.r('BeinR',25*S(w),0,0); P.r('BeinL',-25*S(w),0,0); P.r('Fluegel*',0,0,15+10*S(w*2)); },
+   spec(t,P){ const h=bump(S(t*3.2)); P.root(0,1.6*h,0); P.r('Fluegel*',0,0,30+55*S(t*22)); P.r('Kopf',-12,0,0); P.r('Schnabel',12*bump(S(t*6)),0,0); P.r('Bein*',25*h,0,0); } }},
+
+ // ===================== Welt 7 · Frostgipfel =====================
+ {id:'IcePenguin', world:'w7', name:'Eis-Pinguin', role:'Watschler · watschelt, rutscht auf dem Bauch', glow:[150,220,255],
+  parent:B.bird,
+  variants:[
+   {id:'std', name:'Frost', tag:'Standard · wie die Vorlage', desc:'Nachtblauer Pinguin mit hellblauem Bauch, Eiskristall-Schopf und Eiszacken auf dem Rücken, blauen Augen, orangem Schnabel und Füßen.'},
+   {id:'shiny', name:'Kaiser', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Schwarzer Frack, goldgelbe Kristalle.', wahl:(h,s,l)=>h>180&&h<235&&s>.1, neu:(h,s,l)=>l<.45?[225,.15,l*.5]:l>.7?[45,.8,l*.85]:[h,s,l]},
+   {id:'polar', name:'Polarlicht', tag:'Event-Belohnung (Vorschlag)', desc:'Violetter Frack und mintgrüne Kristalle.', wahl:(h,s,l)=>h>180&&h<235&&s>.1, neu:(h,s,l)=>l<.45?[275,s*1.4,l]:l>.7?[155,s*1.5,l]:[h,s,l]},
+  ],
+  clips:[['idle','Idle'],['move','Watscheln'],['spec','Bauchrutscher']],
+  anim:{
+   idle(t,P){ P.s('Koerper',1,1+.015*S(t*2),1); P.r('Kopf',3*S(t*.9),25*S(t*.5)**3,0); P.r('Fluegel*',0,0,6*bump(S(t*1.4))**4); },
+   move(t,P){ const w=t*6; P.walk(t*.4,7); P.root(0,.12*Math.abs(S(w)),0, 0,0,9*S(w)); P.r('BeinR',22*S(w),0,0); P.r('BeinL',-22*S(w),0,0); P.r('Fluegel*',0,0,18+8*S(w)); },
+   spec(t,P){ const g=ease(t/.5); P.walk(t*.6*g,7); P.root(0,.6*g,0, 78*g,0,0); P.r('Fluegel*',-60*g,0,20*g); P.r('Bein*',-40*g,0,0); P.r('Kopf',-40*g,0,0); } }},
+ {id:'SnowLeopard', world:'w7', name:'Schnee-Leopard', role:'Vierbeiner · schleicht, springt', glow:[170,220,255],
+  parent:Q.par,
+  variants:[
+   {id:'std', name:'Frost', tag:'Standard · wie die Vorlage', desc:'Hellgrauer Schnee-Leopard mit dunklen Rosetten-Flecken, eisblauen Augen, runden Ohren und langem, buschigem Schwanz.'},
+   {id:'shiny', name:'Goldleopard', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Goldgelbes Fell, die Flecken bleiben dunkel.', wahl:(h,s,l)=>s<.25&&l>.5, neu:(h,s,l)=>[40,.6,l*.88]},
+   {id:'nacht', name:'Nachtpanther', tag:'Event-Belohnung (Vorschlag)', desc:'Fast schwarzes Fell mit blassblauen Flecken.', wahl:(h,s,l)=>s<.3, neu:(h,s,l)=>l>.5?[230,.2,l*.32]:[205,.45,Math.min(.8,l+.3)]},
+  ],
+  clips:[['idle','Idle'],['move','Schleichen'],['spec','Sprung']],
+  anim:{
+   idle(t,P){ Q.idle(t,P,{wag:12,wf:1.6}); },
+   move(t,P){ Q.move(t,P,{sp:5.5,leg:26,R:9,bob:.08}); P.root(0,-.25,0); P.r('Kopf',8,0,0); },
+   spec(t,P){ const c=t%2.4, crouch=c<.7?ease(c/.7):c<.9?1-ease((c-.7)/.2):0, j=c>.8&&c<1.6?S((c-.8)/.8*Math.PI):0;
+     P.root(0,-.6*crouch+3.2*j,3.5*Math.min(1,Math.max(0,(c-.8)/.8))*(c<2?1:1-ease((c-2)/.4)), -14*j*(c<1.2?1:-1)*.6,0,0);
+     P.r('BeinV*',(-25*crouch+45*j),0,0); P.r('BeinH*',(25*crouch-40*j),0,0); P.r('Schwanz',-20*crouch+30*j,0,0); P.r('Ohr*',0,0,-12*crouch); } }},
+ {id:'GlacierMammoth', world:'w7', name:'Gletscher-Mammut', role:'Riese · stapft, trompetet', glow:[140,215,255],
+  parent:{Kopf:'Koerper', Ruessel:'Kopf', Ruessel2:'Ruessel', OhrR:'Kopf', OhrL:'Kopf', Schwanz:'Koerper'},
+  variants:[
+   {id:'std', name:'Frost', tag:'Standard · wie die Vorlage', desc:'Grau-weißes Mammut mit Schneedecke und Eiszapfen auf dem Rücken, braunem Fell an den Beinen, langen Eis-Stoßzähnen und blau leuchtenden Augen.'},
+   {id:'shiny', name:'Urzeit', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Rotbraunes Wollfell, die Stoßzähne bleiben aus Eis.', wahl:(h,s,l)=>s<.2&&l>.3&&l<.85, neu:(h,s,l)=>[22,.4,l*.62]},
+   {id:'aurora', name:'Polarlicht', tag:'Event-Belohnung (Vorschlag)', desc:'Die Eis-Stoßzähne und Augen leuchten pink-violett.', wahl:(h,s,l)=>h>160&&h<230&&s>.15, neu:(h,s,l)=>[h+125,s,l]},
+  ],
+  clips:[['idle','Idle'],['move','Stapfen'],['spec','Trompeten']],
+  anim:{
+   idle(t,P){ P.s('Koerper',1,1+.01*S(t*1.6),1); P.r('Kopf',2*S(t*.6),6*S(t*.35),0); P.r('Ruessel',10*S(t*.9),6*S(t*.7),0); P.r('Ruessel2',14*S(t*.9-.6),0,0);
+     P.r('OhrR',0,14*bump(S(t*1.1))**3,0); P.r('OhrL',0,-14*bump(S(t*1.1+.5))**3,0); P.r('Schwanz',0,15*S(t*2.4),0); },
+   move(t,P){ Q.move(t,P,{sp:4,leg:20,R:10,bob:.15,circ:.3}); P.r('Ruessel',12*S(t*4),0,0); P.r('Ruessel2',14*S(t*4-.8),0,0); },
+   spec(t,P){ const g=ease(t/.8)*(t<2.6?1:1-ease((t-2.6)/.6)); P.r('Koerper',-6*g,0,0); P.r('BeinV*',10*g,0,0); P.r('Kopf',-22*g,0,0); P.r('Ruessel',95*g,0,0); P.r('Ruessel2',55*g+6*S(t*18)*g,0,0);
+     P.r('OhrR',0,25*g,0); P.r('OhrL',0,-25*g,0); } }},
+ {id:'PolarWyvern', world:'w7', name:'Polar-Wyvern', role:'Drache · fliegt, haucht Frost', glow:[140,220,255],
+  parent:{Hals:'Koerper', Kopf:'Hals', Maul:'Kopf', HornR:'Kopf', HornL:'Kopf', FluegelR:'Koerper', FluegelL:'Koerper', Schwanz:'Koerper', Schwanz2:'Schwanz'},
+  variants:[
+   {id:'std', name:'Frost', tag:'Standard · wie die Vorlage', desc:'Eisblauer Wyvern aus Kristallschuppen mit Hörnerkrone, leuchtenden Augen, großen Eisflügeln, Rückenzacken und Klauen.'},
+   {id:'shiny', name:'Eisrose', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Rosa-violette Kristallschuppen.', wahl:(h,s,l)=>h>160&&h<230, neu:(h,s,l)=>[h+125,s,l]},
+   {id:'nord', name:'Nordlicht', tag:'Event-Belohnung (Vorschlag)', desc:'Mintgrüne Schuppen wie ein Nordlicht.', wahl:(h,s,l)=>h>160&&h<230, neu:(h,s,l)=>[h-45,Math.min(1,s*1.3),l]},
+  ],
+  clips:[['idle','Idle'],['move','Fliegen'],['spec','Frosthauch']],
+  anim:{
+   idle(t,P){ P.s('Koerper',1,1+.015*S(t*1.8),1); P.r('Hals',4*S(t*.7),8*S(t*.45),0); P.r('Kopf',4*S(t*.9),6*S(t*.6),0); P.r('Fluegel*',0,0,4*S(t*1.4)); P.r('Schwanz',0,10*S(t*1.2),0); P.r('Schwanz2',0,14*S(t*1.2-.8),0); },
+   move(t,P){ P.fly(t*.6,10,2.5); P.root(0,5+.5*S(t*4.5),0, 8,0,0); P.r('Fluegel*',0,0,15+40*S(t*4.5)); P.r('Bein*',40,0,0); P.r('Hals',-10,0,0); P.r('Schwanz',-10,10*S(t*2),0); },
+   spec(t,P){ const g=ease(t/.6); P.r('Koerper',-8*g,0,0); P.r('Hals',(-25+45*ease((t-.6)/.4))*g,0,0); P.r('Kopf',-5*g,6*S(t*4)*g,0); P.r('Maul',(t>.8?24:6)*g,0,0); P.r('Fluegel*',0,0,45*g); } }},
+
+ // ===================== Welt 8 · Uhrwerk-Ruinen =====================
+ {id:'GearOwl', world:'w8', name:'Zahnrad-Eule', role:'Vogel · tickt, dreht den Kopf ganz herum', glow:[255,200,110],
+  parent:{...B.bird, Schluessel:'Koerper'},
+  variants:[
+   {id:'std', name:'Uhrwerk', tag:'Standard · wie die Vorlage', desc:'Eule aus Kupfer und Messing mit Nieten, Zahnrad-Augen, Federohren aus Blech und einem Aufzieh-Schlüssel im Rücken.'},
+   {id:'shiny', name:'Patina', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Grünspan-Kupfer in Türkis.', wahl:(h,s,l)=>h<50&&s>.25, neu:(h,s,l)=>[170,s*.9,l*1.05]},
+   {id:'silber', name:'Silberwerk', tag:'Event-Belohnung (Vorschlag)', desc:'Poliertes Silber statt Kupfer.', wahl:(h,s,l)=>h<50&&s>.25, neu:(h,s,l)=>[215,.1,Math.min(.9,l*1.25)]},
+  ],
+  clips:[['idle','Idle'],['move','Fliegen'],['spec','Kopf drehen']],
+  anim:{
+   idle(t,P){ P.r('Schluessel',0,0,t*90); P.r('Kopf',0,Math.round(30*S(t*.6)/10)*10,0); P.r('Fluegel*',0,0,2*S(t*2)); P.s('Koerper',1,1+.012*S(t*2),1); },
+   move(t,P){ P.r('Schluessel',0,0,t*400); B.birdFly(t,P,{h:4.5}); },
+   spec(t,P){ P.r('Schluessel',0,0,t*250); const a=t<2?Math.floor(t*6)/12*180:Math.max(0,180-Math.floor((t-2)*6)/12*180); P.r('Kopf',0,a,0); P.r('Fluegel*',0,0,10*bump(S(t*8))); } }},
+ {id:'BrassAutomatonStag', world:'w8', name:'Messing-Automatenhirsch', role:'Vierbeiner · schreitet, wird aufgezogen', glow:[255,200,110],
+  parent:{Hals:'Koerper', Kopf:'Hals', GeweihR:'Kopf', GeweihL:'Kopf', OhrR:'Kopf', OhrL:'Kopf', Schluessel:'Koerper', Schwanz:'Koerper'},
+  variants:[
+   {id:'std', name:'Uhrwerk', tag:'Standard · wie die Vorlage', desc:'Hirsch aus Messing- und Kupferplatten mit Nieten, Zahnrädern an der Flanke, verzweigtem Messing-Geweih und Aufzieh-Schlüssel auf dem Rücken.'},
+   {id:'shiny', name:'Silberhirsch', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Silber- statt Messingplatten.', wahl:(h,s,l)=>h<55&&s>.25, neu:(h,s,l)=>[215,.1,Math.min(.9,l*1.25)]},
+   {id:'rose', name:'Roségold', tag:'Event-Belohnung (Vorschlag)', desc:'Rosé-goldene Platten.', wahl:(h,s,l)=>h<55&&s>.25, neu:(h,s,l)=>[355,s*.9,Math.min(.85,l*1.1)]},
+  ],
+  clips:[['idle','Idle'],['move','Schreiten'],['spec','Aufziehen']],
+  anim:{
+   idle(t,P){ P.r('Schluessel',0,t*60,0); P.r('Hals',3*S(t*.7),0,0); P.r('Kopf',0,Math.round(20*S(t*.5)/5)*5,0); P.r('OhrR',0,0,10*bump(S(t*1.7))**6); P.r('OhrL',0,0,-10*bump(S(t*1.3))**6); },
+   move(t,P){ P.r('Schluessel',0,t*200,0); Q.move(t,P,{sp:6,leg:26,R:9,bob:.12}); P.r('Hals',4*S(t*12),0,0); },
+   spec(t,P){ const k=Math.floor(t*4); P.r('Schluessel',0,Math.min(k,8)*45,0); const go=ease((t-2.2)/.4); P.r('Hals',-(k%2)*3*(1-go)-18*go,0,0); P.r('Kopf',-10*go,0,0);
+     P.root(0,.05*(k%2)*(1-go)+.4*go*bump(S((t-2.2)*6)),0); P.r('BeinV*',-20*go*bump(S((t-2.2)*6)),0,0); } }},
+ {id:'SpringLynx', world:'w8', name:'Feder-Luchs', role:'Vierbeiner · federt, springt hoch', glow:[255,200,110],
+  parent:{...Q.par, Schluessel:'Koerper'},
+  variants:[
+   {id:'std', name:'Uhrwerk', tag:'Standard · wie die Vorlage', desc:'Luchs aus Kupferplatten mit Pinselohren, Zahnrad-Gelenken, Federbeinen, kurzem Schwanz und Aufzieh-Schlüssel an der Seite.'},
+   {id:'shiny', name:'Goldluchs', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Glänzendes Gold statt Kupfer.', wahl:(h,s,l)=>h<55&&s>.2, neu:(h,s,l)=>[44,Math.min(1,s*1.6),Math.min(.8,l*1.2)]},
+   {id:'stahl', name:'Blaustahl', tag:'Event-Belohnung (Vorschlag)', desc:'Gebläuter Stahl.', wahl:(h,s,l)=>h<55&&s>.2, neu:(h,s,l)=>[218,.3,l*.95]},
+  ],
+  clips:[['idle','Idle'],['move','Federn'],['spec','Federsprung']],
+  anim:{
+   idle(t,P){ P.r('Schluessel',t*80,0,0); Q.idle(t,P,{wag:10,wf:2}); },
+   move(t,P){ P.r('Schluessel',t*300,0,0); Q.move(t,P,{sp:8,leg:30,R:8,bob:.35}); },
+   spec(t,P){ P.r('Schluessel',t*400,0,0); const c=t%1.6, sq=c<.4?ease(c/.4):c<.5?1-ease((c-.4)/.1):0, j=c>.45&&c<1.25?S((c-.45)/.8*Math.PI):0;
+     P.root(0,-.7*sq+3*j,0); P.s('Bein*',1,1-.35*sq+.15*j,1); P.r('Kopf',-10*j,0,0); P.r('Schwanz',-30*j,0,0); P.r('Ohr*',0,0,10*j); } }},
+ {id:'ClockworkGriffin', world:'w8', name:'Uhrwerk-Greif', role:'Greif · fliegt, kreischt', glow:[255,200,110],
+  parent:{...Q.par, FluegelR:'Koerper', FluegelL:'Koerper', Schluessel:'Koerper'},
+  variants:[
+   {id:'std', name:'Uhrwerk', tag:'Standard · wie die Vorlage', desc:'Greif mit Adlerkopf und Löwenkörper aus Kupfer und Messing, Zahnrädern, Flügeln aus Blechfedern und Aufzieh-Schlüssel am Rücken.'},
+   {id:'shiny', name:'Obsidian', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Schwarzer Stahl mit goldenen Akzenten.', wahl:(h,s,l)=>h<55&&s>.25, neu:(h,s,l)=>l>.55?[45,.9,l*.9]:[240,.15,l*.45]},
+   {id:'patina', name:'Patina', tag:'Event-Belohnung (Vorschlag)', desc:'Grünspan-Kupfer in Türkis.', wahl:(h,s,l)=>h<55&&s>.25, neu:(h,s,l)=>[170,s*.9,l*1.05]},
+  ],
+  clips:[['idle','Idle'],['move','Fliegen'],['spec','Kreischen']],
+  anim:{
+   idle(t,P){ P.r('Schluessel',0,0,t*90); Q.idle(t,P,{wag:10,wf:1.5}); P.r('Fluegel*',0,0,3*S(t*1.4)); },
+   move(t,P){ P.r('Schluessel',0,0,t*400); P.fly(t*.6,10,2.5); P.root(0,5+.5*S(t*5),0, 8,0,0); P.r('Fluegel*',0,0,15+45*S(t*5)); P.r('BeinV*',50,0,0); P.r('BeinH*',-40,0,0); P.r('Schwanz',-15,0,0); },
+   spec(t,P){ const g=ease(t/.6); P.r('Schluessel',0,0,t*300); P.r('Koerper',-12*g,0,0); P.r('BeinV*',20*g,0,0); P.r('Kopf',-18*g,6*S(t*5)*g,0); P.r('Maul',(14+4*S(t*28))*g,0,0); P.r('Fluegel*',0,0,(60+8*S(t*7))*g); } }},
+
+ // ===================== Welt 9 · Leerenriss (nach den Skizzen) =====================
+ {id:'RiftShadowWolf', world:'w9', name:'Riss-Schattenwolf', role:'Vierbeiner · trabt, heult den Riss an', glow:[180,120,255],
+  parent:{}, skizze:true,
+  variants:[
+   {id:'std', name:'Leere', tag:'Standard · nach der Skizze', desc:'Schwarzvioletter Wolf mit violett leuchtenden Augen und Riss-Linien, zottiger Halskrause und dreiteiligem Schwanz.'},
+   {id:'shiny', name:'Sternenwolf', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Nachtblaues Fell mit türkis leuchtenden Rissen.', wahl:(h,s,l)=>h>200&&h<300, neu:(h,s,l)=>s>.7?[180,s,l]:[220,s,l*1.3]},
+   {id:'blut', name:'Blutmond', tag:'Event-Belohnung (Vorschlag)', desc:'Rot glühende Augen und Risse.', wahl:(h,s,l)=>h>200&&h<300&&s>.7, neu:(h,s,l)=>[355,s,l*.9]},
+  ],
+  clips:[['idle','Idle'],['move','Traben'],['spec','Heulen']],
+  anim:{
+   idle(t,P){ Q.idle(t,P,{wag:12,wf:2}); P.r('Schwanz3',0,14*S(t*2-1.5),0); },
+   move(t,P){ Q.move(t,P,{sp:8,leg:32,R:9}); P.r('Schwanz3',0,16*S(t*8-2),0); },
+   spec(t,P){ const g=ease(t/.7); P.r('Kopf',-45*g,0,0); P.r('Maul',(t>.8?16+4*S(t*20):0)*g,0,0); P.r('Koerper',-6*g,0,0); P.r('Schwanz',-15*g,0,0); } }},
+ {id:'AetherManticore', world:'w9', name:'Äther-Mantikor', role:'Chimäre · fliegt, schlägt mit dem Stachel', glow:[120,255,190],
+  parent:{}, skizze:true,
+  variants:[
+   {id:'std', name:'Leere', tag:'Standard · nach der Skizze', desc:'Nachtblauer Löwe mit gebogenen Hörnern, Fledermausflügeln, einem Skorpionschwanz aus fünf Gliedern und mintgrün leuchtendem Äther-Stachel.'},
+   {id:'shiny', name:'Sonnenäther', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Goldener Äther statt Mintgrün.', wahl:(h,s,l)=>h>120&&h<200&&s>.6, neu:(h,s,l)=>[45,s,l]},
+   {id:'blut', name:'Blutstachel', tag:'Event-Belohnung (Vorschlag)', desc:'Rot leuchtender Stachel auf weinrotem Fell.', wahl:(h,s,l)=>true, neu:(h,s,l)=>h>120&&h<200&&s>.6?[355,s,l]:h>200&&h<300?[340,s,l]:[h,s,l]},
+  ],
+  clips:[['idle','Idle'],['move','Fliegen'],['spec','Stachelschlag']],
+  anim:{
+   idle(t,P){ Q.idle(t,P,{wag:0}); P.r('Fluegel*',0,0,4*S(t*1.4)); for (let i=1;i<=5;i++) P.r('Schwanz'+i,3*S(t*1.6-i*.5),4*S(t*1.1-i*.4),0); },
+   move(t,P){ P.fly(t*.6,10,2.5); P.root(0,5+.5*S(t*5),0, 8,0,0); P.r('Fluegel*',0,0,15+45*S(t*5)); P.r('BeinV*',50,0,0); P.r('BeinH*',-40,0,0); for (let i=1;i<=5;i++) P.r('Schwanz'+i,0,6*S(t*3-i*.6),0); },
+   spec(t,P){ const c=t%2, k=c<.8?-ease(c/.8)*.5:c<1.05?-.5+1.5*ease((c-.8)/.25):1-ease((c-1.05)/.95); for (let i=1;i<=5;i++) P.r('Schwanz'+i,18*k,0,0); P.r('Kopf',-8,0,0); P.r('Fluegel*',0,0,25); P.root(0,0,0, -4*k,0,0); } }},
+ {id:'StarChimera', world:'w9', name:'Sternen-Chimäre', role:'Chimäre · drei Köpfe, brüllt im Chor', glow:[160,220,255],
+  parent:{}, skizze:true,
+  variants:[
+   {id:'std', name:'Leere', tag:'Standard · nach der Skizze', desc:'Dreiköpfige Chimäre: Löwenkopf mit Hörnern, Ziegen- und Drachenkopf an langen Hälsen, Sternenflügel und eine Schlange als Schwanz, mit violett und türkis leuchtenden Sternen.'},
+   {id:'shiny', name:'Supernova', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Die Sterne leuchten golden und orange.', wahl:(h,s,l)=>s>.55&&h>150&&h<300, neu:(h,s,l)=>[h<220?48:22,s,l]},
+   {id:'nebel', name:'Nebel', tag:'Event-Belohnung (Vorschlag)', desc:'Pinker Sternennebel auf dem Fell.', wahl:(h,s,l)=>h>200&&h<300, neu:(h,s,l)=>[h+70,s,l]},
+  ],
+  clips:[['idle','Idle'],['move','Laufen'],['spec','Dreifach-Brüllen']],
+  anim:{
+   idle(t,P){ Q.idle(t,P,{wag:0}); P.r('HalsZiege',4*S(t*.9),10*S(t*.6),0); P.r('HalsDrache',4*S(t*.8+1),-10*S(t*.5+1),0); P.r('Fluegel*',0,0,4*S(t*1.4));
+     for (let i=1;i<=4;i++) P.r('Schwanz'+i,0,8*S(t*1.5-i*.6),0); P.r('Schlangenkopf',0,15*S(t*2),0); },
+   move(t,P){ Q.move(t,P,{sp:7,leg:28,R:9}); P.r('HalsZiege',6*S(t*14),0,0); P.r('HalsDrache',6*S(t*14+1),0,0); P.r('Fluegel*',0,0,10+6*S(t*7)); for (let i=1;i<=4;i++) P.r('Schwanz'+i,0,10*S(t*7-i*.7),0); },
+   spec(t,P){ const a=i=>ease((t-i*.35)/.5); P.r('Kopf',-25*a(0),0,0); P.r('Maul',18*a(0),0,0); P.r('HalsZiege',-30*a(1),0,0); P.r('KopfZiege',-15*a(1),0,0); P.r('HalsDrache',-30*a(2),0,0); P.r('KopfDrache',-15*a(2),0,0);
+     P.r('Fluegel*',0,0,50*a(1)); P.r('Schlangenkopf',-30*a(2),0,0); P.r('Koerper',-6*a(0),0,0); } }},
+ {id:'GalaxyColossus', world:'w9', name:'Galaxie-Koloss', role:'Riese · stapft, ruft Sterne herbei', glow:[140,255,220],
+  parent:{}, skizze:true,
+  variants:[
+   {id:'std', name:'Leere', tag:'Standard · nach der Skizze', desc:'Riesiger Koloss aus nachtblauem Sternenstein mit türkis und violett leuchtenden Galaxie-Adern, breiten Schultern und schweren Händen.'},
+   {id:'shiny', name:'Sonnenkern', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Goldene statt türkise Adern.', wahl:(h,s,l)=>s>.55, neu:(h,s,l)=>[h<220?45:20,s,l]},
+   {id:'eis', name:'Kometeneis', tag:'Event-Belohnung (Vorschlag)', desc:'Heller, eisblauer Stein.', wahl:(h,s,l)=>s<.55&&l<.35, neu:(h,s,l)=>[205,.35,l*2.6+.12]},
+  ],
+  clips:[['idle','Idle'],['move','Stapfen'],['spec','Sternenruf']],
+  anim:{
+   idle(t,P){ B.gIdle(t,P); },
+   move(t,P){ B.gWalk(t,P); },
+   spec(t,P){ const g=ease(t/.9)*(t<2.6?1:1-ease((t-2.6)/.6)); P.r('Arm*',150*g,0,14*g); P.r('Hand*',10*g,0,0); P.r('Kopf',-25*g,0,0); P.r('Koerper',-6*g,0,0); P.root(0,.3*g*bump(S(t*3)),0); } }},
+
+ // ===================== Welt 10 · Kern-Heiligtum =====================
+ {id:'SanctumWarden', world:'w10', name:'Heiligtums-Wächter', role:'Wächter · schreitet, breitet die Flügel aus', glow:[255,80,80],
+  parent:{...Q.par, HornR:'Kopf', HornL:'Kopf', FluegelR:'Koerper', FluegelL:'Koerper', ArmR:'Koerper', ArmL:'Koerper'},
+  variants:[
+   {id:'std', name:'Kern', tag:'Standard · wie die Vorlage', desc:'Gepanzerter Löwen-Wächter aus dunklem Stein mit Gold-Rüstung, rot glühendem Kern auf der Brust, Hörnern, roten Federflügeln und flammender Schwanzspitze.'},
+   {id:'shiny', name:'Elfenbein', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Elfenbeinweißer Stein mit Goldrüstung und blauem Kern.', wahl:(h,s,l)=>true, neu:(h,s,l)=>(h>320||h<12)&&s>.3?[210,s,l]:s<.3&&l<.4?[40,.18,Math.min(.9,l*2.6+.3)]:[h,s,l]},
+   {id:'nacht', name:'Nachtwächter', tag:'Event-Belohnung (Vorschlag)', desc:'Violette Flügel und Kern auf schwarzem Stein.', wahl:(h,s,l)=>(h>320||h<12)&&s>.25, neu:(h,s,l)=>[275,s,l]},
+  ],
+  clips:[['idle','Idle'],['move','Schreiten'],['spec','Flügel ausbreiten']],
+  anim:{
+   idle(t,P){ Q.idle(t,P,{wag:10,wf:1.6}); P.r('Fluegel*',0,0,4*S(t*1.2)); },
+   move(t,P){ Q.move(t,P,{sp:6,leg:26,R:10,bob:.15}); P.r('ArmR',20*S(t*6),0,0); P.r('ArmL',-20*S(t*6),0,0); P.r('Fluegel*',0,0,6*S(t*6)); },
+   spec(t,P){ const g=ease(t/.7); P.r('Koerper',-14*g,0,0); P.r('BeinV*',14*g,0,0); P.r('Arm*',40*g,0,20*g); P.r('Kopf',-14*g,0,0); P.r('Maul',(12+4*S(t*24))*g,0,0); P.r('Fluegel*',0,0,(55+6*S(t*5))*g); } }},
+ {id:'VoidSerpent', world:'w10', name:'Leeren-Schlange', role:'Schlange · gleitet, schnellt vor', glow:[255,70,90],
+  parent:{Hals:'Koerper', Kopf:'Hals', Maul:'Kopf', HornR:'Kopf', HornL:'Kopf', FlosseR:'Hals', FlosseL:'Hals', Schwanz:'Koerper', Schwanz2:'Schwanz', Schwanz3:'Schwanz2'},
+  variants:[
+   {id:'std', name:'Kern', tag:'Standard · wie die Vorlage', desc:'Dunkle Drachenschlange aus Obsidian-Gliedern mit rot glühenden Linien, roten Stacheln, Hörnern, Flossen am Hals und offenem Maul.'},
+   {id:'shiny', name:'Leerenglut', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Violett glühende Linien und Stacheln.', wahl:(h,s,l)=>(h>320||h<15)&&s>.4, neu:(h,s,l)=>[275,s,l]},
+   {id:'jade', name:'Jade', tag:'Event-Belohnung (Vorschlag)', desc:'Jadegrüne Stacheln auf dunkelgrünen Gliedern.', wahl:(h,s,l)=>h>290||h<15, neu:(h,s,l)=>[150,s,l]},
+  ],
+  clips:[['idle','Idle'],['move','Gleiten'],['spec','Vorschnellen']],
+  anim:{
+   idle(t,P){ P.r('Hals',3*S(t*.8),8*S(t*.5),0); P.r('Kopf',4*S(t*1.1),6*S(t*.7),0); P.r('Maul',4*bump(S(t*.9)),0,0); P.r('Schwanz3',8*S(t*1.4),12*S(t*2),0); P.r('Flosse*',0,0,8*S(t*1.8)); },
+   move(t,P){ P.walk(t*.4,8); P.r('Hals',0,10*S(t*4),0); P.r('Kopf',0,-8*S(t*4),0); P.r('Schwanz',0,8*S(t*4-1),0); P.r('Schwanz2',0,10*S(t*4-2),0); P.r('Schwanz3',0,14*S(t*4-3),0); P.r('Flosse*',0,0,12*S(t*8)); },
+   spec(t,P){ const c=t%2.4, k=c<.8?-ease(c/.8):c<1?-1+2*ease((c-.8)/.2):1-ease((c-1)/1.2)*1; P.r('Hals',20*k,0,0); P.r('Kopf',-10*Math.max(0,-k)+10*Math.max(0,k),0,0); P.r('Maul',22*Math.max(0,k)+8*Math.max(0,-k),0,0); P.r('Flosse*',0,0,30*Math.abs(k)); } }},
+ {id:'AstralLeviathan', world:'w10', name:'Astral-Leviathan', role:'Schwebewal · schwimmt durch die Luft', glow:[255,80,110],
+  parent:{Kopf:'Koerper', Maul:'Kopf', FlosseR:'Koerper', FlosseL:'Koerper', BauchflosseR:'Koerper', BauchflosseL:'Koerper', Schwanz:'Koerper', Schwanz2:'Schwanz'},
+  base(t,P){ P.root(0,2.2+.3*S(t*1.2),0); },
+  variants:[
+   {id:'std', name:'Kern', tag:'Standard · wie die Vorlage', desc:'Schwebender Leviathan aus dunklem Stein mit rot glühenden Kristallen, Zahnreihen im leuchtenden Maul, langen Flossen und gegabelter Schwanzflosse.'},
+   {id:'shiny', name:'Polarlicht', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Türkis leuchtende Kristalle.', wahl:(h,s,l)=>(h>320||h<15)&&s>.25, neu:(h,s,l)=>[180,s,l]},
+   {id:'gold', name:'Sonnenwal', tag:'Event-Belohnung (Vorschlag)', desc:'Goldene Kristalle auf hellem Stein.', wahl:(h,s,l)=>true, neu:(h,s,l)=>(h>320||h<15)&&s>.25?[45,s,l*1.1]:s<.25?[30,.1,Math.min(.8,l*1.9+.08)]:[h,s,l]},
+  ],
+  clips:[['idle','Schweben'],['move','Schwimmen'],['spec','Sternengesang']],
+  anim:{
+   idle(t,P){ P.root(0,0,0, 3*S(t*1.2),0,0); P.r('Schwanz',8*S(t*1.2),0,0); P.r('Schwanz2',12*S(t*1.2-.8),0,0); P.r('Flosse*',0,0,10*S(t*1.2)); P.r('Bauchflosse*',0,0,6*S(t*1.2+1)); P.r('Maul',3*bump(S(t*.7)),0,0); },
+   move(t,P){ P.fly(t*.4,11,2); P.root(0,2,0); P.r('Schwanz',15*S(t*3),0,0); P.r('Schwanz2',20*S(t*3-.8),0,0); P.r('Flosse*',0,0,18*S(t*3)); P.r('Bauchflosse*',0,0,10*S(t*3+1)); P.r('Koerper',3*S(t*3),0,0); },
+   spec(t,P){ const g=ease(t/.8); P.root(0,.8*g,0, -12*g,0,0); P.r('Maul',(26+4*S(t*6))*g,0,0); P.r('Flosse*',0,0,(25+10*S(t*4))*g); P.r('Schwanz',-15*g+6*S(t*4),0,0); P.r('Schwanz2',-10*g+10*S(t*4-.8),0,0); } }},
+ {id:'OmegaTitan', world:'w10', name:'Omega-Titan', role:'Endboss · stapft, ballt die Kraft im Kern', glow:[255,70,70],
+  parent:{Kopf:'Koerper', ArmR:'Koerper', ArmL:'Koerper', HornR:'Kopf', HornL:'Kopf'},
+  variants:[
+   {id:'std', name:'Kern', tag:'Standard · wie die Vorlage', desc:'Titan in schwarz-goldener Rüstung mit rot glühendem Kern, Runen-Linien, Hörnerhelm, Schulterpanzern und schweren Fäusten.'},
+   {id:'shiny', name:'Weißgold', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Weiße Rüstung mit Gold und blauem Kern.', wahl:(h,s,l)=>true, neu:(h,s,l)=>(h>320||h<12)&&s>.35?[205,s,l]:s<.25&&l<.45?[40,.12,Math.min(.9,l*2.5+.3)]:[h,s,l]},
+   {id:'leere', name:'Leerentitan', tag:'Event-Belohnung (Vorschlag)', desc:'Violetter Kern und Silber statt Gold.', wahl:(h,s,l)=>s>.25, neu:(h,s,l)=>(h>320||h<12)?[275,s,l]:[220,.12,l*1.1]},
+  ],
+  clips:[['idle','Idle'],['move','Stapfen'],['spec','Kernkraft']],
+  anim:{ idle(t,P){ B.gIdle(t,P); }, move(t,P){ B.gWalk(t,P); }, spec(t,P){ B.gSlam(t,P); } }},
 ];
 const WORLDS = [
- {id:'w1', name:'Welt 1 · Wiese', tiles:[0x2c5a2a,0x316430,0x284f26,0x376c33], dirt:0x4a321f, blade:0x3f8a36, hill:0x0b2a20, bg:0x03100d, ff:[255,236,140], deco:'blumen'},
- {id:'w2', name:'Welt 2 · Wald', tiles:[0x24401f,0x2a4a22,0x1f3a1b,0x30522a], dirt:0x3a2615, blade:0x2f6a2c, hill:0x061710, bg:0x020a07, ff:[190,255,140], deco:'wald'},
- {id:'w3', name:'Welt 3 · Kristall-Bach', tiles:[0x3d4a57,0x46535f,0x36424e,0x4c5b68], dirt:0x262c34, blade:0x4a7a5a, hill:0x0a1a2a, bg:0x020812, ff:[150,230,255], deco:'bach'},
+ {id:'w1', name:'Welt 1 · Wiese', short:'1 Wiese', tiles:[0x2c5a2a,0x316430,0x284f26,0x376c33], dirt:0x4a321f, blade:0x3f8a36, hill:0x0b2a20, bg:0x03100d, ff:[255,236,140], deco:'blumen'},
+ {id:'w2', name:'Welt 2 · Wald', short:'2 Wald', tiles:[0x24401f,0x2a4a22,0x1f3a1b,0x30522a], dirt:0x3a2615, blade:0x2f6a2c, hill:0x061710, bg:0x020a07, ff:[190,255,140], deco:'wald'},
+ {id:'w3', name:'Welt 3 · Kristall-Bach', short:'3 Bach', tiles:[0x3d4a57,0x46535f,0x36424e,0x4c5b68], dirt:0x262c34, blade:0x4a7a5a, hill:0x0a1a2a, bg:0x020812, ff:[150,230,255], deco:'bach'},
+
+ {id:'w4', name:'Welt 4 · Dünen-Canyon', short:'4 Canyon', tiles:[0xb08850,0xa37d48,0xbb945a,0x9a7240], dirt:0x7a5230, blade:0x8a7a3a, hill:0x3a1e12, bg:0x120806, ff:[255,200,120], deco:'wueste'},
+ {id:'w5', name:'Welt 5 · Schattensumpf', short:'5 Sumpf', tiles:[0x24301f,0x2a3824,0x1f2a1b,0x30402a], dirt:0x1e1a12, blade:0x3d5a2a, hill:0x07100a, bg:0x030805, ff:[120,255,210], deco:'sumpf'},
+ {id:'w6', name:'Welt 6 · Lavaschlucht', short:'6 Lava', tiles:[0x2a2422,0x332b28,0x231e1c,0x3a302c], dirt:0x1a1210, blade:0x4a2a1a, hill:0x1a0604, bg:0x0c0302, ff:[255,140,60], deco:'lava'},
+ {id:'w7', name:'Welt 7 · Frostgipfel', short:'7 Frost', tiles:[0x8a9cb0,0x94a6b8,0x8092a6,0x9cb0c2], dirt:0x4a5a6a, blade:0x9ab8cc, hill:0x14243a, bg:0x050c18, ff:[200,235,255], deco:'eis'},
+ {id:'w8', name:'Welt 8 · Uhrwerk-Ruinen', short:'8 Uhrwerk', tiles:[0x5a4a3a,0x665240,0x4e4034,0x6e5a46], dirt:0x2e241c, blade:0x6a5a2a, hill:0x140e08, bg:0x080604, ff:[255,210,130], deco:'uhrwerk'},
+ {id:'w9', name:'Welt 9 · Leerenriss', short:'9 Leere', tiles:[0x241c34,0x2a2140,0x1e182c,0x30264a], dirt:0x120e1c, blade:0x4a3a7a, hill:0x0a0618, bg:0x04020a, ff:[190,150,255], deco:'leere'},
+ {id:'w10', name:'Welt 10 · Kern-Heiligtum', short:'10 Kern', tiles:[0x2a2026,0x32262c,0x241b20,0x3a2c32], dirt:0x140c10, blade:0x6a2a2a, hill:0x14060a, bg:0x0a0306, ff:[255,110,110], deco:'kern'},
 ];
 let cr = CR[0], variant = cr.variants[0], anim = 'idle', autoRot = true, useBloom = true, useShadow = true;
 const cache = {};   // id -> {scene, base colours, stats}
@@ -302,7 +676,7 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
 view.prepend(renderer.domElement);
 const scene = new T.Scene();
 scene.background = new T.Color(0x03100d).convertSRGBToLinear();
-scene.fog = new T.Fog(scene.background.getHex(), 60, 200);
+scene.fog = new T.Fog(scene.background.getHex(), 80, 230);
 const camera = new T.PerspectiveCamera(38, 1, 0.3, 1500);
 const composer = new T.EffectComposer(renderer);
 composer.addPass(new T.RenderPass(scene, camera));
@@ -353,7 +727,7 @@ function buildStage(W){
   }
   const blade = new T.MeshStandardMaterial({color:cs(W.blade), roughness:.8});
   const glowM = c => new T.MeshBasicMaterial({color:cs(c).multiplyScalar(1.6), toneMapped:false});
-  for (let i=0;i<70;i++){
+  for (let i=0;i<({lava:20,kern:15,leere:25,uhrwerk:35,eis:30}[W.deco]||70);i++){
     const a=rnd()*6.283, r=11+rnd()*5.5, x=Math.cos(a)*r, z=Math.sin(a)*r, h=.8+rnd()*(W.deco==='bach'?2.6:1.4);
     const b=add(box, blade, x,h/2,z, .18,h,.18); b.rotation.set((rnd()-.5)*.5,rnd()*3,(rnd()-.5)*.5);
     if (W.deco==='blumen' && i%3===0) add(new T.SphereGeometry(.32,10,8), glowM([0xff8fb8,0xfff27a,0xb9a2ff,0xffffff][i%4]), x, h+.15, z, 1,1,1, false);
@@ -374,6 +748,57 @@ function buildStage(W){
       const c=add(box, cry[i%3], x,h/2,z, .5+rnd()*.4,h,.5+rnd()*.4, false); c.rotation.set((rnd()-.5)*.6,rnd()*3,(rnd()-.5)*.6); }
     const stone = new T.MeshStandardMaterial({color:cs(0x6b7682), roughness:.8});
     for (let i=0;i<14;i++){ const a=rnd()*6.283, r=26+rnd()*6; add(box, stone, Math.cos(a)*r,.4,Math.sin(a)*r, 1.5+rnd()*2,1+rnd()*1.5,1.5+rnd()*2); }
+  }
+  // Säulen/Felsen weit außen (Radius 64–76, damit die Kamera auch bei großen Tieren frei bleibt)
+  const pillars = (n, mats, hMin, hVar, wMin, wVar, cb) => { hMin*=1.4; hVar*=1.4; wMin*=1.3; wVar*=1.3; for (let i=0;i<n;i++){ const a=i/n*6.283+rnd()*.25, r=64+rnd()*12, x=Math.cos(a)*r, z=Math.sin(a)*r, h=hMin+rnd()*hVar, w=wMin+rnd()*wVar;
+      const m=add(box, mats[i%mats.length], x,h/2-1,z, w,h,w*(.8+rnd()*.5)); m.rotation.y=rnd()*3; cb&&cb(x,z,h,w,i); } };
+  const ring = (n, r0, rv, f) => { for (let i=0;i<n;i++){ const a=rnd()*6.283, r=r0+rnd()*rv; f(Math.cos(a)*r, Math.sin(a)*r, i); } };
+  const std = c => new T.MeshStandardMaterial({color:cs(c), roughness:.85});
+  if (W.deco==='wueste'){
+    pillars(16, [0xa8683a,0xb87a48,0x8e5630].map(std), 10, 14, 4, 4, (x,z,h,w)=>add(box, std(0xc48a52), x,h-1,z, w*1.3,1.2,w*1.3));
+    const cac = std(0x3f7a34), fl = glowM(0xff6a6a);
+    ring(10, 12, 5, (x,z,i)=>{ const h=1.6+rnd()*1.6; add(box,cac,x,h/2,z,.7,h,.7); add(box,cac,x+.6,h*.6,z,.5,.5,.5); add(box,cac,x+.85,h*.6+.5,z,.45,1,.45); if (i%2===0) add(box,fl,x,h+.2,z,.35,.35,.35,false); });
+    const stone = std(0x9a6a40); ring(12, 12, 6, (x,z)=>add(box, stone, x,.3,z, .8+rnd(),.6+rnd()*.6,.8+rnd()));
+  }
+  if (W.deco==='sumpf'){
+    const water = new T.Mesh(new T.RingGeometry(18.5,26,128), new T.MeshStandardMaterial({color:cs(0x1e3a2a), roughness:.2, transparent:true, opacity:.8, emissive:cs(0x0a2a1c), emissiveIntensity:.5}));
+    water.rotation.x=-Math.PI/2; water.position.y=-.5; G.add(water);
+    const bark = std(0x2a2418), moss = [0x1f3a1c,0x2a4422].map(std);
+    pillars(18, [bark], 12, 12, 1.6, 1.4, (x,z,h,w)=>{ add(box, moss[0], x,h-1,z, w*3,2,w*3); add(box, moss[1], x+1,h-3,z, .5,4,.5); });
+    const reed = std(0x5a6a2a), cat = std(0x4a2a1a); ring(22, 12, 5, (x,z)=>{ const h=1.5+rnd()*2; add(box, reed, x,h/2,z, .15,h,.15); add(box, cat, x,h,z, .3,.6,.3); });
+    const wisp = glowM(0x7affd8); ring(10, 13, 6, (x,z)=>add(new T.SphereGeometry(.25,10,8), wisp, x, 2+rnd()*3, z, 1,1,1, false));
+  }
+  if (W.deco==='lava'){
+    const lava = new T.Mesh(new T.RingGeometry(19,26,128), new T.MeshBasicMaterial({color:cs(0xd8400e), toneMapped:false}));
+    lava.rotation.x=-Math.PI/2; lava.position.y=-.55; G.add(lava);
+    const rock = [0x2a2220,0x352a26,0x1e1816].map(std), vein = glowM(0xff7a2a);
+    pillars(16, rock, 12, 16, 4, 4, (x,z,h,w)=>add(box, vein, x,h*.5,z, w*1.02,.25,w*.2, false));
+    ring(14, 12, 6, (x,z,i)=>{ const h=.6+rnd()*1.4; add(box, rock[i%3], x,h/2,z, 1+rnd(),h,1+rnd()); if (i%3===0) add(box, vein, x,h+.05,z, .4,.1,.4, false); });
+  }
+  if (W.deco==='eis'){
+    const ice = new T.MeshStandardMaterial({color:cs(0xa8dcf0), roughness:.15, transparent:true, opacity:.85, emissive:cs(0x2a6a9a), emissiveIntensity:.25});
+    const snow = std(0xe6eef6), rock = std(0x5a6a7a);
+    pillars(16, [rock], 14, 16, 5, 4, (x,z,h,w)=>add(box, snow, x,h-1.2,z, w*1.15,2.2,w*1.15));
+    ring(16, 12, 5, (x,z)=>{ const h=1.2+rnd()*2.6, c=add(box, ice, x,h/2,z, .6+rnd()*.5,h,.6+rnd()*.5, false); c.rotation.set((rnd()-.5)*.5,rnd()*3,(rnd()-.5)*.5); });
+    ring(10, 12, 6, (x,z)=>add(box, snow, x,.25,z, 1.5+rnd()*1.5,.5,1.5+rnd()*1.5));
+  }
+  if (W.deco==='uhrwerk'){
+    const brass = new T.MeshStandardMaterial({color:cs(0xb8863a), roughness:.35, metalness:.6}), copper = new T.MeshStandardMaterial({color:cs(0xa05a32), roughness:.4, metalness:.5}), stone = std(0x4e4438);
+    pillars(14, [stone], 10, 14, 3, 3, (x,z,h,w,i)=>{ if (i%2===0){ const g=add(new T.CylinderGeometry(3,3,.8,12), brass, x,h+1,z); g.rotation.x=Math.PI/2; g.lookAt(0,h+1,0); g.rotateX(Math.PI/2); } });
+    ring(12, 12, 5, (x,z,i)=>{ const r=.6+rnd()*.7, g=add(new T.CylinderGeometry(r,r,.3,10), i%2?brass:copper, x,r+.1,z); g.rotation.set(Math.PI/2,0,rnd()*3); g.rotation.y=Math.atan2(x,z); });
+    const lamp = glowM(0xffc86a); ring(6, 14, 3, (x,z)=>{ add(box, stone, x,1,z, .4,2,.4); add(box, lamp, x,2.2,z, .5,.5,.5, false); });
+  }
+  if (W.deco==='leere'){
+    const crack = [0xb48aff,0x6ad8ff].map(glowM), rock = [0x2a2040,0x1e1830].map(std);
+    for (let i=0;i<14;i++){ const a=i/14*6.283, r=64+rnd()*12, x=Math.cos(a)*r, z=Math.sin(a)*r, y=6+rnd()*18, s=3+rnd()*4; const m=add(box, rock[i%2], x,y,z, s,s*.8,s); m.rotation.set(rnd()*3,rnd()*3,rnd()*3);
+      add(box, crack[i%2], x,y-s*.5,z, s*.3,.2,s*.3, false); }
+    ring(16, 12, 5, (x,z,i)=>{ const h=1+rnd()*2.4, c=add(box, crack[i%2], x,h/2+.2,z, .15,h,.5, false); c.rotation.set((rnd()-.5)*.6,rnd()*3,(rnd()-.5)*.6); });
+    ring(14, 12, 6, (x,z,i)=>{ const s=.4+rnd()*.6, m=add(box, rock[i%2], x,1.5+rnd()*3,z, s,s,s); m.rotation.set(rnd()*3,rnd()*3,0); });
+  }
+  if (W.deco==='kern'){
+    const obs = std(0x241a20), gold = new T.MeshStandardMaterial({color:cs(0xc89a3a), roughness:.35, metalness:.6}), red = glowM(0xff3a3a);
+    pillars(12, [obs], 16, 10, 3, 1.5, (x,z,h,w)=>{ add(box, gold, x,h-1,z, w*1.25,.8,w*1.25); add(box, gold, x,-.2,z, w*1.25,.8,w*1.25); add(box, red, x,h*.55,z, w*1.03,.35,w*1.03, false); });
+    ring(8, 13, 4, (x,z)=>{ add(box, obs, x,.6,z, 1,1.2,1); add(box, gold, x,1.3,z, 1.2,.2,1.2); add(box, red, x,1.8,z, .5,.5,.5, false); });
   }
   for (const [r,w,y] of [[17.4,.25,.2],[18.3,.12,.2],[20.5,.7,-.6]]){
     const m = new T.Mesh(new T.RingGeometry(r-w,r,128), ringMat); m.rotation.x=-Math.PI/2; m.position.y=y; G.add(m);
@@ -451,7 +876,7 @@ function recolor(m, v){
     let r=src[i]/255, g=src[i+1]/255, b=src[i+2]/255;
     if (v.wahl){ const [h,s,l]=hsl(r,g,b); if (v.wahl(h,s,l)) [r,g,b]=rgb(...v.neu(h,s,l)); }
     d[i]=r*255; d[i+1]=g*255; d[i+2]=b*255; d[i+3]=src[i+3];
-    if (src[i+3]>200){ const k=((d[i]>>4)<<8)|((d[i+1]>>4)<<4)|(d[i+2]>>4); cnt[k]=(cnt[k]||0)+1; }
+    if (src[i+3]>200 && !(src[i]===src[i+1]&&src[i+1]===src[i+2]&&(src[i]===200||src[i]===0))){ const k=((d[i]>>4)<<8)|((d[i+1]>>4)<<4)|(d[i+2]>>4); cnt[k]=(cnt[k]||0)+1; }
   }
   m.cx.putImageData(out,0,0); m.ct.needsUpdate = true;
   // Hauptfarben: häufigste Farbgruppen, ähnliche zusammengefasst
@@ -483,10 +908,10 @@ function showStats(){
 async function select(c){
   cr = c; variant = c.variants[0]; anim = 'idle'; t0 = now;
   const W = WORLDS.find(w=>w.id===c.world); buildStage(W);
-  $('pick').innerHTML = `<div>${WORLDS.map(w=>`<button class="w" data-w="${w.id}" aria-pressed="${w===W}">${w.name}</button>`).join('')}</div><div>${CR.filter(x=>x.world===c.world).map(x=>`<button data-c="${x.id}" aria-pressed="${x===c}">${x.name}</button>`).join('')}</div>`;
+  $('pick').innerHTML = `<div>${WORLDS.map(w=>`<button class="w" data-w="${w.id}" aria-pressed="${w===W}" title="${w.name}">${w.short}</button>`).join('')}</div><div>${CR.filter(x=>x.world===c.world).map(x=>`<button data-c="${x.id}" aria-pressed="${x===c}">${x.name}</button>`).join('')}</div>`;
   $('over').textContent = `Atelier 3D · Bait & Swap · ${W.name}`;
   try{ history.replaceState(null,'','#'+c.id.toLowerCase()); }catch{}
-  $('title').textContent = c.name; $('role').textContent = c.role + ' · Klötzchen-Modell nach Vorlage, bereit für Studio';
+  $('title').textContent = c.name; $('role').textContent = c.role + (c.skizze ? ' · Klötzchen-Modell nach meiner Skizze (keine Vorlage), bereit für Studio' : ' · Klötzchen-Modell nach Vorlage, bereit für Studio');
   $('anims').innerHTML = c.clips.map(([id,l])=>`<button data-a="${id}" aria-pressed="${id===anim}">${l}</button>`).join('');
   $('load').style.display='grid'; $('load').textContent='Lädt Modell …';
   try{
@@ -537,7 +962,7 @@ function frame(){
     target.lerp(new T.Vector3(anim==='move'?0:mv.x, m.size.y*s*.5, anim==='move'?0:mv.z), .08);
     bloom.strength = useBloom ? .75 : 0;
   }
-  const r = rad*(anim==='move'?1.35:1)*(cur?cur.holder.scale.x*2*Math.max(.85,Math.max(cur.size.y/12,cur.size.x/12,cur.size.z/14))**.75:1);
+  const r = rad*(anim==='move'?1.35:1)*(cur?cur.holder.scale.x*2*Math.max(.9,cur.size.y/12.5,cur.size.x/13,cur.size.z/15)**.9:1);
   if (autoRot && !drag && !reduce) theta += dt*.16;
   camera.position.set(target.x+r*Math.sin(phi)*Math.cos(theta), target.y+r*Math.cos(phi), target.z+r*Math.sin(phi)*Math.sin(theta));
   camera.lookAt(target);
