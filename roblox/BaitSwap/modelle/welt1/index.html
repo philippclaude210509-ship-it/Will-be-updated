@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier Wiese</title>
+<meta name="claude:search" content="3D-Atelier für vier Roblox-Kreaturen aus Welt 1 (Wiese) von Bait & Swap: Schaf, Hase, Biene und Frosch als fertige Klötzchen-Modelle wie die Vorlagen auf einer nächtlichen Grasbühne mit Glühwürmchen. Man dreht und zoomt das Modell, wählt Farbvarianten und Animationen wie Idle, Laufen, Hüpfen, Fliegen, Grasen oder Quaken und kopiert die Farben als Roblox-Config. Ähnlich einem Modell-Showroom.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a1d19;--panel:#11302a;--row:#173d35;--line:#24574b;--ink:#effbf3;--mute:#a7cdbd;--acc:#ffd86b;--acc2:#ffc23d;--glow:#8ef0a8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip}
+#view{position:relative;height:min(64vh,660px);min-height:380px;background:#061412}
+#view canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#hint{position:absolute;left:12px;bottom:12px;font-size:13px;color:var(--mute);background:#061412b3;padding:4px 10px;border-radius:10px;pointer-events:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);pointer-events:none}
+#pick{position:absolute;left:0;right:0;top:12px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 12px}
+#pick button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid #ffffff30;background:#0a1d19cc;color:var(--ink);cursor:pointer;backdrop-filter:blur(4px)}
+#pick button[aria-pressed=true]{background:var(--acc);color:#3a2600;border-color:#fff8}
+main{max-width:860px;margin:0 auto;padding:22px 16px 48px}
+.over{font-size:13px;color:var(--mute)}
+h1{margin:2px 0 4px;font-size:clamp(32px,6vw,48px);line-height:1.05}
+.status{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.status i{width:9px;height:9px;border-radius:50%;background:#7cf2b4;box-shadow:0 0 10px #7cf2b4}
+h2{font-size:17px;margin:26px 0 10px}
+.variants{display:grid;gap:8px}
+.variants button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;text-align:left;font:inherit;color:var(--ink);background:var(--row);border:2px solid transparent;border-radius:14px;padding:10px 14px;min-height:56px;cursor:pointer}
+.variants button small{grid-column:1;color:var(--mute);font-size:13px}
+.variants button span.sw{grid-row:1/3;grid-column:2;display:flex;gap:4px}
+.variants button span.sw b{width:18px;height:18px;border-radius:5px;border:1px solid #fff3}
+.variants button[aria-pressed=true]{background:linear-gradient(90deg,#ffd86b,#ffe9a8);color:#3a2600;border-color:#fff8}
+.variants button[aria-pressed=true] small{color:#6a4a00}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}
+.card h3{margin:0 0 4px;font-size:18px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button,.tog,.act{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:12px;border:0;cursor:pointer;background:var(--row);color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--glow);color:#06301a}
+.tog{display:flex;align-items:center;gap:10px}
+.tog::after{content:"";width:40px;height:22px;border-radius:11px;background:var(--line);box-shadow:inset 0 0 0 2px #2f6f60;transition:background .2s}
+.tog[aria-pressed=true]::after{background:var(--acc2);box-shadow:inset -18px 0 0 2px #fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.sl{display:flex;align-items:center;gap:10px;background:var(--row);border-radius:12px;padding:0 14px;min-height:44px}
+input[type=range]{width:140px;accent-color:var(--acc2)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.stats div{background:var(--row);border-radius:14px;padding:10px 12px}
+.stats b{display:block;font-size:24px;line-height:1.1}
+.stats span{font-size:13px;color:var(--mute)}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.act{background:var(--acc);color:#3a2600}
+pre{background:#061412;border-radius:12px;padding:12px;font-size:13px;overflow-x:auto;color:#d6f5e3;margin:10px 0 0}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+code{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div id="view"><div id="load">Lädt Modell …</div><div id="pick"></div><div id="hint">Ziehen zum Drehen · Mausrad oder zwei Finger zum Zoomen</div></div>
+<main>
+  <div class="over">Atelier 3D · Bait &amp; Swap · Welt 1 · Wiese</div>
+  <h1 id="title">Schaf</h1>
+  <div class="status"><i></i><span id="role">Klötzchen-Modell nach Vorlage · bereit für Studio</span></div>
+
+  <h2>Variante</h2>
+  <div class="variants" id="variants"></div>
+  <div class="card"><h3 id="vname"></h3><p id="vdesc"></p></div>
+
+  <h2>Animation</h2>
+  <div class="seg" id="anims"></div>
+
+  <h2>Ansicht</h2>
+  <div class="row">
+    <button class="tog" id="rot" aria-pressed="true">Auto-Rotation</button>
+    <button class="tog" id="bl" aria-pressed="true">Bloom</button>
+    <button class="tog" id="sh" aria-pressed="true">Schatten</button>
+    <label class="sl">Größe <input id="size" type="range" min="0.6" max="1.5" step="0.05" value="1"></label>
+  </div>
+
+  <h2>Modell</h2>
+  <div class="stats" id="stats"></div>
+
+  <h2>In Roblox übernehmen</h2>
+  <div class="row"><button class="act" id="copy">Farben als Config kopieren</button><span id="copied" class="status"></span></div>
+  <pre id="code"></pre>
+  <p class="note">Die Tiere sind Block für Block nach deinen Vorlagen gebaut, die Farben jedes Klötzchens stammen aus Vorder-, Seiten- und Rückansicht. Jedes Gelenk (Koerper, Kopf, Maul, OhrR, BeinVR …) ist ein eigenes MeshPart mit derselben Pixel-Textur und sitzt im Drehpunkt. Die Dateien für Studio liegen als <code>.glb</code> daneben. Shiny- und Event-Varianten sind Vorschläge und färben nur die Textur um.</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/GammaCorrectionShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const T = THREE, D = Math.PI/180, S = Math.sin, C = Math.cos;
+const bump = x => Math.max(0, x);
+const ease = x => x<0?0:x>1?1:x*x*(3-2*x);
+
+// ---------- Kreaturen ----------
+// Modelle: Block für Block nach den Vorlagen gebaut (Farben aus Vorder-, Seiten- und Rückansicht), 1 Block = 0,25 Studs.
+// Gelenke (Koerper, Kopf, Maul, OhrR/L, BeinVR …) sitzen im Drehpunkt. Achsen der Posen: +X = Spitze kippt nach vorne/unten,
+// +Z = Teil auf der rechten Seite hebt sich; '*' setzt R und L gespiegelt.
+// Varianten färben die Pixel-Textur um: wahl(h,s,l) wählt Pixel, neu(h,s,l) liefert [h,s,l].
+const CR = [
+ {id:'WiesenSchaf', name:'Wiesen-Schaf', role:'Vierbeiner · läuft, grast, schnüffelt', glow:[255,216,107],
+  parent:{Kopf:'Koerper', Maul:'Kopf', OhrR:'Kopf', OhrL:'Kopf', Schwanz:'Koerper'},
+  variants:[
+   {id:'std', name:'Wiese', tag:'Standard · wie die Vorlage', desc:'Cremeweiße Wolle mit Pixel-Muster, sandfarbenes Gesicht mit dunklen Augen, Wollkappe auf dem Kopf, abstehende Ohren und braune Hufe.'},
+   {id:'shiny', name:'Sternwolle', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Die Wolle wird lavendelfarben, Gesicht und Hufe bleiben wie im Original.', wahl:(h,s,l)=>l>.68&&s<.35, neu:(h,s,l)=>[268,.55,l*.92]},
+   {id:'choc', name:'Schokolade', tag:'Event-Belohnung (Vorschlag)', desc:'Kakaobraune Wolle, das Gesicht wird dunkler. Gut als Belohnung für ein Herbst-Event.', wahl:(h,s,l)=>true, neu:(h,s,l)=>l>.68&&s<.35?[24,.35,l*.48]:[h,s,l*.55]},
+  ],
+  clips:[['idle','Idle'],['move','Laufen'],['spec','Grasen']],
+  anim:{
+   idle(t,P){ P.s('Koerper',1,1+.015*S(t*2.2),1); P.r('Kopf',5*S(t*.8),14*S(t*.45),3*S(t*.6)); P.r('OhrR',0,0,12*bump(S(t*1.7))**6); P.r('OhrL',0,0,-12*bump(S(t*1.3+1))**6); P.r('Schwanz',0,22*S(t*9)*bump(S(t*.9))**3,0); },
+   move(t,P){ const w=t*7; P.walk(t*.55,8); P.root(0,.2*Math.abs(S(w)),0, 0,0,2*S(w));
+     P.r('BeinVR',28*S(w),0,0); P.r('BeinHL',28*S(w),0,0); P.r('BeinVL',-28*S(w),0,0); P.r('BeinHR',-28*S(w),0,0);
+     P.r('Kopf',4*S(w*2),0,0); P.r('Ohr*',0,0,8*S(w*2)); P.r('Schwanz',0,15*S(w),0); },
+   spec(t,P){ const g=ease(t/1.2), c=S(t*10); P.r('Koerper',10*g,0,0); P.root(0,-.25*g,0);
+     P.r('Kopf',30*g,6*S(t*.8)*g,0); P.r('Maul',t>1.3?7*bump(c):0,0,0); P.r('Ohr*',0,0,-10*g); P.r('Schwanz',0,18*S(t*7),0); }
+  }},
+ {id:'WiesenHase', name:'Wiesen-Hase', role:'Hüpfer · hoppelt, schnuppert, Ohren zucken', glow:[255,170,190],
+  parent:{Kopf:'Koerper', Maul:'Kopf', OhrR:'Kopf', OhrL:'Kopf', Schwanz:'Koerper'},
+  variants:[
+   {id:'std', name:'Wiese', tag:'Standard · wie die Vorlage', desc:'Sandbeiges Fell mit Pixel-Muster, helle Schnauze, Brust und Pfoten, lange Ohren mit rosa Innenseite und weißer Puschelschwanz.'},
+   {id:'shiny', name:'Schneehase', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Schneeweißes Fell, die rosa Ohren und die Nase bleiben.', wahl:(h,s,l)=>h>15&&h<55&&l>.3, neu:(h,s,l)=>[220,.12,Math.min(.97,l*1.25+.08)]},
+   {id:'night', name:'Mitternacht', tag:'Event-Belohnung (Vorschlag)', desc:'Nachtblaues Fell mit hellem Lila. Passt zu einem Nacht- oder Sternschnuppen-Event.', wahl:(h,s,l)=>h>15&&h<55&&l>.3, neu:(h,s,l)=>[235,.32,l*.62]},
+  ],
+  clips:[['idle','Idle'],['move','Hoppeln'],['spec','Lauschen']],
+  anim:{
+   idle(t,P){ P.s('Koerper',1,1+.02*S(t*2.6),1); P.r('Kopf',3*S(t*.7),10*S(t*.4),5*S(t*.5)); P.r('Maul',2*S(t*25)*bump(S(t*1.1))**6,0,0);
+     P.r('OhrR',-8*bump(S(t*1.9))**10,0,4*S(t*.8)); P.r('OhrL',-8*bump(S(t*1.5+2))**10,0,-4*S(t*.8)); P.r('Schwanz',0,10*S(t*12)*bump(S(t*.7))**4,0); },
+   move(t,P){ const p=(t*1.9)%1, air=p<.7, h=S(Math.PI*Math.min(1,p/.7)); P.walk(t*.62,8); P.root(0,air?2.6*h:0,0, air?-10*C(Math.PI*p/.7):0,0,0);
+     P.r('BeinH*',air?-24*h:8*S(Math.PI*(p-.7)/.3),0,0); P.r('BeinV*',air?-18*h:6,0,0); P.r('Ohr*',air?16*h:-6,0,0); P.r('Kopf',air?-6*h:5,0,0); },
+   spec(t,P){ const g=ease(t/1.1); P.r('Koerper',-12*g,0,0); P.root(0,.5*g,0); P.r('BeinV*',-25*g,0,-6*g);
+     P.r('Kopf',(-6+4*S(t*3))*g,22*S(t*1.3)*g,0); P.r('OhrR',-10*g,0,-6*g+10*S(t*2.1)*g); P.r('OhrL',-10*g,0,6*g-10*S(t*1.7+1)*g); }
+  }},
+ {id:'WiesenBiene', name:'Wiesen-Biene', role:'Flieger · schwebt immer, Flügel schwirren', glow:[255,224,102],
+  parent:{Kopf:'Koerper', FluegelR:'Koerper', FluegelL:'Koerper', FuehlerR:'Kopf', FuehlerL:'Kopf', Schwanz:'Koerper'},
+  glass:/Fluegel/,
+  variants:[
+   {id:'std', name:'Wiese', tag:'Standard · wie die Vorlage', desc:'Gelber Gesichtsblock mit großen Augen und weißem Lichtpunkt, dahinter ein schwarzer Körper mit zwei gelben Streifen, hellblaue schmale Flügel, geknickte Fühler und ein Stachel.'},
+   {id:'shiny', name:'Honiggold', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Tiefes Honiggold, die schwarzen Streifen werden dunkelbraun und die Flügel golden.', wahl:(h,s,l)=>true, neu:(h,s,l)=>s>.4&&h>30&&h<70?[34,.95,l*.9]:l<.25?[25,.55,l*1.6+.05]:h>160&&h<220?[44,.8,l*.9]:[h,s,l]},
+   {id:'glow', name:'Glühbiene', tag:'Event-Belohnung (Vorschlag)', desc:'Türkis statt Gelb, nachtblaue Streifen und violette Flügel. Gedacht für ein Nacht-Event auf der Wiese.', wahl:(h,s,l)=>true, neu:(h,s,l)=>s>.4&&h>30&&h<70?[184,.85,l]:l<.25?[232,.5,l*1.5+.06]:h>160&&h<220?[265,.75,l*.85]:[h,s,l]},
+  ],
+  clips:[['idle','Schweben'],['move','Fliegen'],['spec','Stechen']],
+  base(t,P){ P.r('FluegelR',0,0,26*S(t*42)); P.r('FluegelL',0,0,-26*S(t*42)); P.root(0,2.2+.5*S(t*2.4),0); },
+  anim:{
+   idle(t,P){ P.root(0,0,0, 4*S(t*1.2),0,3*S(t*1.7)); P.r('Fuehler*',8*S(t*3),0,6*S(t*2.3)); P.r('Schwanz',6*S(t*1.6),0,0);
+     P.r('Bein1*',10*S(t*2),0,0); P.r('Bein2*',10*S(t*2+1),0,0); P.r('Bein3*',10*S(t*2+2),0,0); },
+   move(t,P){ P.fly(t*.8,9,2.4); P.r('Fuehler*',-14,0,0); P.r('Bein1*',-25,0,0); P.r('Bein2*',-30,0,0); P.r('Bein3*',-35,0,0); P.r('Schwanz',-10,0,0); },
+   spec(t,P){ const p=t%2.2, back=ease(p/.7), hit=p>.7&&p<1.1?ease((p-.7)/.15):p>=1.1?1-ease((p-1.1)/.8):0;
+     P.root(0,0,-2.5*back*(1-hit)+3*hit, (-14*back*(1-hit))-24*hit,0,0); P.r('Schwanz',40*hit+10*back,0,0); P.r('Fuehler*',-20*hit,0,0); P.r('Bein3*',-30*hit,0,0); }
+  }},
+ {id:'WiesenFrosch', name:'Wiesen-Frosch', role:'Hüpfer · springt, öffnet das Maul, quakt', glow:[142,240,168],
+  parent:{Kopf:'Koerper', Maul:'Kopf'},
+  variants:[
+   {id:'std', name:'Wiese', tag:'Standard · wie die Vorlage', desc:'Grüner Frosch mit Pixel-Flecken, hellgrünem Bauch und Lächeln, gelbe Glubschaugen, rosa Wangen und gespreizte Zehen.'},
+   {id:'shiny', name:'Pfeilgift-Blau', tag:'Shiny · seltene Variante (Vorschlag)', desc:'Leuchtend blau wie ein Pfeilgiftfrosch, die Augen bleiben gelb.', wahl:(h,s,l)=>h>70&&h<160, neu:(h,s,l)=>[h+120,Math.min(1,s*1.1),l*.9]},
+   {id:'gold', name:'Goldfrosch', tag:'Event-Belohnung (Vorschlag)', desc:'Goldgelb mit orangen Flecken, die Augen bleiben gelb.', wahl:(h,s,l)=>h>70&&h<160, neu:(h,s,l)=>[h-62,Math.min(1,s*1.15),l*.95]},
+  ],
+  clips:[['idle','Idle'],['move','Springen'],['spec','Quaken']],
+  anim:{
+   idle(t,P){ P.s('Koerper',1,1+.02*S(t*2.3),1); P.r('Kopf',-3*S(t*.6),12*S(t*.35),0); P.r('Maul',3*bump(S(t*2.3))**3,0,0); },
+   move(t,P){ const p=(t*1.15)%1, air=p<.6, h=S(Math.PI*Math.min(1,p/.6)); P.walk(t*.42,8); P.root(0,air?4.2*h:0,0, air?-22*C(Math.PI*p/.6):0,0,0);
+     P.r('BeinH*',air?-50*h:0,0,0); P.r('BeinV*',air?-35*h:0,0,0); P.r('Kopf',air?-6*h:4*(1-(p-.6)/.4),0,0); },
+   spec(t,P){ const c=t%1.1, inf=c<.55?ease(c/.4):1-ease((c-.55)/.4);
+     P.r('Kopf',-16*inf,0,0); P.r('Maul',26*inf,0,0); P.root(0,.1*inf,0, 0,0,2*S(t*30)*inf); P.r('BeinV*',-6*inf,0,0); }
+  }},
+];
+let cr = CR[0], variant = cr.variants[0], anim = 'idle', autoRot = true, useBloom = true, useShadow = true;
+const cache = {};   // id -> {scene, base colours, stats}
+let cur = null;     // aktuelles Modell im Bild
+
+// ---------- Renderer, Szene, Kamera, Bloom ----------
+const view = $('view');
+const renderer = new T.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+view.prepend(renderer.domElement);
+const scene = new T.Scene();
+scene.background = new T.Color(0x03100d).convertSRGBToLinear();
+scene.fog = new T.Fog(scene.background.getHex(), 60, 200);
+const camera = new T.PerspectiveCamera(38, 1, 0.3, 1500);
+const composer = new T.EffectComposer(renderer);
+composer.addPass(new T.RenderPass(scene, camera));
+const bloom = new T.UnrealBloomPass(new T.Vector2(512,512), 0.8, 0.5, 1.05);
+composer.addPass(bloom);
+composer.addPass(new T.ShaderPass(T.GammaCorrectionShader));
+function resize(){ const w=view.clientWidth, h=view.clientHeight; renderer.setSize(w,h,false); composer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(view);
+
+scene.add(new T.HemisphereLight(0xcfe8ff, 0x1d3a24, 0.55));
+const key = new T.DirectionalLight(0xfff1dc, 0.8); key.position.set(-18, 30, 22); key.castShadow = true;
+key.shadow.mapSize.set(2048,2048); Object.assign(key.shadow.camera, {left:-24,right:24,top:24,bottom:-24,near:1,far:90}); key.shadow.bias=-.0006; key.shadow.normalBias=.04;
+scene.add(key);
+const rim = new T.DirectionalLight(0x9fd8ff, 0.45); rim.position.set(20, 14, -24); scene.add(rim);
+const fill = new T.PointLight(0xffd88a, .5, 40); fill.position.set(0, 6, 14); scene.add(fill);
+
+const lin = rgb => new T.Color().setRGB(rgb[0]/255, rgb[1]/255, rgb[2]/255).convertSRGBToLinear();
+const toRGB = col => { const c=col.clone().convertLinearToSRGB(); return [c.r,c.g,c.b].map(v=>Math.round(Math.min(1,Math.max(0,v))*255)); };
+
+// ---------- Bühne: Grasblöcke mit Noppen, Blumen, Leuchtringe, Mond, Sterne, Glühwürmchen ----------
+const box = new T.BoxGeometry(1,1,1);
+const ringMat = new T.MeshBasicMaterial({toneMapped:false});
+{
+  const greens = [0x2c5a2a,0x316430,0x284f26,0x376c33].map(c=>new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(), roughness:.85}));
+  const dirt = new T.MeshStandardMaterial({color:new T.Color(0x4a321f).convertSRGBToLinear(), roughness:.9});
+  const stud = new T.CylinderGeometry(.42,.42,.24,14);
+  const rnd = (a=>()=>(a=(a*16807)%2147483647)/2147483647)(7);
+  for (let x=-4;x<=4;x++) for (let z=-4;z<=4;z++){
+    if (Math.hypot(x,z) > 4.35) continue;
+    const g = greens[Math.floor(rnd()*4)], hy = -.25-rnd()*.18;
+    const top = new T.Mesh(box, g); top.scale.set(3.92,.7,3.92); top.position.set(x*4, hy, z*4); top.receiveShadow = true; scene.add(top);
+    const d = new T.Mesh(box, dirt); d.scale.set(3.92,2.2,3.92); d.position.set(x*4, hy-1.45, z*4); d.receiveShadow = true; scene.add(d);
+    if (rnd()<.35) for (let a=0;a<3;a++) for (let b=0;b<3;b++){ const s=new T.Mesh(stud,g); s.position.set(x*4+(a-1)*1.25, hy+.47, z*4+(b-1)*1.25); s.receiveShadow=true; scene.add(s); }
+  }
+  // Grashalme und Blumen am Rand
+  const blade = new T.MeshStandardMaterial({color:new T.Color(0x3f8a36).convertSRGBToLinear(), roughness:.8});
+  const petals = [0xff8fb8,0xfff27a,0xb9a2ff,0xffffff].map(c=>new T.MeshBasicMaterial({color:new T.Color(c).convertSRGBToLinear().multiplyScalar(1.4), toneMapped:false}));
+  for (let i=0;i<70;i++){
+    const a=rnd()*6.283, r=11+rnd()*5.5, x=Math.cos(a)*r, z=Math.sin(a)*r;
+    const b=new T.Mesh(box, blade); const h=.8+rnd()*1.4; b.scale.set(.18,h,.18); b.position.set(x,h/2,z); b.rotation.set((rnd()-.5)*.5,rnd()*3,(rnd()-.5)*.5); b.castShadow=true; scene.add(b);
+    if (i%3===0){ const f=new T.Mesh(new T.SphereGeometry(.32,10,8), petals[i%4]); f.position.set(x, h+.15, z); scene.add(f); }
+  }
+  for (const [r,w,y] of [[17.4,.25,.2],[18.3,.12,.2],[20.5,.7,-.6]]){
+    const m = new T.Mesh(new T.RingGeometry(r-w,r,128), ringMat); m.rotation.x=-Math.PI/2; m.position.y=y; scene.add(m);
+  }
+  const moon = new T.Mesh(new T.SphereGeometry(9,32,24), new T.MeshBasicMaterial({color:new T.Color(0xfff2c8).multiplyScalar(1.3), toneMapped:false, fog:false}));
+  moon.position.set(-110, 80, -260); scene.add(moon);
+  const n=1400, p=new Float32Array(n*3);
+  for (let i=0;i<n;i++){ const a=rnd()*6.283, e=rnd()*1.4, r=700; p[i*3]=Math.cos(a)*Math.cos(e)*r; p[i*3+1]=Math.sin(e)*r-40; p[i*3+2]=Math.sin(a)*Math.cos(e)*r; }
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(p,3));
+  scene.add(new T.Points(g,new T.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,fog:false})));
+  // Hügel-Silhouetten
+  const hill = new T.MeshBasicMaterial({color:new T.Color(0x0b2a20).convertSRGBToLinear(), fog:false});
+  for (let i=0;i<14;i++){ const a=i/14*6.283, hm=new T.Mesh(new T.SphereGeometry(60+rnd()*40,20,12), hill); hm.position.set(Math.cos(a)*330, -40-rnd()*25, Math.sin(a)*330); hm.scale.y=.55; scene.add(hm); }
+}
+const FF=90, ffGeo=new T.BufferGeometry(), ffP=new Float32Array(FF*3), ffS=[];
+for (let i=0;i<FF;i++){ ffS.push([Math.random()*6.283, 5+Math.random()*15, .5+Math.random()*7, Math.random()*6.283, .2+Math.random()*.5]); }
+ffGeo.setAttribute('position', new T.BufferAttribute(ffP,3));
+const ffMat = new T.PointsMaterial({size:.55, transparent:true, opacity:.95, depthWrite:false, toneMapped:false});
+scene.add(new T.Points(ffGeo, ffMat));
+
+// ---------- Posen-Werkzeug ----------
+const _q = new T.Quaternion(), _e = new T.Euler();
+function makePoser(m){
+  const P = {
+    // Modelle schauen in ihrer Datei nach -Z, deshalb X-Drehung umkehren (+X = Spitze nach vorne/unten)
+    r(n,x,y,z){ if (n.includes('*')){ P.r(n.replace('*','R'),x,y,z); P.r(n.replace('*','L'),x,-y,-z); return; }
+      const o=m.nodes[n]; if(!o) return; _e.set(-x*D,y*D,z*D,'XYZ'); _q.setFromEuler(_e); o.quaternion.multiply(_q); },
+    s(n,x,y,z){ const o=m.nodes[n]; if(o) o.scale.set(x,y,z); },
+    root(x=0,y=0,z=0,rx=0,ry=0,rz=0){ m.mover.position.x+=x; m.mover.position.y+=y; m.mover.position.z+=z; _e.set(rx*D,ry*D,rz*D,'XYZ'); _q.setFromEuler(_e); m.mover.quaternion.multiply(_q); },
+    walk(a,R){ m.mover.position.set(R*S(a),0,R*C(a)); m.mover.rotation.set(0,a+Math.PI/2,0); },
+    fly(a,R,h){ const x=R*S(a), z=R*S(a)*C(a)*1.3, dx=R*C(a), dz=R*1.3*C(2*a); m.mover.position.set(x,h*S(2*a)*.3,z); m.mover.rotation.set(0,Math.atan2(dx,dz),-.4*S(a)); },
+  };
+  return P;
+}
+
+// ---------- Farben: RGB <-> HSL für die Varianten ----------
+function hsl(r,g,b){ const mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2; let h=0,s=0;
+  if (mx!==mn){ const d=mx-mn; s=l>.5?d/(2-mx-mn):d/(mx+mn); h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4; h*=60; } return [h,s,l]; }
+function rgb(h,s,l){ h=((h%360)+360)%360/360; s=Math.min(1,Math.max(0,s)); l=Math.min(1,Math.max(0,l));
+  if (!s) return [l,l,l]; const q=l<.5?l*(1+s):l+s-l*s, p=2*l-q;
+  const f=t=>{ t=(t+1)%1; return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p; }; return [f(h+1/3),f(h),f(h-1/3)]; }
+
+// ---------- Modell laden ----------
+const ROOT_SCALE = 2.3;   // Studs -> Bühnen-Einheiten
+async function loadModel(c){
+  if (cache[c.id]) return cache[c.id];
+  const txt = await (await fetch(c.id+'.json')).text();
+  const gltf = await new Promise((ok,no)=>new T.GLTFLoader().parse(txt,'',ok,no));
+  const root = gltf.scene, nodes = {}, base = {};
+  root.traverse(o=>{ if (o !== root && !o.isMesh && o.name) nodes[o.name]=o; if (o.isMesh && o.parent===root) nodes[o.name]=o; });
+  for (const [k,p] of Object.entries(c.parent||{})) if (nodes[k] && nodes[p]) nodes[p].attach(nodes[k]);
+  let tris = 0, meshes = 0, tex = null;
+  const glass = new T.MeshStandardMaterial({roughness:.1, transparent:true, opacity:.78, side:T.DoubleSide});
+  const mat = new T.MeshStandardMaterial({roughness:.82, side:T.DoubleSide});
+  root.traverse(o=>{ if (!o.isMesh) return;
+    meshes++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count)/3;
+    tex = tex || o.material.map; o.castShadow = true; o.receiveShadow = true;
+    let n=o; while (n.parent && n.parent!==root) n=n.parent;
+    o.material = c.glass && c.glass.test(o.name+n.name) ? glass : mat; });
+  for (const [n,o] of Object.entries(nodes)) base[n]={q:o.quaternion.clone(), p:o.position.clone(), s:o.scale.clone()};
+  // Original-Textur in ein Canvas kopieren: daraus werden die Varianten gefärbt
+  const img = tex.image, cv = document.createElement('canvas'); cv.width=img.width; cv.height=img.height;
+  const cx = cv.getContext('2d'); cx.drawImage(img,0,0); const orig = cx.getImageData(0,0,cv.width,cv.height);
+  const ct = new T.CanvasTexture(cv); ct.flipY = tex.flipY; ct.encoding = T.sRGBEncoding; ct.magFilter = T.NearestFilter; ct.minFilter = T.NearestFilter; ct.generateMipmaps = false;
+  mat.map = ct; glass.map = ct;
+  const bb0 = new T.Box3().setFromObject(root), studs = bb0.getSize(new T.Vector3());
+  root.scale.setScalar(ROOT_SCALE); root.rotation.y = Math.PI;
+  const mover = new T.Group(), holder = new T.Group(); mover.add(root); holder.add(mover);
+  root.position.y = -bb0.min.y*ROOT_SCALE;
+  const size = studs.clone().multiplyScalar(ROOT_SCALE);
+  const m = {c, holder, mover, root, nodes, base, tris, meshes, size, studs, joints:Object.keys(nodes).length, cv, cx, orig, ct, mat, glass};
+  m.P = makePoser(m);
+  cache[c.id] = m; return m;
+}
+
+function recolor(m, v){
+  const src = m.orig.data, out = m.cx.createImageData(m.orig.width, m.orig.height), d = out.data, cnt = {};
+  for (let i=0;i<src.length;i+=4){
+    let r=src[i]/255, g=src[i+1]/255, b=src[i+2]/255;
+    if (v.wahl){ const [h,s,l]=hsl(r,g,b); if (v.wahl(h,s,l)) [r,g,b]=rgb(...v.neu(h,s,l)); }
+    d[i]=r*255; d[i+1]=g*255; d[i+2]=b*255; d[i+3]=src[i+3];
+    if (src[i+3]>200){ const k=((d[i]>>4)<<8)|((d[i+1]>>4)<<4)|(d[i+2]>>4); cnt[k]=(cnt[k]||0)+1; }
+  }
+  m.cx.putImageData(out,0,0); m.ct.needsUpdate = true;
+  // Hauptfarben: häufigste Farbgruppen, ähnliche zusammengefasst
+  const top=[]; for (const [k,n] of Object.entries(cnt).sort((a,b)=>b[1]-a[1])){
+    const c=[(k>>8&15)*16+8,(k>>4&15)*16+8,(k&15)*16+8];
+    if (top.every(t=>Math.hypot(t[0]-c[0],t[1]-c[1],t[2]-c[2])>70)) top.push(c); if (top.length===4) break; }
+  return top;
+}
+
+function applyVariant(){
+  if (!cur) return;
+  const m = cur, top = recolor(m, variant);
+  const acc = lin(variant.ring || m.c.glow); ringMat.color.copy(acc).multiplyScalar(1.4); ffMat.color.copy(lin([255,236,140])).multiplyScalar(2);
+  m.glass.emissive.copy(lin(top[top.length-1]||[200,230,255])).multiplyScalar(.15);
+  $('vname').textContent = variant.name + ' · ' + variant.tag;
+  $('vdesc').textContent = variant.desc;
+  const names = ['Primary','Secondary','Accent','Detail'];
+  $('code').textContent = `-- ${m.c.id} · Variante ${variant.name}\n-- Hauptfarben der Textur, z. B. für Fang-Effekte, Netz-Partikel oder UI\nConfig.Colors = {\n` + top.map((c,i)=>`\t${names[i].padEnd(9)} = Color3.fromRGB(${c.join(', ')}),`).join('\n') + `\n}`;
+  m.swatch = m.swatch || {}; m.swatch[variant.id] = top;
+  $('variants').innerHTML = m.c.variants.map(v=>{ const sw=(m.swatch[v.id]||[]).map(c=>`<b style="background:rgb(${c.join(',')})"></b>`).join('');
+    return `<button data-v="${v.id}" aria-pressed="${v===variant}"><span>${v.name}</span><small>${v.tag}</small><span class="sw">${sw}</span></button>`; }).join('');
+}
+
+function showStats(){
+  const m=cur, f=v=>v.toFixed(2).replace('.',',').replace(/,?0+$/,'');
+  $('stats').innerHTML = [[m.meshes,'Teile (MeshParts)'],[Math.round(m.tris).toLocaleString('de-DE'),'Dreiecke'],[m.joints,'Gelenke'],[`${f(m.studs.x)} × ${f(m.studs.y)} × ${f(m.studs.z)}`,'Studs (B × H × L)']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+}
+
+async function select(c){
+  cr = c; variant = c.variants[0]; anim = 'idle'; t0 = now;
+  $('pick').innerHTML = CR.map(x=>`<button data-c="${x.id}" aria-pressed="${x===c}">${x.name}</button>`).join('');
+  $('title').textContent = c.name; $('role').textContent = c.role + ' · Klötzchen-Modell nach Vorlage, bereit für Studio';
+  $('anims').innerHTML = c.clips.map(([id,l])=>`<button data-a="${id}" aria-pressed="${id===anim}">${l}</button>`).join('');
+  $('load').style.display='grid'; $('load').textContent='Lädt Modell …';
+  try{
+    const m = await loadModel(c);
+    if (cr !== c) return;
+    if (cur) scene.remove(cur.holder);
+    cur = m; scene.add(m.holder); $('load').style.display='none';
+    if (!m.swatch){ m.swatch={}; for (const v of c.variants) m.swatch[v.id]=recolor(m,v); }
+    applyVariant(); showStats(); applySize();
+  }catch(err){ $('load').textContent='Modell konnte nicht geladen werden.'; console.error(err); }
+}
+function applySize(){ if (cur) cur.holder.scale.setScalar(+$('size').value * .5); }
+
+// ---------- Bedienung ----------
+const press=(sel,btn)=>document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed', b===btn));
+$('pick').onclick=e=>{ const b=e.target.closest('button'); if(b) select(CR.find(c=>c.id===b.dataset.c)); };
+$('variants').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; variant=cr.variants.find(v=>v.id===b.dataset.v); applyVariant(); };
+$('anims').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; anim=b.dataset.a; t0=now; press('#anims button',b); };
+$('rot').onclick=e=>{ autoRot=!autoRot; e.currentTarget.setAttribute('aria-pressed',autoRot); };
+$('bl').onclick=e=>{ useBloom=!useBloom; e.currentTarget.setAttribute('aria-pressed',useBloom); };
+$('sh').onclick=e=>{ useShadow=!useShadow; e.currentTarget.setAttribute('aria-pressed',useShadow); key.castShadow=useShadow; };
+$('size').oninput=applySize;
+$('copy').onclick=async()=>{ try{ await navigator.clipboard.writeText($('code').textContent); $('copied').textContent='Kopiert'; }catch{ $('copied').textContent='Kopieren nicht erlaubt, bitte unten markieren'; } setTimeout(()=>$('copied').textContent='',2500); };
+
+let theta=.75, phi=1.22, rad=19, drag=null, pinch=null;
+const cv=renderer.domElement;
+cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove',e=>{ if(!drag) return; theta-=(e.clientX-drag.x)*.006; phi=Math.min(1.5,Math.max(.4,phi-(e.clientY-drag.y)*.005)); drag={x:e.clientX,y:e.clientY}; });
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('wheel',e=>{ e.preventDefault(); rad=Math.min(80,Math.max(10,rad*(1+Math.sign(e.deltaY)*.08))); },{passive:false});
+cv.addEventListener('touchmove',e=>{ if(e.touches.length!==2) return; e.preventDefault(); const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); if(pinch) rad=Math.min(80,Math.max(10,rad*pinch/d)); pinch=d; },{passive:false});
+cv.addEventListener('touchend',()=>pinch=null);
+
+// ---------- Schleife ----------
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clock=new T.Clock(); let now=0, t0=0;
+const target=new T.Vector3();
+function frame(){
+  const dt=Math.min(.05,clock.getDelta()); now+=dt;
+  if (cur){
+    const m=cur, t=now-t0;
+    for (const [n,b] of Object.entries(m.base)){ const o=m.nodes[n]; o.quaternion.copy(b.q); o.position.copy(b.p); o.scale.copy(b.s); }
+    m.mover.position.set(0,0,0); m.mover.quaternion.identity();
+    if (!reduce){ m.c.base && m.c.base(t,m.P); m.c.anim[anim](t,m.P); }
+    else if (m.c.base) m.P.root(0,1.6,0);
+    const s=m.holder.scale.x, mv=new T.Vector3(); m.mover.getWorldPosition(mv);
+    target.lerp(new T.Vector3(anim==='move'?0:mv.x, m.size.y*s*.5, anim==='move'?0:mv.z), .08);
+    bloom.strength = useBloom ? .75 : 0;
+  }
+  const r = rad*(anim==='move'?1.35:1)*(cur?cur.holder.scale.x*2:1);
+  if (autoRot && !drag && !reduce) theta += dt*.16;
+  camera.position.set(target.x+r*Math.sin(phi)*Math.cos(theta), target.y+r*Math.cos(phi), target.z+r*Math.sin(phi)*Math.sin(theta));
+  camera.lookAt(target);
+  for (let i=0;i<FF;i++){ const f=ffS[i], a=f[0]+now*f[4]*.3; ffP[i*3]=Math.cos(a)*f[1]+Math.sin(now*.7+f[3])*.8; ffP[i*3+1]=f[2]+Math.sin(now*f[4]*2+f[3])*1.2; ffP[i*3+2]=Math.sin(a)*f[1]; }
+  ffGeo.attributes.position.needsUpdate=true; ffMat.opacity=.65+.3*Math.sin(now*3);
+  if (useBloom) composer.render(); else { renderer.outputEncoding=T.sRGBEncoding; renderer.render(scene,camera); renderer.outputEncoding=T.LinearEncoding; }
+  requestAnimationFrame(frame);
+}
+resize(); frame();
+const start = CR.find(c=>'#'+c.id.toLowerCase()===location.hash) || CR[0];
+select(start);
+}
+</script>
+</body>
+</html>
