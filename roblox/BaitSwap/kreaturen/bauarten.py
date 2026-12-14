@@ -5,6 +5,7 @@ sich die Namen umbiegen. Jede Funktion legt Teile + Gelenke an und gibt wichtige
 damit die Kreatur danach eigene Details (Kristalle, Zahnräder, Risse …) anbauen kann.
 """
 import random
+import re
 from teile import q, auge, seitenauge, bausch
 
 
@@ -40,8 +41,9 @@ def risse(k, box, farbe, seed=1, dichte=1.0, seiten="xyzXYZ", laenge=(4, 10)):
 
 def zacken(k, part, punkte, farbe, hell=None, sym=False, dreh=(0, 0, 0)):
     """Stacheln/Zacken: punkte = [(x, y, z, breite, höhe), ...] – jede Zacke eigenes schräges Teil."""
+    start = len({re.sub(r"[RL]$", "", p) for p in k.parts if p.startswith(f"{part.replace('*', '')}Zacke#")})
     for i, (x, y, z, b, h) in enumerate(punkte):
-        name = f"{part}Zacke#{i+1}{'*' if sym else ''}"
+        name = f"{part.replace('*', '')}Zacke#{start + i + 1}{'*' if sym else ''}"
         k.b(name, (q(x - b / 2), q(x + b / 2)), (q(y - b / 2), q(y + b / 2)), (z, q(z + h * 0.6)), farbe, sym=sym)
         k.b(name, (q(x - b / 4), q(x + b / 4)), (q(y - b / 4), q(y + b / 4)), (q(z + h * 0.6), q(z + h)), hell or farbe, sym=sym)
         if any(dreh):
@@ -396,3 +398,28 @@ def humanoid(k, p):
     k.pv("Head_Pivot", (0, S(-0.5), S(12)), "Root")
     k.pv("Root", (0, 0, 0), "–")
     return S
+
+
+# ----------------------------------------------------------------------
+# Angriffs-Details (für die gefährlichen Kreaturen)
+# ----------------------------------------------------------------------
+def krallen(k, part, xs, y, z, farbe, laenge=1.0, breite=0.5, neig=35, sym=True, spitze=None):
+    """Krallen vorne an einer Pfote: ragen von y nach vorne (−Y) und biegen sich nach unten."""
+    for i, x in enumerate(xs):
+        nm = f"Kralle#{part.replace('*', '')}{i}{'*' if sym else ''}"
+        k.b(nm, (x, x + breite), (y - laenge, y), (z, z + 0.5), farbe, sym=sym)
+        k.b(nm, (x + 0.125 - 0.125, x + 0.25), (y - laenge - 0.25 - 0.25, y - laenge), (z, z + 0.25), spitze or farbe, sym=sym)
+        k.dreh(nm, (neig, 0, 0), um=(x + breite / 2, y, z + 0.25), eltern=part, sym=sym)
+
+
+def braue(k, part, x, y, z, farbe, winkel=24, dicke=0.5, tiefe=0.5):
+    """Wütende Braue über dem Auge (innen tief, außen hoch), beidseitig."""
+    nm = f"Braue#{part}*"
+    k.b(nm, x, (y - tiefe, y), (z, z + dicke), farbe, sym=True)
+    k.dreh(nm, (0, -winkel, 0), um=((x[0] + x[1]) / 2, y, z), eltern=part, sym=True)
+
+
+def fangzahn(k, part, x, y, z, laenge, farbe, spitze=None, breite=0.5):
+    """Reißzahn nach unten (beidseitig): oben bei z, Länge nach unten."""
+    k.b(part, (x, x + breite), (y, y + 0.5), (z - laenge * 0.7, z), farbe, sym=True)
+    k.b(part, (x, x + 0.25), (y, y + 0.25), (z - laenge, z - laenge * 0.7), spitze or farbe, sym=True)

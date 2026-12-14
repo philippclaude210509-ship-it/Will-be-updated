@@ -1,8 +1,8 @@
 """Zone 8 – Clockwork Ruins (Uhrwerk-Ruinen)."""
 import math
-from skizze import Kreatur
+from skizze import Kreatur, SKALA
 from teile import auge, seitenauge, flecken, bausch, q
-from bauarten import laeufer, vogel, fluegel, zacken
+from bauarten import laeufer, vogel, fluegel, zacken, krallen, braue, fangzahn
 
 ZONE = "Zone 8 · Clockwork Ruins"
 MESSING = dict(fell="messing", fell_hell="messing_hell", fell_dunkel="eisen", creme="messing_hell",
@@ -218,4 +218,92 @@ def clockwork_griffin():
     return k
 
 
-ALLE = [gear_owl, brass_stag, spring_lynx, clockwork_griffin]
+
+
+# ======================================================================
+# Gefährliche Version: größer + Angriffs-Details
+# ======================================================================
+SKALA.update({"Gear Owl": 1.45, "Brass Automaton Stag": 1.4, "Spring Lynx": 1.4, "Clockwork Griffin": 1.45})
+GLUT = "#FF3B1F*"
+
+
+def _owl_plus(k):
+    k.farbe("klinge", "#D9DDE3"); k.farbe("klinge_hell", "#F4F6F8")
+    k.farbe("zeiger", GLUT); k.farbe("auge", "#FF5A1F*"); k.farbe("pupille", "#FFD08A*")
+    k.notiz += (" | GEFÄHRLICH: 1,45× größer. Eiserne Zorn-Brauen, rot glühende Augen und Zeiger, Klingen-"
+                "Schwungfedern aus Stahl, Eisen-Schulterdornen, lange Stahl-Krallen, Sägezahn-Kranz am Ziffernblatt.")
+    braue(k, "Head", (0.25, 2.5), -3, 10.5, "eisen", winkel=26, dicke=0.75)
+    for i, (x, rot) in enumerate(((0.75, (0, 0, 0)),)):
+        pass
+    k.b("Wing_*", (3.25, 3.75), (1.5, 5.5), (2, 2.5), "klinge", sym=True)
+    zacken(k, "Wing_*", [(3.5, y, 2.25, 0.5, 1.25) for y in (2.5, 3.75, 5)], "klinge", "klinge_hell", sym=True, dreh=(-120, 0, 0))
+    zacken(k, "Body", [(2.25, 0, 7.5, 0.75, 2.25), (2.75, 1.25, 6.5, 0.5, 1.25)], "eisen", "klinge_hell", sym=True, dreh=(-5, 40, 0))
+    krallen(k, "Leg_*", (0.5, 1, 1.5), -1.5, 0, "klinge", laenge=1, breite=0.25, neig=40)
+    import math as _m
+    for i in range(16):
+        a = i * _m.pi / 8
+        x, z = round(_m.sin(a) * 2.25 * 4) / 4, round(_m.cos(a) * 2.25 * 4) / 4 + 4.5
+        k.b("Body", (x - 0.25, x + 0.25), (-3.25, -3), (z - 0.25, z + 0.25), "eisen")
+
+
+def _stag_plus(k):
+    k.farbe("auge", "#FF3B1F*"); k.farbe("iris", "#FF9A3C*")
+    k.farbe("klinge", "#D9DDE3"); k.farbe("klinge_hell", "#F4F6F8")
+    k.notiz += (" | GEFÄHRLICH: 1,4× größer. Rammbock-Brustplatte mit 3 Stahldornen nach vorne, "
+                "Klingen-Spitzen am Geweih, Kolben an den Beinen, Zorn-Brauen, rot glühende Augen, "
+                "Schulterdornen.")
+    k.b("Body", (-2.25, 2.25), (-5.25, -4.75), (6.25, 9.75), "eisen")
+    zacken(k, "Body", [(-1.25, -5.25, 7, 0.75, 2), (1.25, -5.25, 7, 0.75, 2), (0, -5.25, 8.75, 1, 2.5)],
+           "klinge", "klinge_hell", dreh=(90, 0, 0))
+    braue(k, "Head", (0.25, 1.75), -8, 13.5, "eisen", winkel=26)
+    for side in ("R", "L"):
+        x0 = 0.75 if side == "R" else -1.25
+        zacken(k, f"Antler_{side}", [(x0 + 0.25, -6.25, 17.5, 0.5, 1.25)], "klinge", "klinge_hell", dreh=(-20, 0, 0))
+    for leg, ly in (("Leg_*F", (-4, -3)), ("Leg_*B", (3.25, 4.25))):
+        k.b(leg, (1.5, 2), (ly[1], ly[1] + 0.5), (1.5, 5.5), "kupfer", sym=True)
+        k.b(leg, (1.5, 2), (ly[1], ly[1] + 0.5), (3.25, 3.75), "messing_hell", sym=True)
+        krallen(k, leg, (1.25, 1.75), ly[0] - 0.25, 0, "eisen", laenge=0.5, breite=0.5, neig=10)
+    zacken(k, "Body", [(2, -3.5, 10, 0.75, 1.75)], "eisen", "klinge_hell", sym=True, dreh=(-15, 30, 0))
+
+
+def _lynx_plus(k):
+    k.farbe("zahn", "#E8ECF0!"); k.farbe("klinge", "#D9DDE3"); k.farbe("klinge_hell", "#F4F6F8")
+    k.farbe("auge", "#FF3B1F*"); k.farbe("iris", "#FF9A3C*")
+    k.notiz += (" | GEFÄHRLICH: 1,4× größer. Stahl-Reißzähne, Klingen-Krallen an allen Pfoten, Sägeblatt-"
+                "Kamm auf dem Rücken, Zorn-Brauen, rot glühende Augen, Klinge an der Schwanzspitze.")
+    fangzahn(k, "Head", 0.5, -8.25, 7.5, 1.5, "zahn", breite=0.5)
+    braue(k, "Head", (0.25, 2), -7.25, 10, "eisen", winkel=26)
+    for leg, ly in (("Leg_*F", -3.5), ("Leg_*B", 2.75)):
+        krallen(k, leg, (1, 1.5, 2), ly - 0.75, 0, "klinge", laenge=1, breite=0.25, neig=30, spitze="klinge_hell")
+    zacken(k, "Body", [(0, y, 8.5, 0.75, 1.5) for y in (-2.75, -1.25, 0.25, 1.75, 3.25)], "eisen", "klinge_hell", dreh=(-30, 0, 0))
+    k.b("Tail2", (-0.25, 0.25), (6.75, 8.5), (5.5, 7), "klinge")
+    k.b("Tail2", (-0.25, 0.25), (8.5, 9), (6, 6.5), "klinge_hell")
+
+
+def _griffin_plus(k):
+    k.farbe("klinge", "#D9DDE3"); k.farbe("klinge_hell", "#F4F6F8")
+    k.farbe("auge", "#FF3B1F*"); k.farbe("iris", "#FF9A3C*")
+    k.notiz += (" | GEFÄHRLICH: 1,45× größer. Lange Stahl-Krallen vorne (Adlerfänge), Hakenschnabel mit "
+                "Stahlspitze, Zorn-Brauen, rot glühende Augen, Klingenkrallen an den Flügelspitzen, "
+                "Schulterdornen, Sägeblatt-Zahnrad am Schwanz.")
+    braue(k, "Head", (0.5, 2.25), -8, 12.25, "eisen", winkel=26)
+    k.b("Head", (-0.5, 0.5), (-11.25, -10.5), (9, 9.75), "klinge")
+    krallen(k, "Leg_*F", (1.25, 1.75, 2.25), -4.5, 0, "klinge", laenge=1.25, breite=0.25, neig=35, spitze="klinge_hell")
+    krallen(k, "Leg_*B", (1.5, 2.25), 3, 0, "eisen", laenge=0.75, breite=0.5, neig=20)
+    k.b("Wing_*", (9.25, 10), (-3, -2), (8.75, 9.5), "klinge", sym=True)
+    k.b("Wing_*", (9.5, 9.75), (-3.75, -3), (9, 9.25), "klinge_hell", sym=True)
+    zacken(k, "Body", [(2.25, -3.5, 9, 0.75, 2), (1.5, -1.5, 9, 0.5, 1.25)], "eisen", "klinge_hell", sym=True, dreh=(-10, 30, 0))
+    zahnrad(k, "Tail3", (0, 11.25, 6.75), 1.75, "yz", farbe="klinge", nabe="eisen", zaehne=10, dicke=0.25)
+
+
+def _mit(f, extra):
+    def g():
+        k = f()
+        extra(k)
+        return k
+    g.__name__ = f.__name__
+    return g
+
+
+ALLE = [_mit(gear_owl, _owl_plus), _mit(brass_stag, _stag_plus), _mit(spring_lynx, _lynx_plus),
+        _mit(clockwork_griffin, _griffin_plus)]

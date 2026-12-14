@@ -1,9 +1,9 @@
 """Zone 10 – Core Sanctum (Kern-Heiligtum)."""
 import math
 import random
-from skizze import Kreatur
+from skizze import Kreatur, SKALA
 from teile import auge, seitenauge, flecken, bausch, kristall, q
-from bauarten import laeufer, fluegel, humanoid, risse, zacken
+from bauarten import laeufer, fluegel, humanoid, risse, zacken, krallen, braue, fangzahn
 
 ZONE = "Zone 10 · Core Sanctum"
 OBSIDIAN = dict(fell="ruestung", fell_hell="ruestung_hell", fell_dunkel="ruestung_tief", creme="ruestung_hell",
@@ -259,4 +259,94 @@ def omega_titan():
     return k
 
 
-ALLE = [sanctum_warden, void_serpent, astral_leviathan, omega_titan]
+
+
+# ======================================================================
+# Gefährliche Version: größer + Angriffs-Details
+# ======================================================================
+SKALA.update({"Sanctum Warden": 1.45, "Void Serpent": 1.45, "Astral Leviathan": 1.4, "Omega Titan": 1.3})
+
+
+def _warden_plus(k):
+    from zone09_void import kiefer
+    k.farbe("zahn", "#F2E6C8!"); k.farbe("rachen", "#FF1E42*")
+    k.notiz += (" | GEFÄHRLICH: 1,45× größer. Offenes Maul (Gelenk 'Jaw') mit Gold-Reißzähnen und glühendem "
+                "Rachen, Zorn-Braue am Helm, goldene Krallen, goldene Schulterdornen, glühender Karmin-"
+                "Dornenkamm auf dem Rücken, Karmin-Klinge am Schwanz.")
+    fangzahn(k, "Head", 0.75, -11.25, 10, 1.5, "zahn", breite=0.5)
+    kiefer(k, -11.25, -8.5, 1.25, 9.75, "ruestung", "zahn", "rachen", -8.5)
+    braue(k, "Head", (0.5, 2.5), -9.5, 13, "gold", winkel=26, dicke=0.5)
+    for leg, ly in (("Leg_*F", -4.75), ("Leg_*B", 3.5)):
+        krallen(k, leg, (1.5, 2, 2.5), ly - 0.5, 0, "gold", laenge=1, breite=0.25, neig=30, spitze="gold_hell")
+    zacken(k, "Body", [(2.5, -4, 10.5, 1, 2.25), (2.75, -2, 10, 0.75, 1.5)], "gold", "gold_hell", sym=True, dreh=(-10, 35, 0))
+    zacken(k, "Body", [(0, y, 10.5, 0.75, 1.75) for y in (-1, 1, 3, 4.75)], "ruestung", "karmin", dreh=(-30, 0, 0))
+    k.b("Tail3", (-0.25, 0.25), (13.5, 16), (5.75, 7.5), "karmin")
+    k.b("Tail3", (-1.25, 1.25), (13, 13.5), (6, 7), "gold")
+
+
+def _serpent_plus(k):
+    k.farbe("glut_maul", "#FF1744*")
+    k.notiz += (" | GEFÄHRLICH: 1,45× größer. Lange Giftzähne (2 Einheiten), Hornkrone aus 5 Dornen "
+                "nach hinten, seitliche Runen-Dornen an jedem Spiralsegment, Dornen am Unterkiefer.")
+    y, z = -8.5, 1.75
+    fangzahn(k, "Head", 0.75, y - 5, z - 1.25, 2, "zahn", breite=0.5)
+    zacken(k, "Head", [(0, y - 0.5, z + 1.25, 0.75, 2.5)], "horn", "horn_hell", dreh=(-55, 0, 0))
+    zacken(k, "Head", [(1, y - 0.75, z + 1.25, 0.5, 2), (1.5, y - 2, z + 1, 0.5, 1.5)], "horn", "horn_hell", sym=True, dreh=(-50, 35, 0))
+    zacken(k, "Head", [(1.25, y - 2.5, z - 1.5, 0.5, 1)], "horn", "horn_hell", sym=True, dreh=(180, 25, 0))
+    for i in range(1, 9):
+        yy = 3 * (i - 1) + 1.5
+        zacken(k, f"Seg{i}", [(1.75, yy, 1.75, 0.5, 1)], "flosse", "rune", sym=True, dreh=(0, 75, 0))
+
+
+def _leviathan_plus(k):
+    Z = 4
+    k.farbe("horn", "#2A1E30"); k.farbe("horn_hell", "#C92A42")
+    k.notiz += (" | GEFÄHRLICH: 1,4× größer. Nasenhorn-Ramme nach vorne, lange Fangzähne, Zorn-Brauen über "
+                "den Augen, Dornenreihen an beiden Flanken, Klingen an Schwanz und Fluke.")
+    zacken(k, "Body", [(0, -8.5, Z + 4, 1.25, 3.5)], "horn", "horn_hell", dreh=(90, 0, 0))
+    zacken(k, "Body", [(1.25, -8.5, Z + 4.5, 0.75, 1.75)], "horn", "horn_hell", sym=True, dreh=(80, 25, 0))
+    fangzahn(k, "Body", 1.5, -9.25, Z + 1.75, 1.75, "zahn", breite=0.5)
+    fangzahn(k, "Body", 2.25, -9, Z + 1.5, 1.25, "zahn", breite=0.5)
+    nm = "Braue#Body*"
+    k.b(nm, (3.5, 3.75), (-6.25, -3.75), (Z + 4.75, Z + 5.25), "haut_tief", sym=True)
+    k.dreh(nm, (14, 0, 0), um=(3.6, -5, Z + 5), eltern="Body", sym=True)
+    zacken(k, "Body", [(3.5, y, Z + 5.5, 0.75, 1.5) for y in (-5.5, -3, -0.5, 2)], "horn", "horn_hell", sym=True, dreh=(-10, 55, 0))
+    y = 4
+    for i, (nm2, L, h) in enumerate((("Tail1", 3, 2.5), ("Tail2", 3, 2), ("Tail3", 2.5, 1.5))):
+        zacken(k, nm2, [(0, y + L / 2, Z + 3.25 + h, 0.75, 1.5 - 0.25 * i)], "horn", "horn_hell", dreh=(-30, 0, 0))
+        y += L
+    k.b("Fluke", (-5.5, -5), (y + 0.75, y + 2.5), (Z + 2.75, Z + 3.75), "flosse_kante")
+    k.b("Fluke", (5, 5.5), (y + 0.75, y + 2.5), (Z + 2.75, Z + 3.75), "flosse_kante")
+
+
+def _titan_plus(k):
+    s = 1.4
+    S = lambda v: q(v * s)
+    k.farbe("klinge", "#FF1E38*")
+    k.notiz += (" | GEFÄHRLICH: insgesamt 1,4 × 1,3 ≈ 1,8× größer. Gold-Schulterdornen (3 je Seite), "
+                "Stachel-Knöchel an den Fäusten, glühende Karmin-Klingen an den Unterarmen, "
+                "Zorn-Visier, Gold-Knie-Dornen.")
+    braue(k, "Head", (S(0), S(2)), S(-2.25), S(13.75), "gold", winkel=22, dicke=0.75)
+    for side in ("R", "L"):
+        sx = 1 if side == "R" else -1
+        zacken(k, f"Schulter_{side}", [(sx * S(4.5), S(-1.25), S(13.5), 1, 2.5), (sx * S(5.25), 0, S(13.5), 1.25, 3.25),
+                                         (sx * S(5.75), S(1.25), S(13.5), 1, 2.25)], "gold", "gold_hell", dreh=(0, sx * 25, 0))
+        zacken(k, f"Hand_{side}", [(sx * S(5.25), S(-1.75), S(4.5), 0.75, 1.5), (sx * S(6.25), S(-1.75), S(4.5), 0.75, 1.5),
+                                    (sx * S(5.25), S(-1.75), S(5.5), 0.75, 1.5), (sx * S(6.25), S(-1.75), S(5.5), 0.75, 1.5)],
+               "gold_dunkel", "gold_hell", dreh=(90, 0, 0))
+        xa = sorted((sx * S(6.5), sx * S(6.5) + sx * 0.5))
+        k.b(f"Arm_{side}", tuple(xa), (S(-1), S(1)), (S(6.75), S(10.25)), "klinge")
+        zacken(k, f"Leg_{side}", [(sx * S(2.125), S(-1.5), S(3.25), 0.75, 1.5)], "gold", "gold_hell", dreh=(90, 0, 0))
+
+
+def _mit(f, extra):
+    def g():
+        k = f()
+        extra(k)
+        return k
+    g.__name__ = f.__name__
+    return g
+
+
+ALLE = [_mit(sanctum_warden, _warden_plus), _mit(void_serpent, _serpent_plus),
+        _mit(astral_leviathan, _leviathan_plus), _mit(omega_titan, _titan_plus)]

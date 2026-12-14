@@ -1,8 +1,8 @@
 """Zone 9 – Void Rift (Leere-Riss). Keine Vorlagen – frei nach Spec entworfen."""
 import random
-from skizze import Kreatur
+from skizze import Kreatur, SKALA
 from teile import auge, seitenauge, flecken, bausch, kristall, q
-from bauarten import laeufer, fluegel, humanoid, risse, zacken
+from bauarten import laeufer, fluegel, humanoid, risse, zacken, krallen, braue, fangzahn
 
 ZONE = "Zone 9 · Void Rift"
 DUNKEL = dict(fell="leere", fell_hell="leere_hell", fell_dunkel="leere_tief", creme="leere_hell",
@@ -215,4 +215,115 @@ def galaxy_colossus():
     return k
 
 
-ALLE = [rift_wolf, aether_manticore, star_chimera, galaxy_colossus]
+
+
+# ======================================================================
+# Gefährliche Version: größer + Angriffs-Details
+# ======================================================================
+SKALA.update({"Rift Shadow Wolf": 1.45, "Aether Manticore": 1.45, "Star Chimera": 1.45, "Galaxy Colossus": 1.3})
+
+
+def kiefer(k, y0, y1, x, z, farbe, zahn, glut, pivot_y, oeffnen=22, teile_von="Head_Pivot"):
+    """Unterkiefer als eigenes Teil (offenes Maul) mit Zähnen nach oben und glühendem Rachen."""
+    k.b("Jaw", (-x, x), (y0, y1), (z - 0.75, z), farbe)
+    k.b("Jaw", (-x + 0.25, x - 0.25), (y0 + 0.25, y1), (z, z + 0.25), glut)
+    for yy in [y0 + 0.25 + 0.75 * i for i in range(int((y1 - y0 - 0.5) / 0.75) + 1)]:
+        k.b("Jaw", (x - 0.25, x), (yy, yy + 0.25), (z, z + 0.5), zahn, sym=True)
+    k.pv("Jaw_Pivot", (0, pivot_y, z - 0.25), teile_von)
+    k.dreh("Jaw", (oeffnen, 0, 0))
+
+
+def _wolf_plus(k):
+    k.farbe("zahn", "#ECE4FF!"); k.farbe("kralle", "#C77DFF~"); k.farbe("rachen", "#A855F7*")
+    k.notiz += (" | GEFÄHRLICH: 1,45× größer. Weit aufgerissenes Maul (Unterkiefer als eigenes Gelenk 'Jaw', "
+                "22° offen) mit Reißzähnen und glühendem Rachen, Zorn-Brauen, Amethyst-Krallen, "
+                "Kristall-Dornenkamm über Nacken und Rücken.")
+    fangzahn(k, "Head", 0.5, -10.75, 8.5, 1.25, "zahn", breite=0.5)
+    kiefer(k, -10.75, -8, 1, 8.25, "leere", "zahn", "rachen", -8)
+    braue(k, "Head", (0.25, 2), -8.5, 11.5, "leere_tief", winkel=28, dicke=0.75)
+    for leg, ly in (("Leg_*F", -4.25), ("Leg_*B", 3.5)):
+        krallen(k, leg, (1.25, 1.75, 2.25), ly - 0.5, 0, "kralle", laenge=1, breite=0.25, neig=30)
+    zacken(k, "Body", [(0, y, 9.5, 0.75, 1.75) for y in (-4.25, 2, 3.75)], "kristall", "kristall_hell", dreh=(-30, 0, 0))
+    zacken(k, "Head", [(0, -6.25, 12, 0.75, 1.5), (0, -5.25, 12, 0.5, 1)], "kristall", "kristall_hell", dreh=(-40, 0, 0))
+
+
+def _manticore_plus(k):
+    k.farbe("zahn", "#EAF9F5!"); k.farbe("kralle", "#80FFDB*"); k.farbe("rachen", "#F72585*")
+    k.notiz += (" | GEFÄHRLICH: 1,45× größer. Offenes Löwenmaul (Gelenk 'Jaw') mit Säbelzähnen und "
+                "magenta Rachen, Zorn-Brauen, leuchtende Aether-Krallen, Dornen auf jedem Schwanzglied, "
+                "Hörner mit 3. Glied, Flügelkrallen.")
+    fangzahn(k, "Head", 0.75, -10, 9, 1.75, "zahn", breite=0.5)
+    kiefer(k, -10, -7.5, 1.25, 8.75, "leere", "zahn", "rachen", -7.5)
+    braue(k, "Head", (0.5, 2.25), -8.5, 12, "horn", winkel=28, dicke=0.75)
+    for leg, ly in (("Leg_*F", -4.25), ("Leg_*B", 3.25)):
+        krallen(k, leg, (1.25, 1.75, 2.25), ly - 0.5, 0, "kralle", laenge=1, breite=0.25, neig=30)
+    y = 5
+    for i, L in enumerate((2, 2, 1.75, 1.75, 1.5)):
+        zacken(k, f"Tail{i+1}", [(0, y + L / 2, 8.5 + (0.75, 0.75, 0.625, 0.625, 0.5)[i], 0.5, 1)], "stachel", "stachel_hell", dreh=(-30, 0, 0))
+        y += L
+    for side, sx in (("R", 1), ("L", -1)):
+        x0 = 1.25 if sx > 0 else -2
+        nm = f"Horn_{side}3"
+        k.b(nm, (x0 + 0.125, x0 + 0.625), (-7.125, -6.625), (16.25, 17.75), "aether")
+        k.pv(f"{nm}_Pivot", (x0 + 0.375, -6.875, 16.25), f"Horn_{side}2_Pivot")
+        k.dreh(nm, (-35, 0, 0))
+    k.b("Wing_*", (9, 9.75), (-2, -1.25), (9.25, 10), "aether", sym=True)
+
+
+def _chimera_plus(k):
+    k.farbe("zahn", "#E8E4F5!"); k.farbe("kralle", "#90E0EF*"); k.farbe("rachen", "#FFD6FF*")
+    k.notiz += (" | GEFÄHRLICH: 1,45× größer. Löwenkopf mit offenem Maul (Gelenk 'Jaw') und Säbelzähnen, "
+                "gebogene Löwenhörner, Zorn-Brauen auf allen drei Köpfen, leuchtende Krallen, "
+                "Nebel-Dornenkamm auf dem Rücken, Giftzähne am Schlangenkopf.")
+    fangzahn(k, "Head", 0.5, -10, 9.5, 1.5, "zahn", breite=0.5)
+    kiefer(k, -10, -7.5, 1, 9.25, "leere", "zahn", "rachen", -7.5)
+    braue(k, "Head", (0.25, 2), -8.5, 12.5, "nebel", winkel=28)
+    k.b("HeadGoat", (-4.75, -2), (-8.25, -7.75), (12.25, 12.75), "leere_tief")
+    k.b("HeadDragon", (2, 4.75), (-8.25, -7.75), (12, 12.5), "leere_tief")
+    for side, sx in (("R", 1), ("L", -1)):
+        nm = f"Loewenhorn_{side}"
+        x0 = 1.5 if sx > 0 else -2.25
+        k.b(nm, (x0, x0 + 0.75), (-6.5, -5.75), (13, 15), "horn")
+        k.b(nm, (x0 + 0.25, x0 + 0.5), (-6.375 + 0.125, -6), (15, 16), "horn_hell")
+        k.pv(f"{nm}_Pivot", (x0 + 0.375, -6.125, 13), "Head_Pivot")
+        k.dreh(nm, (-40, sx * 35, 0))
+    for leg, ly in (("Leg_*F", -4.25), ("Leg_*B", 3.25)):
+        krallen(k, leg, (1.5, 2, 2.5), ly - 0.5, 0, "kralle", laenge=1, breite=0.25, neig=30)
+    zacken(k, "Body", [(0, y, 10, 0.75, 1.75) for y in (-3, -1, 1, 3)], "nebel", "stern", dreh=(-30, 0, 0))
+    y = 5 + 2.25 + 2.25 + 2 + 2
+    k.b("SnakeHead", (0.5, 0.75), (y + 2, y + 2.25), (7.25, 7.75), "zahn", sym=True)
+
+
+def _colossus_plus(k):
+    s = 1.3
+    S = lambda v: q(v * s)
+    k.farbe("klaue", "#72EFDD*")
+    k.notiz += (" | GEFÄHRLICH: insgesamt 1,3 × 1,3 ≈ 1,7× größer. Schräg gestelltes Zorn-Visier, "
+                "Kristall-Klauen an beiden Fäusten, Dornen-Schultern, Kristall-Knieschoner, "
+                "größere Rückentürme.")
+    braue(k, "Head", (S(0), S(2)), S(-2.25), S(13.5), "stein_hell", winkel=22, dicke=0.75)
+    for side in ("R", "L"):
+        sx = 1 if side == "R" else -1
+        for j, x in enumerate((S(5), S(5.75), S(6.5))):
+            xx = x if sx > 0 else -x - 0.75
+            nm = f"Klaue#{side}{j}"
+            k.b(nm, (xx, xx + 0.75), (S(-2), S(-1.5)), (S(3.5), S(3.5) + 0.75), "klaue")
+            k.b(nm, (xx + 0.25, xx + 0.5), (S(-2), S(-1.75)), (S(3.5) - 1.5, S(3.5)), "klaue")
+            k.dreh(nm, (-20, 0, 0), um=(xx + 0.375, S(-1.75), S(3.5)), eltern=f"Hand_{side}")
+        zacken(k, f"Schulter_{side}", [(sx * S(5), S(-1), S(13.5), 1, 2.5), (sx * S(5), S(1), S(13.5), 0.75, 2)],
+               "stein_dunkel", "visier", dreh=(0, sx * 25, 0))
+        k.b(f"Leg_{side}", tuple(sorted((sx * S(1), sx * S(3.25)))), (S(-1.5), S(-1.25)), (S(2.75), S(4)), "kristall")
+    kristall(k, "Body", S(0), S(2.5), S(11), 4.5, w=1.5, schraeg=(-40, 0, 0))
+
+
+def _mit(f, extra):
+    def g():
+        k = f()
+        extra(k)
+        return k
+    g.__name__ = f.__name__
+    return g
+
+
+ALLE = [_mit(rift_wolf, _wolf_plus), _mit(aether_manticore, _manticore_plus), _mit(star_chimera, _chimera_plus),
+        _mit(galaxy_colossus, _colossus_plus)]

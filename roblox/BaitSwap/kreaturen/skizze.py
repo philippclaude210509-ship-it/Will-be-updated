@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 FONTB = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 R = 4  # Klötzchen pro Einheit
+SKALA = {}  # Name -> Vergrößerung (wird von den Zonen-Modulen gesetzt)
 BG = (247, 246, 242)
 INK = (34, 34, 38)
 STUFEN = (-3, -2, -1, 0, 1, 2, 3)
@@ -64,9 +65,24 @@ class Kreatur:
 
     def __init__(self, name, zone, typ, pal, notiz=""):
         self.name, self.zone, self.typ, self.notiz = name, zone, typ, notiz
+        self.s = SKALA.get(name, 1.0)
         self.farben = []
         self.fidx = {}
         for k, v in pal.items():
+            self.farbe(k, v)
+        self.ops = []
+        self.parts = []
+        self.pivots = {}
+        self.rot = {}
+
+    def _sk(self, r):
+        if self.s == 1.0:
+            return r
+        return tuple(round(v * self.s * 4) / 4 for v in r)
+
+    def farbe(self, k, v):
+        """Farbe hinzufügen oder ersetzen (Suffixe * ~ ! ^ wie in der Palette)."""
+        if True:
             suf = ""
             while v[-1] in "*~!^":
                 suf += v[-1]
@@ -78,12 +94,12 @@ class Kreatur:
                 suf = "^"
             glow, trans = "*" in suf, "~" in suf
             amp = 0.0 if (glow or "!" in suf) else (0.075 if "^" in suf else 0.05)
-            self.fidx[k] = len(self.farben) + 1
-            self.farben.append(dict(key=k, rgb=hexrgb(v), glow=glow, trans=trans, hex=v.upper(), amp=amp))
-        self.ops = []
-        self.parts = []
-        self.pivots = {}
-        self.rot = {}
+            eintrag = dict(key=k, rgb=hexrgb(v), glow=glow, trans=trans, hex=v.upper(), amp=amp)
+            if k in self.fidx:
+                self.farben[self.fidx[k] - 1] = eintrag
+            else:
+                self.fidx[k] = len(self.farben) + 1
+                self.farben.append(eintrag)
 
     # --- DSL -----------------------------------------------------------
     def _part(self, p):
@@ -93,6 +109,7 @@ class Kreatur:
     def b(self, part, x, y, z, col, sym=False):
         if col not in self.fidx:
             raise KeyError(f"{self.name}: Farbe {col} fehlt")
+        x, y, z = self._sk(x), self._sk(y), self._sk(z)
         if sym:
             for p, xx in ((part.replace("*", "R"), x), (part.replace("*", "L"), (-x[1], -x[0]))):
                 self._part(p)
@@ -102,17 +119,20 @@ class Kreatur:
             self.ops.append(("add", part, (x, y, z), col))
 
     def e(self, x, y, z, sym=False):
+        x, y, z = self._sk(x), self._sk(y), self._sk(z)
         self.ops.append(("del", None, (x, y, z), None))
         if sym:
             self.ops.append(("del", None, ((-x[1], -x[0]), y, z), None))
 
     def f(self, x, y, z, col, sym=False):
         """Nur umfärben (vorhandene Klötzchen)."""
+        x, y, z = self._sk(x), self._sk(y), self._sk(z)
         self.ops.append(("paint", None, (x, y, z), col))
         if sym:
             self.ops.append(("paint", None, ((-x[1], -x[0]), y, z), col))
 
     def pv(self, part, pos, parent="Root", sym=False):
+        pos = tuple(v * self.s for v in pos)
         if sym:
             x, y, z = pos
             self.pivots[part.replace("*", "R")] = ((x, y, z), parent.replace("*", "R"))
@@ -123,6 +143,8 @@ class Kreatur:
     def dreh(self, part, rot, um=None, eltern=None, sym=False):
         """Teil in der Grundpose um den Punkt 'um' drehen (Grad, Reihenfolge X→Y→Z).
         Ohne 'um' wird das Gelenk <part>_Pivot benutzt. sym spiegelt auf die L-Seite."""
+        if um is not None:
+            um = tuple(v * self.s for v in um)
         if sym:
             pr, pl = part.replace("*", "R"), part.replace("*", "L")
             umr = um

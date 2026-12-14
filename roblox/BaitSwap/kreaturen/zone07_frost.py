@@ -1,8 +1,8 @@
 """Zone 7 – Frost Peak (Frostgipfel)."""
 import random
-from skizze import Kreatur
+from skizze import Kreatur, SKALA
 from teile import auge, seitenauge, flecken, bausch, kristall, q
-from bauarten import laeufer, fluegel, risse, zacken
+from bauarten import laeufer, fluegel, risse, zacken, krallen, braue, fangzahn
 
 ZONE = "Zone 7 · Frost Peak"
 EIS = ("kristall", "kristall_hell", "kristall_dunkel")
@@ -268,4 +268,106 @@ def polar_wyvern():
     return k
 
 
-ALLE = [ice_penguin, snow_leopard, glacier_mammoth, polar_wyvern]
+
+
+# ======================================================================
+# Gefährliche Version: größer + Angriffs-Details
+# ======================================================================
+SKALA.update({"Ice Penguin": 1.4, "Snow Leopard": 1.4, "Glacier Mammoth": 1.35, "Polar Wyvern": 1.45})
+
+
+def _penguin_plus(k):
+    k.farbe("kralle", "#1C2C40")
+    k.farbe("braue", "#101C2C")
+    k.farbe("schnabel_spitze", "#9C4E12")
+    k.notiz += (" | GEFÄHRLICH: 1,4× größer. Wütende Brauen, Hakenschnabel, Eisklingen an den Flossen, "
+                "Eis-Schulterstacheln, Eis-Brustpanzer, Krallen an den Füßen.")
+    braue(k, "Head", (0.5, 2.25), -2.75, 12, "braue", winkel=26)
+    k.b("Head", (-0.5, 0.5), (-5, -4.75), (9.25, 10.5), "schnabel_spitze")
+    k.b("Head", (-0.25, 0.25), (-5.25, -5), (9, 9.75), "schnabel_spitze")
+    k.b("Wing_*", (3.5, 4.25), (-1.75, 1.75), (1.25, 3), "kristall", sym=True)
+    k.b("Wing_*", (3.75, 4), (-2.5, -1.75), (1.25, 2.5), "kristall_hell", sym=True)
+    zacken(k, "Wing_*", [(3.875, -1, 3.5, 0.5, 1.25), (3.875, 0.5, 3.5, 0.5, 1)], "kristall", "kristall_hell", sym=True, dreh=(0, 70, 0))
+    zacken(k, "Body", [(2.25, 0.25, 8.75, 1, 2.75), (2.75, 1.5, 7.5, 0.75, 1.75)], "kristall", "kristall_hell", sym=True, dreh=(-10, 38, 0))
+    k.b("Body", (-1.5, 1.5), (-3.25, -3), (2.75, 6.25), "kristall")
+    k.b("Body", (-1, 1), (-3.5, -3.25), (3.5, 5.5), "kristall_hell")
+    kristall(k, "Body", 0.75, 2.75, 7.75, 2.5, w=1, farben=EIS, schraeg=(-45, 15, 0))
+    kristall(k, "Head", 0, -0.75, 13.5, 1.5, w=0.75, farben=EIS, schraeg=(-25, 0, 0))
+    for t in range(3):
+        k.b(f"Zeh#{t}*", (0.75 + 0.75 * t, 1.25 + 0.75 * t), (-3.5, -3), (0, 0.5), "kralle", sym=True)
+
+
+def _leopard_plus(k):
+    k.farbe("zahn", "#F4F8FB!")
+    k.farbe("kralle", "#BFF4FF~")
+    k.farbe("braue", "#3A434E")
+    k.farbe("kristall", "#7CE8FF~"); k.farbe("kristall_hell", "#C8F6FF~"); k.farbe("kristall_dunkel", "#3FB8E0~")
+    k.notiz += (" | GEFÄHRLICH: 1,4× größer. Säbelzähne, wütende Brauen, Eiskrallen an allen Pfoten, "
+                "Eiskristalle auf Schultern und Rücken, Eisklinge an der Schwanzspitze, Rücken-Eiszacken.")
+    fangzahn(k, "Head", 0.5, -9.25, 6.25, 2, "zahn", breite=0.5)
+    braue(k, "Head", (0.5, 2.25), -8.25, 8.75, "braue", winkel=24)
+    for leg, ly in (("Leg_*F", -4.25), ("Leg_*B", 3.25)):
+        krallen(k, leg, (1.25, 1.75, 2.25), ly - 0.5, 0, "kralle", laenge=0.75, breite=0.25, neig=30)
+    for i, (x, y, h, rot) in enumerate(((1.75, -3.5, 2.25, (-15, 30, 0)), (-1.75, -3.25, 2, (-15, -30, 0)),
+                                         (0.75, -0.5, 1.5, (20, 15, 0)), (-0.75, 1.5, 1.25, (25, -15, 0)))):
+        kristall(k, "Body", x, y, 7.75, h, w=0.75, farben=EIS, schraeg=rot)
+    zacken(k, "Body", [(0, y, 7.75, 0.5, 0.75) for y in (0.5, 2.5, 4)], "kristall", "kristall_hell", dreh=(-25, 0, 0))
+    k.b("Tail4", (-0.25, 0.25), (15.5, 17.75), (6, 7.5), "kristall")
+    k.b("Tail4", (-0.25, 0.25), (17.75, 18.5), (6.5, 7), "kristall_hell")
+    k.b("Tail4", (-1, 1), (14.5, 15.5), (7.5, 7.75), "kristall")
+
+
+def _mammoth_plus(k):
+    k.farbe("braue", "#2A221F")
+    k.farbe("panzer", "#A9D2E4~")
+    k.notiz += (" | GEFÄHRLICH: 1,35× größer. Eis-Helm mit 3 Stirnstacheln, längere Stoßzähne (4. Glied "
+                "mit Spitze), Eis-Knieschoner mit Stacheln, wütende Brauen, mehr und größere Rücken-Eistürme.")
+    braue(k, "Head", (1.25, 3.25), -9.75, 11.5, "braue", winkel=22, dicke=0.75)
+    k.b("Head", (-3, 3), (-10, -9.5), (12.25, 13), "panzer")
+    zacken(k, "Head", [(-2, -9.25, 13.75, 1, 2.5), (2, -9.25, 13.75, 1, 2.5), (0, -9, 14.25, 1.25, 3)],
+           "kristall", "kristall_hell", dreh=(35, 0, 0))
+    y0, prev = -16.75, "Tusk_*3_Pivot"
+    k.b("Tusk_*4", (1.625, 2.375), (y0 - 1.75, y0), (8.125, 8.875), "zahn_hell", sym=True)
+    k.b("Tusk_*4", (1.875, 2.125), (y0 - 2.5, y0 - 1.75), (8.375, 8.625), "zahn_hell", sym=True)
+    k.pv("Tusk_*4_Pivot", (2, y0, 8.5), prev, sym=True)
+    k.dreh("Tusk_*4", (-45, 0, 12), sym=True)
+    for leg, ly in (("Leg_*F", -5), ("Leg_*B", 2.5)):
+        k.b(leg, (2, 4.5), (ly - 0.25, ly), (1.5, 4), "panzer", sym=True)
+        zacken(k, leg, [(3.25, ly - 0.25, 3.5, 0.75, 1.5)], "kristall", "kristall_hell", sym=True, dreh=(90, 0, 0))
+    for i, (x, y, h, rot) in enumerate(((3, -2.5, 3, (-20, 30, 0)), (-3, -2, 3, (-20, -30, 0)), (-0.5, 3.5, 2.75, (25, -6, 0)),
+                                         (3.25, 3, 2, (20, 35, 0)), (-3.25, 3.5, 2, (20, -35, 0)))):
+        kristall(k, "Body", x, y, 13.25, h, w=1.25 if h > 2.5 else 1, farben=EIS, schraeg=rot)
+
+
+def _wyvern_plus(k):
+    k.farbe("zahn", "#F2FCFF!")
+    k.farbe("maul_glut", "#80F7FF*")
+    k.notiz += (" | GEFÄHRLICH: 1,45× größer. Offenes Maul mit Zahnreihen + Fangzähnen und Frost-Glut im "
+                "Rachen, Hornkrone (5 Hörner), Nackenstacheln, Flügelkrallen, Seitenstacheln am Schwanz.")
+    k.b("Head", (-1.25, 1.25), (-10, -6.5), (8.75, 9), "maul_glut")
+    for yy in (-10, -9.25, -8.5, -7.75, -7):
+        k.b("Head", (1.25, 1.5), (yy, yy + 0.25), (8, 8.5), "zahn", sym=True)
+    fangzahn(k, "Head", 0.75, -10.25, 8.5, 1.5, "zahn", breite=0.25)
+    zacken(k, "Head", [(0, -4.75, 11, 0.75, 2.5)], "horn", "horn_dunkel", dreh=(-55, 0, 0))
+    zacken(k, "Head", [(0.75, -5, 11, 0.5, 1.75)], "horn", "horn_dunkel", sym=True, dreh=(-50, 30, 0))
+    zacken(k, "Neck", [(0, y, 9, 0.75, 1.5) for y in (-4.5, -3.25)], "kristall", "kristall_hell", dreh=(-30, 0, 0))
+    k.b("Wing_*", (9.25, 10), (-1.75, -0.75), (7.5, 8.25), "horn", sym=True)
+    k.b("Wing_*", (9.5, 9.75), (-2.5, -1.75), (7.75, 8), "horn_dunkel", sym=True)
+    y = 3.5
+    for i, (nm, L, w) in enumerate((("Tail", 3, 1.5), ("Tail2", 3, 1.25), ("Tail3", 2.75, 0.75))):
+        zacken(k, nm, [(w, y + L / 2, 6, 0.5, 1.25 - 0.25 * i)], "kristall", "kristall_hell", sym=True, dreh=(0, 75, 0))
+        y += L
+    krallen(k, "Leg_*", (1.5, 2.25, 3), -1.25, 0, "horn", laenge=0.75, breite=0.5, neig=30)
+
+
+def _mit(f, extra):
+    def g():
+        k = f()
+        extra(k)
+        return k
+    g.__name__ = f.__name__
+    return g
+
+
+ALLE = [_mit(ice_penguin, _penguin_plus), _mit(snow_leopard, _leopard_plus),
+        _mit(glacier_mammoth, _mammoth_plus), _mit(polar_wyvern, _wyvern_plus)]
