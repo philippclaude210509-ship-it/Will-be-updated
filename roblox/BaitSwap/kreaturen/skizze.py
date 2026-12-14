@@ -157,10 +157,27 @@ class Kreatur:
             M = euler(rot)
             c = np.array(um, float)
             A, bvec = M, c - M @ c
+        anim = getattr(self, "anim", None)
+        if anim and part in anim:
+            # Animation: Drehung um das Gelenk (in der Grundpose des Eltern-Teils) + Verschiebung
+            ra, off = anim[part]
+            if part + "_Pivot" in self.pivots:
+                c = np.array(self.pivots[part + "_Pivot"][0], float)
+            elif part in self.rot and self.rot[part][1] is not None:
+                c = np.array(self.rot[part][1], float)
+            else:
+                c = np.zeros(3)
+            M = euler(ra)
+            A, bvec = M @ A, M @ bvec + c - M @ c + np.array(off, float)
         par = self._eltern(part)
         if par and par != part and _tiefe < 10:
             Ap, bp = self.trafo(par, _tiefe + 1)
             A, bvec = Ap @ A, Ap @ bvec + bp
+        elif getattr(self, "wurzel", None):
+            wr, wc, wo = self.wurzel
+            M = euler(wr)
+            c = np.array(wc, float)
+            A, bvec = M @ A, M @ bvec + c - M @ c + np.array(wo, float)
         self._tcache[part] = (A, bvec)
         return A, bvec
 
