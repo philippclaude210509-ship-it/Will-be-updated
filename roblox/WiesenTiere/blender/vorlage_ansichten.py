@@ -13,7 +13,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REF = os.path.join(HERE, "..", "vorlagen")
 
 ROW = {"ShadowAlligator", "SwampBasilisk", "EmberPhoenixChick"}  # vier Ansichten in einer Reihe
-SCHATTEN = {"ShadowAlligator", "EmberSalamander", "AshScorpion", "MagmaGolem"}  # grauer Bodenschatten, der nicht zum Tier gehört
+SCHATTEN = {"ShadowAlligator", "EmberSalamander", "AshScorpion", "MagmaGolem", "EmberPhoenixChick", "MireNewt", "WispToad", "SwampBasilisk"}  # grauer Bodenschatten, der nicht zum Tier gehört
+HELL = {"SnowLeopard", "GlacierMammoth"}  # helle Pfoten: kein Entfernen von Bodenschatten
 YMIN = {"WispToad": 125, "ShadowAlligator": 300, "SwampBasilisk": 300, "EmberPhoenixChick": 300}
 
 
@@ -87,6 +88,16 @@ def views(name):
         c = np.where(sub.any(0))[0]
         st = strict & sub
         cnt = st.sum(1)
+        ground = int(np.where(cnt >= 3)[0][-1]) + 1
+        sub[ground:] = False
+        # grauer Schatten direkt am Boden (unter den Füßen): unbunte, mittelhelle Pixel entfernen
+        r0 = np.where(sub.any(1))[0][0]
+        band = max(4, int((ground - r0) * 0.05))
+        lum, low = a.mean(-1), np.zeros_like(sub)
+        low[ground - band:ground] = True
+        if name not in HELL:
+            sub &= ~(low & (sat < 16) & (lum > 85) & (lum < 235))
+        cnt = (strict & sub).sum(1)
         ground = int(np.where(cnt >= 3)[0][-1]) + 1
         sub[ground:] = False
         out[nm] = dict(box=(int(c[0]), int(r[0]), int(c[-1]) + 1, ground), mask=sub)

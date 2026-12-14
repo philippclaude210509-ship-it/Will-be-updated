@@ -160,6 +160,15 @@ class VoxModel:
         if d in b["over"]:
             out[:] = hexrgb(b["over"][d])
             return out
+        qv = getattr(self, "qv", None)
+        if qv is not None and d in ("top", "front", "cpos"):
+            # Schrägansicht: Oberseiten immer, Vorder-/linke Seiten nur, wenn ihre eigene Ansicht sie nicht zeigt
+            if d == "top" or not self.visible_in_view(c, f, z, d):
+                if not hasattr(qv, "zb"):
+                    qv.zbuffer(self.occ >= 0)
+                q = self.q_colors(qv, c, f, z, d)
+                if q is not None:
+                    return q
         use = None
         if d == "front" and b["front"] and self.visible_in_view(c, f, z, d):
             use = ("front", c)
@@ -188,7 +197,7 @@ class VoxModel:
             bgd = np.sqrt(((out - getattr(self, "bg", BG)) ** 2).sum(-1))
             for dv in range(SUB):
                 for du in range(SUB):
-                    if bgd[dv, du] < 22:
+                    if bgd[dv, du] < getattr(self, "bg_thr", 22):
                         out[dv, du] = self.pal_color(bi)
             return out
         if use:
@@ -203,12 +212,37 @@ class VoxModel:
             bgd = np.sqrt(((out - getattr(self, "bg", BG)) ** 2).sum(-1))
             for dv in range(SUB):
                 for du in range(SUB):
-                    if bgd[dv, du] < 22:  # Vorlage zeigt hier Hintergrund -> Palette
+                    if bgd[dv, du] < getattr(self, "bg_thr", 22):  # Vorlage zeigt hier Hintergrund -> Palette
                         out[dv, du] = self.pal_color(bi)
             return out
         for dv in range(SUB):
             for du in range(SUB):
                 out[dv, du] = self.pal_color(bi)
+        return out
+
+    def q_colors(self, qv, c, f, z, d):
+        """Farben einer Seite aus der Schrägansicht (None, wenn dort verdeckt/nicht im Umriss).
+        Einzelne unbrauchbare Teilproben werden durch den Mittelwert der übrigen ersetzt."""
+        out = np.zeros((SUB, SUB, 3))
+        good = np.zeros((SUB, SUB), bool)
+        bg, thr = getattr(self, "bg", BG), getattr(self, "bg_thr", 22)
+        for dv in range(SUB):
+            for du in range(SUB):
+                a, b2 = (0.25 + 0.5 * du), (0.25 + 0.5 * dv)
+                if d == "top":      # dv entlang c, du entlang f
+                    p = (c + b2, f + a, z + 1.0)
+                elif d == "front":  # du entlang c, dv entlang z
+                    p = (c + a, f + 0.0, z + b2)
+                else:               # cpos: du entlang f, dv entlang z
+                    p = (c + 1.0, f + a, z + b2)
+                col = qv.sample(*p)
+                if col is None or np.sqrt(((col - bg) ** 2).sum()) < thr:
+                    continue
+                out[dv, du] = col
+                good[dv, du] = True
+        if good.sum() < 2:
+            return None
+        out[~good] = out[good].mean(0)
         return out
 
     # ------------------------------------------------------------------ Flächen

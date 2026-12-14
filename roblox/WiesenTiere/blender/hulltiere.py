@@ -13,6 +13,8 @@ from scipy import ndimage as ndi
 
 from voxmodel import View, VoxModel
 from vorlage_ansichten import views
+from qansicht import QView
+from quader import quaderize
 
 
 def cellmask(mask, x0, yb, s, ncols, nrows, thr=0.5):
@@ -43,7 +45,7 @@ def hexpal(*cols):
 
 
 class Hull:
-    def __init__(self, name, H, hoehe, typ="vierbeiner", thr=0.5, sym=True, pad=12, back=True, rob=0.15, gleich=False):
+    def __init__(self, name, H, hoehe, typ="vierbeiner", thr=0.5, sym=True, pad=12, back=True, rob=0.15, gleich=False, q=True, schnitzen=True, q_tol=0.45):
         """H = Blöcke für die Körperhöhe (ohne dünne Spitzen wie Flammen oder Stacheln)."""
         path, a, bg, v = views(name)
         self.a, self.v = a, v
@@ -75,6 +77,8 @@ class Hull:
             x0, y0, x1, y1 = v[k]["box"]
             m.ref_crops.append((max(x0 - pad, 0), max(y0 - pad, 0), min(x1 + pad, 1024), min(y1 + pad + 10, 1024)))
         self.back_ok = back
+        self.q_on, self.schnitzen, self.q_tol = q, schnitzen, q_tol
+        self.runden = False
         self.m, self.W, self.D, self.H = m, W, D, Hg
         H = Hg
         F = cellmask(v["front"]["mask"], x0f, fyb, sf, W, H, thr)
@@ -105,6 +109,8 @@ class Hull:
     def round(self, f=(0, None), z=(0, None), p=3.0, k=1.0, nur_oben=False):
         """Querschnitt je Tiefe f abrunden (Superellipse mit Exponent p): macht aus Kastenformen
         runde Körper. Gilt nur für Zellen im z-Bereich; Breite/Höhe je f aus dem, was da ist."""
+        if not self.runden:
+            return
         z0, z1 = z[0], z[1] if z[1] is not None else self.H
         f1 = f[1] if f[1] is not None else self.D
         for ff in range(f[0], f1):
@@ -161,8 +167,103 @@ class Hull:
     def build(self, pal=None, top="mix"):
         m = self.m
         m.part = "Koerper"
+        if self.q_on:
+            qv = QView(self.a, self.v["q"]["mask"], self.v["q"]["box"], self.C)
+            iou, th, ph = qv.fit(self.occ)
+            msg = f"  3/4-Ansicht: Drehung {th:.0f}°, Neigung {ph:.0f}°, Übereinstimmung {iou:.2f}"
+            if iou >= 0.6:
+                m.qv = qv
+                if self.schnitzen:
+                    # dünne Teile (Schwanz, Ohren, Hörner) nicht wegschneiden: Breite <= 3 Blöcke
+                    width = self.occ.sum(0, keepdims=True).repeat(self.W, 0)
+                    n = qv.carve(self.occ, self.q_tol, keep=self.occ & (width <= 3))
+                    msg += f", {n} Klötzchen weggeschnitten"
+            print(msg)
         m.fill(self.occ.copy(), pal or self.pal, top=top, back=self.back_ok)
         return m
+
+    # ---------------------------------------------------------------- Bauplan aus Quadern
+    def quader(self, name, c=None, f=(0, 1), z=(0, 1), dc=None, parent="Koerper", pivot=None, phase=0.0, sym=False):
+        """Ein Quader für Teil name. c=(von, bis) in Spalten oder dc=(innen, außen) Abstand zur Mitte
+        (dann beidseitig, Namen mit R/L wenn sym=True bzw. name endet auf '*').
+        pivot=(dc_oder_c, f, z): Gelenk (bei dc-Angabe ist die erste Zahl der Abstand zur Mitte)."""
+        if not hasattr(self, "blocks"):
+            self.blocks, self.joints_ = [], {}
+        C = self.C
+        todo = []
+        if dc is not None:
+            star = name.endswith("*")
+            base = name.rstrip("*")
+            for side, s in (("R", -1), ("L", 1)):
+                a, b = (C + dc[0], C + dc[1]) if s > 0 else (C - dc[1], C - dc[0])
+                nm = base + side if star else base
+                todo.append((nm, (int(round(a)), int(round(b))), s))
+        else:
+            todo.append((name, c, 0))
+        for nm, cr, s in todo:
+            self.blocks.append((nm, cr, f, z))
+            if pivot is not None and nm not in self.joints_:
+                pc = C + s * pivot[0] if dc is not None else pivot[0]
+                ph = phase if s >= 0 else (phase + 0.5) % 1.0 if name.endswith("*") and phase is not None else phase
+                self.joints_[nm] = (parent, (pc, pivot[1], pivot[2]), phase if s <= 0 else ph)
+
+    def band(self, name, p0, p1, t, dc=None, c=None, tz=None, dc1=None, **kw):
+        """Schräges Teil als Treppe aus Quadern von p0=(f, z) nach p1=(f, z), Dicke t (Blöcke).
+        dc1: Abstand zur Mitte am Ende (dc gilt am Anfang), dazwischen linear."""
+        (f0, z0), (f1, z1) = p0, p1
+        n = int(max(abs(f1 - f0), abs(z1 - z0))) + 1
+        tz = tz or t
+        first = True
+        for i in range(n):
+            a = i / max(1, n - 1)
+            fc, zc = f0 + (f1 - f0) * a, z0 + (z1 - z0) * a
+            fr = (int(round(fc - t / 2)), int(round(fc + t / 2)))
+            zr = (int(round(zc - tz / 2)), int(round(zc + tz / 2)))
+            dd = dc
+            if dc is not None and dc1 is not None:
+                dd = (dc[0] + (dc1[0] - dc[0]) * a, dc[1] + (dc1[1] - dc[1]) * a)
+                dd = (math.floor(dd[0]) + 0.5 if self.W % 2 else round(dd[0]), math.floor(dd[1]) + 0.5 if self.W % 2 else round(dd[1]))
+            self.quader(name, c=c, dc=dd, f=fr, z=zr, **(kw if first else {}))
+            first = False
+
+    def bauen(self, q=True):
+        """Quader-Bauplan in das Modell übernehmen (Farben aus den Ansichten, Oberseiten aus der 3/4-Ansicht)."""
+        m = self.m
+        occ = np.zeros_like(self.occ)
+        for nm, cr, f, z in self.blocks:
+            occ[cr[0]:cr[1], f[0]:f[1], z[0]:z[1]] = True
+        m.part = "Koerper"
+        m.fill(occ, self.pal, top="mix", back=self.back_ok)
+        # Teile: spätere Quader überschreiben frühere (z. B. Kopf über Rumpf)
+        for nm, cr, f, z in self.blocks:
+            if nm == "Koerper":
+                continue
+            r = np.zeros_like(occ)
+            r[cr[0]:cr[1], f[0]:f[1], z[0]:z[1]] = True
+            m.assign_mask(nm, r)
+        for nm, (par, piv, ph) in self.joints_.items():
+            m.joint(nm, par, piv, ph)
+        # Vergleich mit der Vorlage
+        Fm, Sm = occ.any(1), occ.any(0)
+        iouF = (Fm & self.F).sum() / max(1, (Fm | self.F).sum())
+        iouS = (Sm & self.S).sum() / max(1, (Sm | self.S).sum())
+        msg = f"  Übereinstimmung Umriss: vorne {iouF:.2f}, Seite {iouS:.2f}"
+        if q:
+            qv = QView(self.a, self.v["q"]["mask"], self.v["q"]["box"], self.C)
+            iou, th, ph = qv.fit(occ)
+            msg += f", 3/4 {iou:.2f} (Drehung {th:.0f}°, Neigung {ph:.0f}°)"
+            if iou >= 0.5:
+                m.qv = qv
+        print(msg)
+        return m
+
+    def fertig(self, axes=None, tol=1, skip=()):
+        """Zum Schluss: jedes Teil in saubere Quader umbauen (Stil der Vorlagen)."""
+        n = quaderize(self.m, axes, tol, skip)
+        print(f"  Quader-Stil: {n} Quader")
+        if hasattr(self.m, "qv") and hasattr(self.m.qv, "zb"):
+            del self.m.qv.zb
+        return self.m
 
     def region(self, c=(0, None), f=(0, None), z=(0, None)):
         r = np.zeros_like(self.occ)

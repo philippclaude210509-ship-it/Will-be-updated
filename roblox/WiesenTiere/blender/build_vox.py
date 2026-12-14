@@ -357,7 +357,11 @@ def render(m, tier, dims, rig):
     scene.collection.objects.link(cam)
     scene.camera = cam
     target = Vector((0, 0, dims[2] * 0.5))
-    views = {"vorne": (0, 1, 0.0), "seite": (-1, 0, 0.0), "hinten": (0, -1, 0.0), "schraeg": (-1, 1.1, 0.75)}
+    q_dir = (-1, 1.1, 0.75)
+    qv = getattr(m, "qv", None)
+    if qv is not None:  # gleicher Blickwinkel wie die Schrägansicht der Vorlage
+        q_dir = (-math.sin(qv.th) * math.cos(qv.ph), math.cos(qv.th) * math.cos(qv.ph), math.sin(qv.ph) + 0.02)
+    views = {"vorne": (0, 1, 0.0), "seite": (-1, 0, 0.0), "hinten": (0, -1, 0.0), "schraeg": q_dir}
     paths = []
     for vn, d in views.items():
         dv = Vector(d).normalized()
@@ -392,7 +396,7 @@ def render(m, tier, dims, rig):
             o.parent = par
             o.matrix_parent_inverse = par.matrix_world.inverted()
             o.matrix_world = mw
-    dv = Vector((-1, 1.1, 0.75)).normalized()
+    dv = Vector(q_dir).normalized()
     cam.location = target + dv * 30
     cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
     cam.data.ortho_scale = max(dims) * 1.45
