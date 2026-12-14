@@ -340,6 +340,173 @@ def polar_wyvern():
     return m
 
 
+def gear_owl():
+    h = Hull("GearOwl", 30, 7.0, typ="vogel")
+    C = h.C
+    q, b = h.quader, h.band
+    # Rumpf: Brustplatte vorn, Bauch unten schmaler
+    q("Koerper", dc=(0, 6.5), f=(3, 18), z=(7, 19))
+    q("Koerper", dc=(0, 5.5), f=(4, 16), z=(4, 7))
+    q("Koerper", dc=(0, 5.0), f=(2, 4), z=(8, 18))
+    # Kopf: Block mit Brillen-Augen, Schnabel, Ohrbüscheln
+    q("Kopf", dc=(0, 7.5), f=(2, 14), z=(19, 28), pivot=(C, 9, 19))
+    q("Kopf", dc=(0, 6.5), f=(3, 13), z=(28, 29))
+    q("Kopf", dc=(1.0, 5.5), f=(0, 2), z=(20, 25))
+    q("Kopf", dc=(0, 1.0), f=(0, 2), z=(17, 21))
+    q("Kopf", dc=(5.5, 9.5), f=(6, 9), z=(28, 30))
+    q("Kopf", dc=(7.5, 10.5), f=(6, 9), z=(30, 31))
+    # Flügel: dicke Zahnrad-Platten seitlich
+    q("Fluegel*", dc=(6.5, 10.5), f=(5, 17), z=(6, 19), pivot=(6.5, 9, 18))
+    q("Fluegel*", dc=(6.5, 9.5), f=(8, 18), z=(4, 6))
+    # Beine und Krallenfüße
+    q("Bein*", dc=(3.5, 5.5), f=(10, 13), z=(2, 5), pivot=(4.5, 11.5, 5))
+    q("Bein*", dc=(2.5, 6.5), f=(8, 14), z=(0, 2))
+    for d0 in (2.5, 4.0, 5.5):
+        q("Bein*", dc=(d0, d0 + 1), f=(5, 8), z=(0, 1))
+    # Schwanz: schräge Federbalken nach hinten unten
+    b("Schwanz", (16, 12), (26, 3), 3, dc=(0, 3.5), pivot=(C, 16, 12))
+    # Aufzieh-Schlüssel am Rücken
+    q("Schluessel", dc=(0, 0.5), f=(17, 20), z=(14, 16), pivot=(C, 18, 15))
+    q("Schluessel", dc=(0, 0.5), f=(19, 23), z=(15, 22))
+    m = h.bauen()
+    m.bg_thr = 8
+    return m
+
+
+def brass_automaton_stag():
+    h = Hull("BrassAutomatonStag", 34, 9.0)
+    C = h.C
+    q, b = h.quader, h.band
+    # Rumpf mit Zahnrad-Schulter vorne und Hüftplatte hinten
+    q("Koerper", dc=(0, 5.5), f=(10, 30), z=(10, 19))
+    q("Koerper", dc=(0, 6.5), f=(10, 16), z=(11, 18))
+    q("Koerper", dc=(0, 6.5), f=(23, 30), z=(10, 18))
+    q("Koerper", dc=(0, 4.5), f=(9, 11), z=(10, 19))
+    # Hals schräg nach vorn oben
+    b("Hals", (12, 18), (7, 24), 5, dc=(0, 2.5), pivot=(C, 12, 19))
+    # Kopf, Schnauze, Ohren
+    q("Kopf", dc=(0, 3.0), f=(3, 9), z=(20, 27), parent="Hals", pivot=(C, 8, 22))
+    q("Kopf", dc=(0, 2.0), f=(0, 4), z=(20, 24))
+    q("Ohr*", dc=(3.0, 6.0), f=(6, 8), z=(24, 26), parent="Kopf", pivot=(3.0, 7, 25))
+    # Geweih: Hauptstange nach außen oben, Sprossen, Zahnräder
+    q("Geweih*", dc=(2.0, 3.0), f=(8, 9), z=(26, 27), parent="Kopf", pivot=(2.5, 8.5, 26))
+    q("Geweih*", dc=(4.5, 7.5), f=(9, 11), z=(27, 30))
+    q("Geweih*", dc=(8.0, 11.0), f=(7, 9), z=(29, 32))
+    # Beine: vorne gerade Säulen, hinten Oberschenkel + Unterschenkel, Hufe
+    q("BeinV*", dc=(2.0, 5.0), f=(11, 14), z=(2, 11), pivot=(3.5, 12.5, 11), phase=0.0)
+    q("BeinV*", dc=(2.0, 5.0), f=(10, 15), z=(0, 2))
+    q("BeinH*", dc=(2.0, 5.0), f=(24, 30), z=(6, 11), pivot=(3.5, 27, 11), phase=0.5)
+    q("BeinH*", dc=(2.0, 5.0), f=(25, 29), z=(2, 6))
+    q("BeinH*", dc=(2.0, 5.0), f=(24, 30), z=(0, 2))
+    # Schwanz und Aufzieh-Schlüssel
+    q("Schwanz", dc=(0, 1.0), f=(30, 32), z=(14, 19), pivot=(C, 30, 18))
+    q("Schluessel", dc=(0, 1.0), f=(15, 16), z=(19, 21), pivot=(C, 15.5, 19))
+    q("Schluessel", dc=(0, 1.0), f=(14, 17), z=(21, 23))
+    m = h.bauen()
+    m.bg_thr = 8
+    # Geweih-Stangen und Sprossen als dünne Messingbalken
+    BRASS = hexpal("#d9a441", "#b8862f", "#f0c560")
+    for s, nm in ((-1, "GeweihR"), (1, "GeweihL")):
+        m.part = nm
+        P = lambda dc, f, z: (C + s * dc, f, z)
+        stem = [P(2.5, 8.5, 26), P(4.5, 8.5, 29), P(6.5, 8.0, 32), P(8.0, 7.5, 35)]
+        for u, v in zip(stem, stem[1:]):
+            m.beam(u, v, 1.3, BRASS, solid=True)
+        m.beam(P(3.0, 8.5, 25.5), P(6.0, 8.5, 25.5), 1.1, BRASS, solid=True)
+        m.beam(P(6.5, 8.0, 31.5), P(7.5, 5.5, 31.5), 1.1, BRASS, solid=True)
+        m.beam(P(7.5, 5.5, 31.5), P(7.5, 5.5, 34.0), 1.1, BRASS, solid=True)
+        m.beam(P(4.5, 8.5, 29.5), P(4.5, 11.5, 30.5), 1.1, BRASS, solid=True)
+        m.beam(P(4.5, 11.5, 30.5), P(4.5, 11.5, 36.0), 1.1, BRASS, solid=True)
+    # Hufe dunkelgrau (statt Schattenfarbe vom Boden)
+    HUF = hexpal("#4a4d55", "#5c606a", "#3a3c42")
+    for nm in ("BeinVR", "BeinVL", "BeinHR", "BeinHL"):
+        m.part = nm
+        mk = (m.plab == m.pid(nm)) & (m.occ >= 0)
+        mk[:, :, 2:] = False
+        m.fill(mk, HUF, top="pal", front=False, back=False, side=False)
+    m.part = "Koerper"
+    return m
+
+
+def spring_lynx():
+    h = Hull("SpringLynx", 22, 6.5)
+    C = h.C
+    q, b = h.quader, h.band
+    # Rumpf: Schulterplatte vorn, Hüftplatte hinten, Federn dazwischen
+    q("Koerper", dc=(0, 4.5), f=(9, 30), z=(11, 19))
+    q("Koerper", dc=(0, 6.5), f=(10, 17), z=(10, 18))
+    q("Koerper", dc=(0, 6.5), f=(23, 30), z=(10, 18))
+    q("Koerper", dc=(0, 3.5), f=(9, 12), z=(9, 13))
+    q("Koerper", dc=(0, 4.0), f=(8, 13), z=(13, 19))
+    # Kopf mit Backenbart, Schnauze, Ohren mit Pinseln
+    q("Kopf", dc=(0, 5.0), f=(3, 9), z=(13, 20), pivot=(C, 8, 16))
+    q("Kopf", dc=(0, 6.0), f=(5, 9), z=(12, 17))
+    q("Kopf", dc=(0, 2.5), f=(1, 4), z=(14, 17))
+    q("Kopf", dc=(0, 2.0), f=(4, 8), z=(20, 21))
+    q("Maul", dc=(0, 2.5), f=(1, 5), z=(13, 14), parent="Kopf", pivot=(C, 5, 14))
+    q("Ohr*", dc=(3.0, 5.5), f=(5, 7), z=(20, 24), parent="Kopf", pivot=(4, 6, 20))
+    q("Ohr*", dc=(3.5, 4.5), f=(5, 6), z=(24, 26))
+    # Beine: Federgelenke vorne und hinten, breite Pfoten
+    q("BeinV*", dc=(3.0, 6.5), f=(13, 16), z=(5, 10), pivot=(4.5, 14.5, 10), phase=0.0)
+    q("BeinV*", dc=(3.0, 6.5), f=(11, 14), z=(1, 6))
+    q("BeinV*", dc=(3.0, 7.0), f=(9, 14), z=(0, 2))
+    q("BeinH*", dc=(3.0, 6.5), f=(25, 29), z=(5, 10), pivot=(4.5, 27, 10), phase=0.5)
+    q("BeinH*", dc=(3.0, 6.5), f=(27, 31), z=(1, 7))
+    q("BeinH*", dc=(3.0, 7.0), f=(24, 30), z=(0, 2))
+    # Schwanz in zwei Gliedern
+    b("Schwanz", (30, 17), (33, 13), 2.5, dc=(0, 1.0), pivot=(C, 30, 17))
+    b("Schwanz2", (33, 13), (36, 11), 2, dc=(0, 1.0), parent="Schwanz", pivot=(C, 33, 13))
+    # Aufzieh-Schlüssel seitlich am Rumpf
+    q("Schluessel", c=(14, 15), f=(19, 21), z=(10, 13), pivot=(14, 20, 11.5))
+    m = h.bauen()
+    m.bg_thr = 8
+    return m
+
+
+def clockwork_griffin():
+    h = Hull("ClockworkGriffin", 30, 10.0)
+    C = h.C
+    q, b = h.quader, h.band
+    # Rumpf: Brust mit Zahnrad-Platte, Mitte, Hüfte
+    q("Koerper", dc=(0, 7.0), f=(9, 29), z=(9, 16))
+    q("Koerper", dc=(0, 8.5), f=(8, 16), z=(8, 18))
+    q("Koerper", dc=(0, 7.5), f=(21, 29), z=(7, 17))
+    # Halskrause aus Federplatten
+    q("Koerper", dc=(0, 5.5), f=(5, 14), z=(14, 23))
+    q("Koerper", dc=(0, 4.0), f=(5, 9), z=(12, 14))
+    # Kopf mit Hakenschnabel und Federohren
+    q("Kopf", dc=(0, 4.5), f=(3, 11), z=(20, 28), pivot=(C, 9, 21))
+    q("Kopf", dc=(0, 3.5), f=(6, 12), z=(28, 29))
+    q("Kopf", dc=(0, 1.5), f=(1, 4), z=(20, 24))
+    q("Maul", dc=(0, 1.5), f=(1, 3), z=(18, 20), parent="Kopf", pivot=(C, 3, 20))
+    q("Ohr*", dc=(3.0, 5.0), f=(7, 10), z=(29, 32), parent="Kopf", pivot=(4, 8.5, 29))
+    # Flügel: Schulter und vier Federbänder als Fächer nach außen, hinten und oben
+    q("Fluegel*", dc=(7.5, 11.0), f=(13, 18), z=(17, 23), pivot=(9, 15.5, 20))
+    for i in range(6):
+        k = i / 5
+        p0 = (15 + 3 * k, 24 - 8 * k)
+        p1 = (35 - 10 * k, 29 - 17 * k)
+        d1 = (13.0 + 3.5 * k, 16.0 + 3.5 * k)
+        b("Fluegel*", p0, p1, 3, dc=(9.0, 12.0), dc1=d1)
+    # Beine: Adlerkrallen vorn, Löwenbeine hinten
+    q("BeinV*", dc=(3.0, 7.5), f=(9, 14), z=(2, 10), pivot=(5, 11.5, 10), phase=0.0)
+    q("BeinV*", dc=(3.0, 8.0), f=(6, 12), z=(0, 2))
+    q("BeinH*", dc=(3.0, 7.5), f=(23, 29), z=(4, 9), pivot=(5, 26, 9), phase=0.5)
+    q("BeinH*", dc=(3.0, 7.5), f=(23, 27), z=(2, 4))
+    q("BeinH*", dc=(3.0, 8.0), f=(21, 27), z=(0, 2))
+    # Schwanz mit Zahnrad am Ende
+    b("Schwanz", (29, 13), (33, 8), 2, dc=(0, 1.0), pivot=(C, 29, 13))
+    q("Schwanz2", dc=(0, 1.0), f=(32, 35), z=(6, 8), parent="Schwanz", pivot=(C, 33, 7))
+    q("Schwanz2", dc=(0, 0.5), f=(34, 38), z=(4, 9))
+    # Aufzieh-Schlüssel auf dem Rücken
+    q("Schluessel", dc=(0, 0.5), f=(27, 28), z=(17, 18), pivot=(C, 27.5, 17))
+    q("Schluessel", dc=(0, 0.5), f=(26, 30), z=(18, 21))
+    m = h.bauen()
+    m.bg_thr = 8
+    m.kann_fliegen = True
+    return m
+
+
 ANIMALS2 = {
     "MireNewt": mire_newt,
     "WispToad": wisp_toad,
@@ -353,4 +520,8 @@ ANIMALS2 = {
     "SnowLeopard": snow_leopard,
     "GlacierMammoth": glacier_mammoth,
     "PolarWyvern": polar_wyvern,
+    "GearOwl": gear_owl,
+    "BrassAutomatonStag": brass_automaton_stag,
+    "SpringLynx": spring_lynx,
+    "ClockworkGriffin": clockwork_griffin,
 }
