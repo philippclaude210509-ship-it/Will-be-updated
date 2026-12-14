@@ -222,54 +222,51 @@ def ash_scorpion():
 def magma_golem():
     h = Hull("MagmaGolem", 30, 10.0, typ="zweibeiner")
     C = h.C
-    # Die Seitenansicht zeigt einen Schritt (Arm und Bein vorne). Für die Grundhaltung wird die Tiefe
-    # deshalb aus Rumpf-, Kopf-, Arm- und Beinmaßen der Vorlage gesetzt statt aus dem Seitenumriss.
-    h.occ = h.F[:, None, :].repeat(h.D, 1)
-
-    def tiefe(dc, f, z):
-        if dc > 9.5 and z < 27:                        # Arme
-            return 6 <= f <= 17
-        if z < 8:                                      # Beine
-            return 10 <= f <= 19
-        if z >= 24 and dc <= 5.5:                      # Kopf (vorgestreckt)
-            return 2 <= f <= 12
-        return 5 <= f <= 21 - max(0, z - 22) * 0.5     # Rumpf, oben etwas schmaler
-    h.keep(tiefe)
-    h.round(f=(0, None), z=(8, None), p=3, nur_oben=True)
-    m = h.build()
-    h.part("BeinR", "Koerper", (C - 4.5, 16, 8), c=(0, int(C)), z=(0, 8))
-    h.part("BeinL", "Koerper", (C + 4.5, 16, 8), c=(int(C), None), z=(0, 8))
-    m.joints["BeinL"]["phase"] = 0.5
-    h.part("ArmR", "Koerper", (C - 11, 10, 24), c=(0, int(C - 9.5)), z=(0, 27))
-    h.part("ArmL", "Koerper", (C + 11, 10, 24), c=(int(C + 9.5) + 1, None), z=(0, 27), phase=0.5)
-    h.part("Kopf", "Koerper", (C, 7, 24), c=(int(C - 5), int(C + 5) + 1), f=(0, 11), z=(23, None))
-    return h.fertig()
+    q = h.quader
+    # Rumpf: breiter Oberkörper, schmalere Taille
+    q("Koerper", dc=(0, 8.0), f=(7, 19), z=(13, 26))
+    q("Koerper", dc=(0, 6.0), f=(8, 18), z=(11, 14))
+    # Kopf (tief zwischen den Schultern)
+    q("Kopf", dc=(0, 3.5), f=(4, 11), z=(23, 30), pivot=(C, 9, 24))
+    q("Kopf", dc=(0, 3.0), f=(5, 10), z=(30, 31))
+    # Arme: Schulterfels, Oberarm, Unterarm, Faust
+    q("Arm*", dc=(6.0, 14.0), f=(6, 16), z=(20, 28), pivot=(10, 11, 24), phase=0.5)
+    q("Arm*", dc=(10.0, 14.0), f=(8, 14), z=(16, 20))
+    q("Arm*", dc=(10.0, 17.5), f=(6, 15), z=(8, 16))
+    q("Arm*", dc=(10.5, 16.5), f=(5, 13), z=(3, 8))
+    # Beine und Füße
+    q("Bein*", dc=(1.5, 8.0), f=(9, 17), z=(2, 12), pivot=(4.75, 13, 12), phase=0.0)
+    q("Bein*", dc=(1.0, 8.5), f=(8, 18), z=(0, 2))
+    m = h.bauen()
+    m.bg_thr = 22
+    return m
 
 
 def ember_phoenix_chick():
     h = Hull("EmberPhoenixChick", 24, 4.0, typ="vogel", gleich=True)
     C = h.C
+    q, b = h.quader, h.band
+    # Rumpf (runder Brustkorb)
+    q("Koerper", dc=(0, 5.0), f=(3, 13), z=(3, 11))
+    q("Koerper", dc=(0, 4.0), f=(2, 12), z=(4, 13))
+    # Kopf, Schnabel, Feuerkamm
+    q("Kopf", dc=(0, 4.5), f=(2, 12), z=(13, 21), pivot=(C, 8, 13))
+    q("Schnabel", dc=(0, 1.0), f=(0, 3), z=(13, 16), parent="Kopf", pivot=(C, 3, 15))
+    q("Kopf", dc=(0, 1.0), f=(6, 11), z=(21, 23))
+    q("Kopf", dc=(0, 1.0), f=(8, 10), z=(23, 24))
+    # Flügel seitlich, Federn nach hinten oben gefächert
+    q("Fluegel*", dc=(4.5, 7.0), f=(6, 13), z=(5, 13), pivot=(5, 8, 12))
+    b("Fluegel*", (10, 10), (17, 13), 3, dc=(5.0, 7.5), dc1=(6.0, 8.5))
+    # Beine mit Krallenfüßen
+    q("Bein*", dc=(1.5, 3.5), f=(8, 10), z=(1, 4), pivot=(2.5, 9, 4))
+    q("Bein*", dc=(0.5, 4.5), f=(6, 12), z=(0, 1))
+    # Schwanzfedern
+    b("Schwanz", (12, 7), (22, 4), 3, dc=(0, 2.0), pivot=(C, 12, 7))
+    m = h.bauen()
+    m.bg_thr = 22
+    return m
 
-    def form(dc, f, z):
-        if dc > 7:                       # Flügel: dünn, an der Körperseite
-            return 8 <= f <= 15 and z >= 6
-        if f > 15 and z < 11:            # Schwanzfedern: schmal
-            return dc <= 3.5
-        return True
-    h.keep(form)
-    h.round(f=(0, None), z=(3, None), p=3, nur_oben=True)
-    m = h.build()
-    h.part("FluegelR", "Koerper", (C - 7, 10, 14), c=(0, int(C - 7)))
-    h.part("FluegelL", "Koerper", (C + 7, 10, 14), c=(int(C + 7) + 1, None), phase=0.0)
-    h.part("BeinR", "Koerper", (C - 3, 9, 3), c=(0, int(C)), z=(0, 3))
-    h.part("BeinL", "Koerper", (C + 3, 9, 3), c=(int(C), None), z=(0, 3), phase=0.5)
-    h.part("Schwanz", "Koerper", (C, 16, 7), f=(16, None), z=(2, 11))
-    h.part("Kopf", "Koerper", (C, 9, 15), z=(15, None))
-    h.part("Schnabel", "Kopf", (C, 4, 18), f=(0, 4), z=(15, 21), only="Kopf")
-    return h.fertig()
 
-
-# ================================================================== Eis
 def ice_penguin():
     h = Hull("IcePenguin", 26, 5.0, typ="vogel")
     C = h.C
@@ -395,7 +392,7 @@ def polar_wyvern():
     q("Kopf", dc=(0, 1.0), f=(7, 10), z=(28, 30))
     # Flügel = Arme: Oberarm nach außen, Flughaut als schräges Band, Krallen am Boden
     b("Fluegel*", (15, 17), (14, 20), 3, dc=(5.5, 9.5), dc1=(12.5, 16.5), pivot=(6, 15, 18))
-    b("Fluegel*", (10, 4), (33, 21), 6, dc=(9.5, 13.5), dc1=(13.5, 17.5))
+    b("Fluegel*", (10, 4), (33, 21), 6, dc=(10.5, 12.5), dc1=(14.5, 16.5))
     b("Fluegel*", (14, 19), (10, 2), 2.5, dc=(13.5, 16.5), dc1=(11.5, 14.5))
     q("Fluegel*", dc=(11.5, 14.5), f=(8, 12), z=(0, 2))
     # Hinterbeine: Oberschenkel, Unterschenkel, Fuß
@@ -699,7 +696,6 @@ def astral_leviathan():
     b("Schwanz2", (43, 18), (52, 14), 3, dc=(0, 1.0))
     m = h.bauen()
     m.bg_thr = 25
-    m.kann_fliegen = True
     return m
 
 

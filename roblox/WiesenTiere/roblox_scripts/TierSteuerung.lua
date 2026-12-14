@@ -29,6 +29,7 @@ local TierRig = require(ReplicatedStorage:WaitForChild("PolarTiere"):WaitForChil
 local TierSteuerung = {}
 
 TierSteuerung.FLUGHOEHE = 14 -- Studs über dem Boden beim Fliegen
+TierSteuerung.FISCH_HOEHE = 2 -- schwebende Fische (Leviathan) bleiben so hoch über dem Boden
 TierSteuerung.SCHWEBEHOEHE = 2.5 -- Biene
 TierSteuerung.FLUG_FAKTOR = 3.5 -- Vögel fliegen so viel schneller, als sie laufen
 
@@ -102,7 +103,12 @@ function Tier:_warte(tok: number, sekunden: number): boolean
 end
 
 function Tier:_bodenHoehe(): number
-	return (self.typ == "insekt") and TierSteuerung.SCHWEBEHOEHE * self.skala or 0
+	if self.typ == "insekt" then
+		return TierSteuerung.SCHWEBEHOEHE * self.skala
+	elseif self.typ == "fisch" then
+		return TierSteuerung.FISCH_HOEHE * self.skala
+	end
+	return 0
 end
 
 -- jeden Frame vom Server aufgerufen
@@ -167,7 +173,7 @@ function Tier:_fliegen(tok: number, ziel: Vector3): boolean
 		local ok = self:_gehe(tok, ziel, self.daten.tempo)
 		return ok
 	end
-	if self.typ ~= "vogel" then
+	if not self.fliegt then
 		return self:_laufen(tok, ziel, true)
 	end
 	-- abheben
@@ -184,7 +190,7 @@ function Tier:_fliegen(tok: number, ziel: Vector3): boolean
 	while self.ziel and self:_aktiv(tok) and os.clock() < bis do
 		local rest = (Vector3.new(ziel.X, 0, ziel.Z) - Vector3.new(self.pos.X, 0, self.pos.Z)).Magnitude
 		if rest < math.max(10, self.hoehe * 1.4) then
-			self.zielHoehe = 0 -- Landeanflug
+			self.zielHoehe = self:_bodenHoehe() -- Landeanflug
 			self.steigen = 2.2
 		end
 		task.wait()
@@ -288,7 +294,7 @@ function Tier:anlocken(koeder: Vector3 | BasePart)
 		local halt = ziel + richtung * (self.laenge * 0.5 + 1.5)
 		local weit = (von - ziel).Magnitude > 25
 		local ok
-		if (self.typ == "vogel" and weit) or self.typ == "insekt" then
+		if (self.fliegt and weit) or self.typ == "insekt" then
 			ok = self:_fliegen(tok, halt)
 		else
 			ok = self:_laufen(tok, halt, weit)
@@ -311,7 +317,7 @@ function Tier:anlocken(koeder: Vector3 | BasePart)
 			if self.typ == "insekt" then
 				self.zielHoehe = self:_bodenHoehe()
 			end
-			if self.typ == "vogel" and math.random() < 0.3 then
+			if (self.typ == "vogel" or self.fliegt) and math.random() < 0.3 then
 				self:_zustand("Flattern")
 			else
 				self:_zustand(self.typ == "insekt" and "Fliegen" or "Stehen")
@@ -346,7 +352,7 @@ function Tier:herumlaufen(bereich: BasePart)
 			local ziel = bereich.CFrame:PointToWorldSpace(lokal)
 			local weg = (Vector3.new(ziel.X, 0, ziel.Z) - Vector3.new(self.pos.X, 0, self.pos.Z)).Magnitude
 			local ok
-			if self.typ == "vogel" and weg > 18 and math.random() < 0.5 then
+			if self.fliegt and self.typ ~= "insekt" and weg > 18 and math.random() < 0.5 then
 				ok = self:_fliegen(tok, ziel)
 			else
 				ok = self:_laufen(tok, ziel, false)
@@ -362,7 +368,7 @@ function Tier:herumlaufen(bereich: BasePart)
 				end
 				ok = self:_warte(tok, 2 + math.random() * 2)
 				self.zielHoehe = self:_bodenHoehe()
-			elseif w < 0.65 and (self.typ == "vogel" or self.typ == "huepfer") then
+			elseif w < 0.65 and (self.typ == "vogel" or self.typ == "huepfer" or self.fliegt) then
 				self:_zustand("Flattern")
 				ok = self:_warte(tok, 1.2 + math.random() * 1.2)
 			else
@@ -404,6 +410,7 @@ function TierSteuerung.erschaffen(name: string, position: Vector3, blick: Vector
 	end
 	local self = setmetatable({
 		model = model, name = name, daten = daten, typ = daten.typ, skala = skala,
+		fliegt = if daten.fliegt ~= nil then daten.fliegt else (daten.typ == "vogel" or daten.typ == "insekt"),
 		laenge = laenge * 2 * skala,
 		wurzel = wurzel,
 		ap = wurzel:FindFirstChildOfClass("AlignPosition"),

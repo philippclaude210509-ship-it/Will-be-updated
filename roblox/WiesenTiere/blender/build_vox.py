@@ -304,6 +304,7 @@ def export(m):
         export_sel(deco, os.path.join(OUT, f"{m.name}_{'_'.join(n for n in names if n in m.deco)}"))
     # Gelenk-Tabelle für Roblox (Studs, Roblox-Achsen, Ursprung = Mitte unten des Tiers)
     rig = dict(name=m.name, typ=getattr(m, "typ", "vierbeiner"), teile=[])
+    rig["fliegt"] = bool(getattr(m, "kann_fliegen", rig["typ"] in ("vogel", "insekt")))
     for n in names:
         if n in m.deco:
             continue
@@ -406,7 +407,7 @@ def render(m, tier, dims, rig):
             rx, ry, rz = pose_angles(rig["typ"], t, pose)
             obs[t["name"]].rotation_euler = (math.radians(rx), math.radians(ry), math.radians(rz))
         lift = 0.0
-        if pose == "Fliegen" and rig["typ"] in ("vogel", "insekt"):
+        if pose == "Fliegen" and (rig["fliegt"] or rig["typ"] == "fisch"):
             lift = dims[2] * 0.15
         root = [obs[t["name"]] for t in rig["teile"] if t["eltern"] == "Wurzel"]
         for o in root:
@@ -444,6 +445,18 @@ def pose_angles(typ, t, pose, ph=0.25):
     if n.startswith("Fluegel"):
         a = {"Laufen": 15, "Schnuppern": 0, "Fliegen": 85}[pose]
         return (0, -side * a, 0)
+    if n.startswith("Arm"):
+        return {"Laufen": (-25 * s, 0, 0), "Schnuppern": (-20, 0, 0), "Fliegen": (0, -side * 25, 0)}[pose]
+    if n.startswith("Flosse") or n.startswith("Bauchflosse"):
+        return (0, -side * {"Laufen": 20, "Schnuppern": 5, "Fliegen": 30}[pose], 0)
+    if n.startswith("Ruessel"):
+        return {"Laufen": (8, 0, 0), "Schnuppern": (-25, 0, 0), "Fliegen": (15, 0, 0)}[pose]
+    if n == "Schluessel":
+        return (0, {"Laufen": 45, "Schnuppern": 0, "Fliegen": 90}[pose], 0)
+    if typ in ("schlange", "fisch") and (n.startswith("Schwanz") or n == "Hals"):
+        k = int(n[-1]) if n[-1].isdigit() else 1
+        return {"Laufen": (0, 0, 18 * math.sin(k * 1.3)), "Schnuppern": (-15 if n == "Hals" else 0, 0, 0),
+                "Fliegen": (0, 0, -18 * math.sin(k * 1.3))}[pose]
     if n == "Hals":
         return {"Laufen": (4, 0, 0), "Schnuppern": (-35, 0, 0), "Fliegen": (-20, 0, 0)}[pose]
     if n == "Kopf" and typ in ("insekt", "achtbeiner"):

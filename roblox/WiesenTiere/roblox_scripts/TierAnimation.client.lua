@@ -8,9 +8,13 @@
 	  Stehen      atmen, umschauen, mit dem Schwanz wedeln
 	  Laufen      Beine im Gang (Vierbeiner diagonal, Hase/Frosch hüpfen, Krabbe/Skorpion trippeln)
 	  Schnuppern  Kopf runter, Nase/Maul zuckt (Vögel picken, Krabben zwicken mit den Scheren)
-	  Fliegen     Flügelschlag, Beine angezogen (Vögel, Biene)
+	  Fliegen     Flügelschlag, Beine angezogen (Vögel, Biene, Greif, Wächter, Wyvern)
 	  Flattern    am Boden mit den Flügeln schlagen (Vögel), andere hüpfen vor Freude
 	  Gefangen    im Netz zappeln
+
+	Typen: vierbeiner, zweibeiner (Golem, Titan: Arme schwingen), huepfer, vogel, insekt,
+	achtbeiner, schlange (Körper und Schwanz schlängeln), fisch (schwebt und schwimmt).
+	Zusatzteile: Aufzieh-Schlüssel drehen sich, Flammen flackern (mit Licht), Rüssel pendeln.
 
 	Das Attribut "Tempo" (1 = normal) macht die Bewegungen schneller oder langsamer.
 ]]
@@ -38,13 +42,14 @@ local function hoch(y: number): CFrame
 end
 
 type Gelenk = { motor: Motor6D, name: string, art: string, nr: number, seite: number, vorne: boolean, phase: number, cur: CFrame }
-type Info = { typ: string, gelenke: { Gelenk }, hoehe: number, versatz: number, hatHals: boolean, zustand: string, seit: number }
+type Info = { typ: string, gelenke: { Gelenk }, hoehe: number, versatz: number, hatHals: boolean, zustand: string, seit: number, fliegt: boolean }
 
 local tiere: { [Model]: Info } = {}
 
 -- Teilname -> Art
 local function artVon(name: string): string
-	for _, a in { "Bein", "Fluegel", "Kopf", "Maul", "Schnabel", "Schwanz", "Ohr", "Schere", "Fuehler", "Auge", "Hals", "Stachel", "Koerper" } do
+	for _, a in { "Bein", "Fluegel", "Kopf", "Maul", "Schnabel", "Schwanz", "Ohr", "Schere", "Fuehler", "Auge", "Hals",
+		"Stachel", "Koerper", "Arm", "Flosse", "Bauchflosse", "Ruessel", "Schluessel", "Flamme", "Horn", "Geweih" } do
 		if name:sub(1, #a) == a then
 			return a
 		end
@@ -58,6 +63,51 @@ local function zufall(info: Info, n: number): number
 end
 
 ---------------------------------------------------------------- Haltungen je Tierart
+local vogel: (Info, Gelenk, string, number, number) -> CFrame
+
+-- Teile, die bei allen Tierarten gleich arbeiten (nil = die Tierart entscheidet)
+local function zusatz(info: Info, g: Gelenk, z: string, t: number, tempo: number): CFrame?
+	local a, s = g.art, g.seite
+	if a == "Schluessel" then -- dreht sich immer (schneller beim Laufen)
+		local v = (z == "Laufen" or z == "Fliegen") and 240 * tempo or (z == "Gefangen" and 600 or 90)
+		return CFrame.Angles(0, 0, rad((t * v) % 360))
+	elseif a == "Flamme" then
+		return W(5 * sin(t * 9) + 3 * sin(t * 23), 0, 4 * sin(t * 7))
+	elseif a == "Horn" or a == "Geweih" then
+		return NULL
+	elseif a == "Ruessel" then
+		if z == "Schnuppern" then
+			return W(-22 + 8 * sin(t * 5 + g.nr), 6 * sin(t * 1.3), 0)
+		elseif z == "Laufen" or z == "Fliegen" then
+			return W(10 * sin(TAU * t * 1.7 * tempo + g.nr), 4 * sin(TAU * t * 0.85 * tempo), 0)
+		elseif z == "Gefangen" then
+			return W(25 * sin(t * 12 + g.nr), 15 * sin(t * 9), 0)
+		elseif z == "Flattern" then
+			return W(35 + 10 * sin(t * 8), 0, 0) -- Rüssel hoch: tröten
+		end
+		return W(4 * sin(t * 1.1 + g.nr), 5 * sin(t * 0.7), 0)
+	elseif a == "Arm" then
+		if z == "Laufen" then
+			return W(-24 * sin(TAU * (t * 1.5 * tempo + g.phase)), 0, 0)
+		elseif z == "Schnuppern" then
+			return W(-25 + 8 * sin(t * 3 + g.phase * TAU), 0, s * 6)
+		elseif z == "Gefangen" then
+			return W(40 * sin(t * 11 + g.phase * TAU), 0, s * (20 + 15 * sin(t * 9)))
+		elseif z == "Flattern" then
+			return W(-120 + 25 * sin(t * 9), 0, s * 15) -- Arme hoch: jubeln
+		elseif z == "Fliegen" then
+			return W(10, 0, s * 25)
+		end
+		return W(3 * sin(t * 1.4 + g.phase * TAU), 0, s * 2 * sin(t * 1.1))
+	elseif (a == "Flosse" or a == "Bauchflosse") and info.typ ~= "fisch" then
+		return W(0, 0, s * (6 + 6 * sin(t * (z == "Laufen" and 6 or 2.5))))
+	elseif a == "Fluegel" and info.typ ~= "vogel" and info.typ ~= "insekt" then
+		return vogel(info, g, z, t, tempo)
+	elseif a == "Bein" and z == "Fliegen" and info.fliegt and info.typ ~= "vogel" and info.typ ~= "insekt" then
+		return W(g.vorne and 35 or -40, 0, 0)
+	end
+	return nil
+end
 -- Alle Winkel in Grad. X = nicken (positiv hebt die Vorderseite), Y = drehen,
 -- Z = seitlich kippen (bei Flügeln: positiv * seite = nach außen/oben).
 
@@ -76,9 +126,13 @@ local function vierbeiner(info: Info, g: Gelenk, z: string, t: number, tempo: nu
 			return W(0, 16 * sin(w + g.nr), 0)
 		elseif a == "Ohr" then
 			return W(-8 + 4 * sin(2 * w), 0, 0)
+		elseif a == "Hals" then
+			return W(3 * sin(2 * w), 0, 0)
 		end
 	elseif z == "Schnuppern" then
-		if a == "Koerper" then
+		if a == "Hals" then
+			return W(-25, 0, 0)
+		elseif a == "Koerper" then
 			return hoch(-h * 0.02) * W(-4, 0, 0)
 		elseif a == "Kopf" then
 			return W(-30 + 3 * sin(t * 14), 18 * sin(t * 0.9), 0)
@@ -161,7 +215,7 @@ local function huepfer(info: Info, g: Gelenk, z: string, t: number, tempo: numbe
 	return vierbeiner(info, g, z, t, tempo)
 end
 
-local function vogel(info: Info, g: Gelenk, z: string, t: number, tempo: number): CFrame
+vogel = function(info: Info, g: Gelenk, z: string, t: number, tempo: number): CFrame
 	local a, s, h = g.art, g.seite, info.hoehe
 	if z == "Fliegen" then
 		local f = 2.6 * tempo
@@ -337,7 +391,102 @@ local function achtbeiner(info: Info, g: Gelenk, z: string, t: number, tempo: nu
 	return NULL
 end
 
-local HALTUNG = { vierbeiner = vierbeiner, huepfer = huepfer, vogel = vogel, insekt = insekt, achtbeiner = achtbeiner }
+-- Schlange: Körper, Hals und Schwanzglieder schlängeln mit Phasenversatz
+local function schlange(info: Info, g: Gelenk, z: string, t: number, tempo: number): CFrame
+	local a, h = g.art, info.hoehe
+	if z == "Laufen" or z == "Fliegen" then
+		local w = TAU * t * 1.2 * tempo
+		if a == "Koerper" then
+			return W(0, 6 * sin(w), 0)
+		elseif a == "Schwanz" then
+			return W(0, 22 * sin(w - g.nr * 0.9), 0)
+		elseif a == "Hals" then
+			return W(4 * sin(2 * w), -8 * sin(w + 0.8), 0)
+		elseif a == "Kopf" then
+			return W(0, 6 * sin(w + 1.6), 0)
+		end
+	elseif z == "Schnuppern" then
+		if a == "Hals" then
+			return W(-15, 10 * sin(t * 0.9), 0)
+		elseif a == "Kopf" then
+			return W(-10 + 4 * sin(t * 10), 12 * sin(t * 0.7), 0)
+		elseif a == "Maul" then
+			return W(-(5 + 8 * abs(sin(t * 12))), 0, 0)
+		elseif a == "Schwanz" then
+			return W(0, 8 * sin(t * 3 - g.nr), 0)
+		end
+	elseif z == "Gefangen" then
+		if a == "Koerper" then
+			return W(0, 0, 8 * sin(t * 11))
+		elseif a == "Schwanz" then
+			return W(0, 35 * sin(t * 13 + g.nr), 0)
+		elseif a == "Hals" then
+			return W(15 * sin(t * 9), 20 * sin(t * 7), 0)
+		elseif a == "Maul" then
+			return W(-22 - 8 * sin(t * 12), 0, 0)
+		end
+	elseif z == "Flattern" then -- aufrichten und zischen
+		local q = abs(sin(t * 6))
+		if a == "Hals" then
+			return W(10 * q, 0, 0)
+		elseif a == "Maul" then
+			return W(-20 * q, 0, 0)
+		elseif a == "Schwanz" then
+			return W(0, 25 * sin(t * 8 + g.nr), 0)
+		end
+	else
+		if a == "Koerper" then
+			return hoch(sin(t * 2) * h * 0.006)
+		elseif a == "Hals" then
+			return W(3 * sin(t * 0.7), 8 * sin(t * 0.5), 0)
+		elseif a == "Kopf" then
+			return W(0, 10 * sin(t * 0.4), 0)
+		elseif a == "Schwanz" then
+			return W(0, 6 * sin(t * 1.5 + g.nr), 0)
+		elseif a == "Maul" then
+			return (t % 5 < 0.5) and W(-10 * abs(sin(t * 14)), 0, 0) or NULL
+		end
+	end
+	return NULL
+end
+
+-- Fisch (schwebt): Schwanz schlägt, Flossen rudern, Maul schnappt
+local function fisch(info: Info, g: Gelenk, z: string, t: number, tempo: number): CFrame
+	local a, s, h = g.art, g.seite, info.hoehe
+	local schnell = z == "Laufen" or z == "Fliegen"
+	local w = TAU * t * (schnell and 1.4 * tempo or (z == "Gefangen" and 3 or 0.6))
+	if a == "Koerper" then
+		if z == "Gefangen" then
+			return W(8 * sin(t * 11), 0, 12 * sin(t * 9))
+		end
+		return hoch(sin(t * 1.3) * h * 0.04) * W(2 * sin(t * 0.9), 0, 3 * sin(w * 0.5))
+	elseif a == "Schwanz" then
+		return W(0, (z == "Gefangen" and 35 or (schnell and 20 or 10)) * sin(w - g.nr * 0.8), 0)
+	elseif a == "Flosse" or a == "Bauchflosse" then
+		local b = a == "Bauchflosse" and 1 or 0
+		return W(0, 0, s * ((schnell and 14 or 6) + (schnell and 20 or 10) * sin(w + b)))
+	elseif a == "Kopf" then
+		if z == "Schnuppern" then
+			return W(-8 + 4 * sin(t * 6), 12 * sin(t * 0.8), 0)
+		end
+		return W(2 * sin(t * 0.8), 5 * sin(t * 0.6), 0)
+	elseif a == "Maul" then
+		if z == "Schnuppern" then
+			return W(-(8 + 12 * abs(sin(t * 5))), 0, 0)
+		elseif z == "Gefangen" then
+			return W(-25 - 10 * sin(t * 12), 0, 0)
+		elseif z == "Flattern" then
+			return W(-30 * abs(sin(t * 4)), 0, 0)
+		end
+		return (t % 5 < 0.8) and W(-12 * abs(sin(t * 4)), 0, 0) or NULL
+	end
+	return NULL
+end
+
+local HALTUNG = {
+	vierbeiner = vierbeiner, zweibeiner = vierbeiner, huepfer = huepfer, vogel = vogel, insekt = insekt,
+	achtbeiner = achtbeiner, schlange = schlange, fisch = fisch,
+}
 
 ---------------------------------------------------------------- Tiere an- und abmelden
 
@@ -367,12 +516,20 @@ local function anmelden(model: Instance)
 		local info: Info = {
 			typ = daten.typ, gelenke = {}, hoehe = 1, versatz = math.random() * 100,
 			hatHals = false, zustand = "Stehen", seit = os.clock(),
+			fliegt = if daten.fliegt ~= nil then daten.fliegt else (daten.typ == "vogel" or daten.typ == "insekt"),
 		}
 		local oben = 0
 		for _, t in daten.teile do
 			oben = max(oben, (t.mitte.Y + t.groesse.Y / 2) * skala)
 			local p = warteAufTeil(model, t.name)
 			local motor = p and p:FindFirstChild("Gelenk")
+			if p and t.name:sub(1, 6) == "Flamme" and not p:FindFirstChildOfClass("PointLight") then
+				local licht = Instance.new("PointLight") -- Irrlicht-Flamme leuchtet
+				licht.Color = Color3.fromRGB(120, 255, 210)
+				licht.Range = 8 * skala
+				licht.Brightness = 1.5
+				licht.Parent = p
+			end
 			if motor and motor:IsA("Motor6D") then
 				local art = artVon(t.name)
 				table.insert(info.gelenke, {
@@ -426,8 +583,12 @@ RunService.PreSimulation:Connect(function(dt: number)
 		local haltung = HALTUNG[info.typ] or vierbeiner
 		local t = jetzt + info.versatz
 		for _, g in info.gelenke do
-			local ziel = haltung(info, g, zustand, t, tempo)
-			g.cur = g.cur:Lerp(ziel, k)
+			local ziel = zusatz(info, g, zustand, t, tempo) or haltung(info, g, zustand, t, tempo)
+			if g.art == "Schluessel" then
+				g.cur = ziel -- dreht sich gleichmäßig weiter (kein Überblenden über 360°)
+			else
+				g.cur = g.cur:Lerp(ziel, k)
+			end
 			g.motor.Transform = g.cur
 		end
 	end

@@ -1,11 +1,20 @@
-# Tiere für Polar Sweep (Welt 1 bis 4)
+# Tiere für Polar Sweep (Welt 1 bis 9)
 
-Sechzehn Tiere, Block für Block nach deinen Vorlagen (`vorlagen/`) nachgebaut:
+36 Tiere, Block für Block nach deinen Vorlagen (`vorlagen/`) nachgebaut:
 
 - **Welt 1:** Wiesen-Schaf, Wiesen-Hase, Wiesen-Biene, Wiesen-Frosch
 - **Welt 2:** Moos-Fuchs, Pilz-Dachs, Rinden-Hirsch, Wald-Eule
 - **Welt 3:** Quarz-Schildkröte, Saphir-Otter, Kiesel-Krabbe, Prisma-Reiher
 - **Welt 4 (Wüste):** Sand Scorpion, Cactus Armadillo, Dune Jackal, Sun Falcon
+- **Welt 5 (Sumpf):** Mire Newt, Wisp Toad, Shadow Alligator, Swamp Basilisk
+- **Welt 6 (Vulkan):** Ember Salamander, Ash Scorpion, Magma Golem, Ember Phoenix Chick
+- **Welt 7 (Eis):** Ice Penguin, Snow Leopard, Glacier Mammoth, Polar Wyvern
+- **Welt 8 (Uhrwerk):** Gear Owl, Brass Automaton Stag, Spring Lynx, Clockwork Griffin
+- **Welt 9 (Heiligtum/Leere):** Sanctum Warden, Void Serpent, Omega Titan, Astral Leviathan
+
+Die Welten 5 bis 9 sind nach den Farben und Namen der Vorlagen sortiert. Wenn du sie anders aufteilen willst, sag Bescheid.
+
+**Neu ab Welt 5: Quader-Bauweise.** Diese Tiere sind wie in deinen Vorlagen aus großen, gerade ausgerichteten Quadern gebaut (Rumpf, Kopf, Beine, Flügel …), im Stil von Spielen wie „Steal an Egg“. Die Maße stammen aus Vorder- und Seitenansicht. Mit der Schrägansicht (3/4) wurde geprüft, ob die Tiefe stimmt: Drehwinkel und Neigung der Vorlage werden automatisch gesucht, das Modell wird aus genau diesem Blickwinkel gerendert und verglichen. Ober- und Seitenflächen, die in Vorder- und Seitenansicht nicht zu sehen sind, bekommen ihre Farben aus der Schrägansicht.
 
 Jedes Tier besteht aus einzelnen Klötzchen und ist in **bewegliche Teile** zerlegt (Körper, Kopf, Maul/Schnabel, Beine, Flügel, Ohren, Schwanz, Scheren …). Mit den Scripts in `roblox_scripts/` laufen, schnuppern, fliegen, landen, flattern und zappeln die Tiere in deinem Spiel. Die Farben jedes Klötzchens stammen direkt aus der Vorder-, Seiten- bzw. Rückansicht der Vorlage, mit 2 × 2 Farbfeldern pro Blockseite. Augen und Augenlichter sind als ganze Pixel gesetzt.
 
@@ -16,6 +25,16 @@ Jedes Tier besteht aus einzelnen Klötzchen und ist in **bewegliche Teile** zerl
 ![Vergleich Welt 3](vorschau/Welt3_Vergleich.png)
 
 ![Vergleich Wüste](vorschau/Wueste_Vergleich.png)
+
+![Vergleich Sumpf](vorschau/Sumpf_Vergleich.png)
+
+![Vergleich Vulkan](vorschau/Vulkan_Vergleich.png)
+
+![Vergleich Eis](vorschau/Eis_Vergleich.png)
+
+![Vergleich Uhrwerk](vorschau/Uhrwerk_Vergleich.png)
+
+![Vergleich Heiligtum](vorschau/Heiligtum_Vergleich.png)
 
 In jedem Paar zeigt die obere Reihe deine Vorlage und die untere Reihe das 3D-Modell.
 
@@ -52,6 +71,26 @@ Alles liegt im Ordner `export/`.
 | Cactus Armadillo | Vierbeiner | Kopf, Maul, 2 Ohren, 4 Beine, Schwanz | 1286 | 6,55 × 6,75 × 11 |
 | Sun Falcon | Vogel | Kopf, Schnabel, 2 Flügel, 2 Beine, Schwanzfächer | 814 | 5,75 × 8,1 × 9,7 |
 | Sand Scorpion | Achtbeiner | 2 Scheren, 8 Beine, Schwanz in 5 Gliedern, Stachel | 572 | 8,15 × 7,9 × 10,2 |
+| MireNewt | Vierbeiner | Koerper, Kopf, Maul, BeinVR, BeinVL, BeinHR, BeinHL, Schwanz, Schwanz2 | 556 | 4,5 × 3 × 9,15 |
+| WispToad | Hüpfer | Koerper, Flamme, BeinVR, BeinHR, BeinVL, BeinHL, Kopf, Maul | 560 | 6 × 5,75 × 6,5 |
+| ShadowAlligator | Vierbeiner | Koerper, Kopf, Maul, BeinVR, BeinVL, BeinHR, BeinHL, Schwanz, Schwanz2 | 618 | 3,43 × 4,29 × 12 |
+| SwampBasilisk | Vierbeiner | Koerper, Kopf, Maul, BeinVR, BeinVL, BeinHR, BeinHL, Schwanz, Schwanz2 | 480 | 4 × 6,33 × 12,67 |
+| EmberSalamander | Vierbeiner | Koerper, Kopf, Maul, BeinVR, BeinVL, BeinHR, BeinHL, Schwanz, Schwanz2 | 710 | 6 × 4 × 12,25 |
+| AshScorpion | Achtbeiner | Koerper, SchereR, SchereL, Bein1R, Bein1L, Bein2R, Bein2L, Bein3R, Bein3L, Bein4R, Bein4L, Schwanz, Schwanz2, Schwanz3, Stachel | 1140 | 7,25 × 7 × 8 |
+| MagmaGolem | Zweibeiner | Koerper, Kopf, ArmR, ArmL, BeinR, BeinL | 288 | 12 × 10,33 × 5 |
+| EmberPhoenixChick | Vogel | Koerper, Kopf, Schnabel, FluegelR, FluegelL, BeinR, BeinL, Schwanz | 394 | 2,67 × 4 × 3,67 |
+| IcePenguin | Vogel (fliegt nicht) | Koerper, FluegelR, FluegelL, BeinR, BeinL, Schwanz, Kopf, Schnabel | 412 | 4,23 × 5,19 × 3,85 |
+| SnowLeopard | Vierbeiner | Koerper, BeinVR, BeinVL, BeinHR, BeinHL, Kopf, OhrR, OhrL, Maul, Schwanz, Schwanz2 | 358 | 3,3 × 6,6 × 12,9 |
+| GlacierMammoth | Vierbeiner | Koerper, BeinVR, BeinVL, BeinHR, BeinHL, Kopf, OhrR, OhrL, Ruessel, Ruessel2, Schwanz | 306 | 10,32 × 11,6 × 17,84 |
+| PolarWyvern | Vogel | Koerper, Hals, Kopf, Maul, HornR, HornL, FluegelR, FluegelL, BeinR, BeinL, Schwanz, Schwanz2 | 1568 | 9,9 × 10,2 × 13,8 |
+| GearOwl | Vogel | Koerper, Kopf, FluegelR, FluegelL, BeinR, BeinL, Schwanz, Schluessel | 492 | 4,9 × 7,23 × 6,07 |
+| BrassAutomatonStag | Vierbeiner | Koerper, Hals, Kopf, OhrR, OhrL, GeweihR, GeweihL, BeinVR, BeinVL, BeinHR, BeinHL, Schwanz, Schluessel | 642 | 5,82 × 9,53 × 8,47 |
+| SpringLynx | Vierbeiner | Koerper, Kopf, Maul, OhrR, OhrL, BeinVR, BeinVL, BeinHR, BeinHL, Schwanz, Schwanz2, Schluessel | 508 | 4,43 × 7,68 × 10,64 |
+| ClockworkGriffin | Vierbeiner (fliegt) | Koerper, Kopf, Maul, OhrR, OhrL, FluegelR, FluegelL, BeinVR, BeinVL, BeinHR, BeinHL, Schwanz, Schwanz2, Schluessel | 1518 | 13 × 10,67 × 12,33 |
+| SanctumWarden | Vierbeiner (fliegt) | Koerper, Kopf, Maul, HornR, HornL, FluegelR, FluegelL, ArmR, ArmL, BeinVR, BeinVL, BeinHR, BeinHL, Schwanz, Schwanz2 | 1750 | 13,57 × 11,73 × 15,03 |
+| VoidSerpent | Schlange | Koerper, Hals, FlosseR, FlosseL, Kopf, Maul, HornR, HornL, Schwanz, Schwanz2, Schwanz3 | 1062 | 8,4 × 9,9 × 12 |
+| OmegaTitan | Zweibeiner | Koerper, Kopf, HornR, HornL, ArmR, ArmL, BeinR, BeinL | 402 | 11,6 × 12,8 × 6,4 |
+| AstralLeviathan | Fisch (schwebt) | Koerper, Kopf, Maul, FlosseR, FlosseL, BauchflosseR, BauchflosseL, Schwanz, Schwanz2 | 1030 | 17,6 × 12,4 × 20,8 |
 
 **Hinweise zu Welt 2:**
 - Der Fuchs sitzt in deiner Vorderansicht, steht aber in der Seiten- und Schrägansicht. Ich habe ihn stehend gebaut. Gesicht und Brust stammen aus der Vorderansicht.
@@ -129,12 +168,14 @@ Weitere Befehle (sie warten, bis das Tier fertig ist):
 | Befehl | Was passiert |
 |---|---|
 | `tier:laufeZu(position, schnell)` | hinlaufen (`schnell = true`: rennen) |
-| `tier:fliegeZu(position)` | Vögel: abheben, fliegen, landen. Andere Tiere laufen. |
+| `tier:fliegeZu(position)` | Vögel, Clockwork Griffin, Sanctum Warden und Polar Wyvern: abheben, fliegen, landen. Andere Tiere laufen. Der Pinguin kann nicht fliegen. |
 | `tier:schnuppern(sekunden)` | Kopf runter und schnuppern (Vögel picken, Krabben zwicken) |
 | `tier:flattern(sekunden)` | Vögel schlagen mit den Flügeln, andere hüpfen vor Freude |
 | `tier:stehen(sekunden)` | stehen, umschauen, mit dem Schwanz wedeln |
 | `tier:herumlaufen(fläche)` | endlos herumlaufen, schnuppern und flattern auf einem Teil |
 | `tier:teleport(position)` / `tier:stopp()` / `tier:zerstoeren()` | |
+
+Besondere Tiere: Der **Astral Leviathan** schwebt immer etwas über dem Boden und schwimmt durch die Luft. Die **Void Serpent** schlängelt sich. **Magma Golem** und **Omega Titan** laufen auf zwei Beinen und schwingen die Arme. Die Aufzieh-Schlüssel der Uhrwerk-Tiere drehen sich, die Irrlicht-Flamme der Wisp Toad leuchtet.
 
 Die Tiere laufen über den Boden (Höhe per Raycast) und gehen durch Spieler hindurch (keine Kollision). Die Bewegungen werden bei jedem Spieler selbst berechnet. Das ruckelt nicht und belastet den Server kaum.
 
@@ -146,6 +187,8 @@ Die Tiere laufen über den Boden (Höhe per Raycast) und gehen durch Spieler hin
 ## Modelle ändern
 
 - `blender/voxdefs.py`: Die Tiere als Blöcke, mit Teilen (`m.part`, `m.assign`) und Gelenkpunkten (`m.joint`).
+- `blender/voxdefs2.py`: Welt 5 bis 9 als Quader-Baupläne (`quader`, `band` für schräge Teile, `kette` für Schlangen und Schwänze), jeweils mit Teil und Gelenk.
+- `blender/hulltiere.py`, `blender/qansicht.py`, `blender/vorlage_ansichten.py`: Ansichten aus den Vorlagen ausschneiden, Quader-Baukasten, Abgleich mit der Schrägansicht.
 - `blender/voxmodel.py`: Klötzchen-Gitter und die Farbübernahme aus den Vorlagen.
 - `blender/build_vox.py`: Export (FBX, GLB, ein Mesh je Teil), Vergleichs- und Bewegungsbilder.
 - `blender/make_tierdaten.py`: schreibt `roblox_scripts/PolarTiere/TierDaten.lua` (Gelenkpunkte für Roblox).

@@ -21,6 +21,16 @@ EXTRA = {
     "SaphirOtter": dict(tempo=7), "KieselKrabbe": dict(tempo=5, seitwaerts=True), "PrismaReiher": dict(tempo=5),
     "DuneJackal": dict(tempo=10), "CactusArmadillo": dict(tempo=6), "SunFalcon": dict(tempo=4),
     "SandScorpion": dict(tempo=6),
+    # Sumpf
+    "MireNewt": dict(tempo=5), "WispToad": dict(tempo=6), "ShadowAlligator": dict(tempo=5), "SwampBasilisk": dict(tempo=8),
+    # Vulkan
+    "EmberSalamander": dict(tempo=6), "AshScorpion": dict(tempo=6), "MagmaGolem": dict(tempo=4), "EmberPhoenixChick": dict(tempo=4),
+    # Eis
+    "IcePenguin": dict(tempo=4), "SnowLeopard": dict(tempo=10), "GlacierMammoth": dict(tempo=4), "PolarWyvern": dict(tempo=6),
+    # Uhrwerk
+    "GearOwl": dict(tempo=4), "BrassAutomatonStag": dict(tempo=8), "SpringLynx": dict(tempo=9), "ClockworkGriffin": dict(tempo=7),
+    # Heiligtum / Leere
+    "SanctumWarden": dict(tempo=7), "VoidSerpent": dict(tempo=6), "OmegaTitan": dict(tempo=4), "AstralLeviathan": dict(tempo=5),
 }
 REIHENFOLGE = list(EXTRA)
 
@@ -35,20 +45,33 @@ def main():
         with open(p) as fh:
             r = json.load(fh)
         rigs[r["name"]] = r
+    alt = {}
     if os.path.exists(OUT):  # vorhandene Tiere behalten, wenn nur einzelne neu gebaut wurden
-        pass
+        with open(OUT) as fh:
+            name, block = None, []
+            for ln in fh.read().split("\n"):
+                if name is None and ln.startswith("\t") and not ln.startswith("\t\t") and ln.endswith(" = {"):
+                    name, block = ln.strip()[:-4], [ln]
+                elif name is not None:
+                    block.append(ln)
+                    if ln == "\t},":
+                        alt[name], name = block, None
     lines = ["-- Gelenk-Tabelle der Polar-Sweep-Tiere.",
              "-- Automatisch erzeugt von blender/make_tierdaten.py: bitte nicht von Hand ändern.",
              "-- Maße in Studs, Ursprung = Mitte unten des Tiers, vorne = -Z, oben = +Y.",
-             "-- typ: vierbeiner | huepfer | vogel | insekt | achtbeiner",
+             "-- typ: vierbeiner | zweibeiner | huepfer | vogel | insekt | achtbeiner | schlange | fisch",
+             "-- fliegt: kann abheben und landen (Vögel, Greif, Wächter; nicht der Pinguin)",
              "", "local V = Vector3.new", "", "return {"]
     for name in REIHENFOLGE:
         if name not in rigs:
+            lines += alt.get(name, [])
             continue
         r, ex = rigs[name], EXTRA.get(name, {})
         lines.append(f"\t{name} = {{")
         lines.append(f'\t\ttyp = "{r["typ"]}",')
         lines.append(f'\t\ttempo = {ex.get("tempo", 6)},')
+        if "fliegt" in r:
+            lines.append(f'\t\tfliegt = {"true" if r["fliegt"] else "false"},')
         if ex.get("seitwaerts"):
             lines.append("\t\tseitwaerts = true,")
         lines.append("\t\tteile = {")
@@ -61,7 +84,8 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as fh:
         fh.write("\n".join(lines) + "\n")
-    print(f"TierDaten.lua: {len([n for n in REIHENFOLGE if n in rigs])} Tiere")
+    print(f"TierDaten.lua: {len([n for n in REIHENFOLGE if n in rigs or n in alt])} Tiere "
+          f"({len([n for n in REIHENFOLGE if n in rigs])} neu erzeugt)")
 
 
 if __name__ == "__main__":
