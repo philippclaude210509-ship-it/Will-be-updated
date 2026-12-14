@@ -15,7 +15,7 @@ REF = os.path.join(HERE, "..", "vorlagen")
 ROW = {"ShadowAlligator", "SwampBasilisk", "EmberPhoenixChick"}  # vier Ansichten in einer Reihe
 SCHATTEN = {"ShadowAlligator", "EmberSalamander", "AshScorpion", "MagmaGolem", "EmberPhoenixChick", "MireNewt", "WispToad", "SwampBasilisk"}  # grauer Bodenschatten, der nicht zum Tier gehört
 HELL = {"SnowLeopard", "GlacierMammoth"}  # helle Pfoten: kein Entfernen von Bodenschatten
-YMIN = {"WispToad": 125, "ShadowAlligator": 300, "SwampBasilisk": 300, "EmberPhoenixChick": 300}
+YMIN = {"AshScorpion": 175, "WispToad": 125, "ShadowAlligator": 300, "SwampBasilisk": 300, "EmberPhoenixChick": 300}
 
 
 def load(name):

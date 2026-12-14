@@ -226,6 +226,39 @@ class Hull:
             self.quader(name, c=c, dc=dd, f=fr, z=zr, **(kw if first else {}))
             first = False
 
+    def kette(self, name, pts, r, rz=None, stachel=None, **kw):
+        """Teil als Kette aus Würfeln entlang eines 3D-Pfads pts=[(c, f, z), ...] (Mitte), halbe Breite r.
+        stachel=(abstand, höhe): Rückenstacheln (1 Block breit) oben auf der Kette."""
+        rz = rz or r
+        first = True
+        cnt = 0
+        for (a, b) in zip(pts, pts[1:]):
+            n = int(max(abs(b[i] - a[i]) for i in range(3))) + 1
+            for i in range(n if b is pts[-1] else n - 1):
+                t = i / max(1, n - 1)
+                cc, ff, zz = (a[k] + (b[k] - a[k]) * t for k in range(3))
+                self.quader(name, c=(int(round(cc - r)), int(round(cc + r))), f=(int(round(ff - r)), int(round(ff + r))),
+                            z=(int(round(zz - rz)), int(round(zz + rz))), **(kw if first else {}))
+                first = False
+                if stachel and cnt % stachel[0] == stachel[0] // 2:
+                    ci, fi, zt = int(round(cc)), int(round(ff)), int(round(zz + rz))
+                    self.quader(name, c=(ci, ci + 1), f=(fi, fi + 1), z=(zt, zt + stachel[1]))
+                    if not hasattr(self, "spikes"):
+                        self.spikes = []
+                    self.spikes.append((name.rstrip("*"), (ci, ci + 1), (fi, fi + 1), (zt, zt + stachel[1])))
+                cnt += 1
+
+    def stacheln_faerben(self, pal):
+        """Rückenstacheln aus kette(..., stachel=...) in fester Palette färben (nach bauen())."""
+        m = self.m
+        for nm, c, f, z in getattr(self, "spikes", []):
+            mk = np.zeros(m.occ.shape, bool)
+            mk[c[0]:c[1], f[0]:f[1], z[0]:z[1]] = True
+            mk &= m.occ >= 0
+            m.part = nm
+            m.fill(mk, pal, top="pal", front=False, back=False, side=False)
+        m.part = "Koerper"
+
     def bauen(self, q=True):
         """Quader-Bauplan in das Modell übernehmen (Farben aus den Ansichten, Oberseiten aus der 3/4-Ansicht)."""
         m = self.m
