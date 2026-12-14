@@ -69,6 +69,12 @@ class Kreatur:
         if sym:
             self.ops.append(("del", None, ((-x[1], -x[0]), y, z), None))
 
+    def f(self, x, y, z, col, sym=False):
+        """Nur färben: vorhandene Klötzchen im Bereich bekommen die Farbe (Teil bleibt)."""
+        self.ops.append(("paint", None, (x, y, z), col))
+        if sym:
+            self.ops.append(("paint", None, ((-x[1], -x[0]), y, z), col))
+
     def pv(self, part, pos, parent="Root", sym=False):
         if sym:
             x, y, z = pos
@@ -95,6 +101,9 @@ class Kreatur:
             if kind == "add":
                 col[tuple(sl)] = self.fidx[c]
                 prt[tuple(sl)] = self.parts.index(part) + 1
+            elif kind == "paint":
+                sub = col[tuple(sl)]
+                sub[sub > 0] = self.fidx[c]
             else:
                 col[tuple(sl)] = 0
                 prt[tuple(sl)] = 0
@@ -390,7 +399,10 @@ def legende(k, w):
     dr = ImageDraw.Draw(img)
     y = 0
     dr.text((0, y), k.name, fill=INK, font=font(30, True)); y += 40
-    dr.text((0, y), f"{k.zone}  ·  {k.typ}", fill=(90, 90, 90), font=font(16)); y += 28
+    dr.text((0, y), k.zone, fill=(90, 90, 90), font=font(16)); y += 22
+    for ln in wrap(k.typ, 55):
+        dr.text((0, y), ln, fill=(90, 90, 90), font=font(14)); y += 19
+    y += 6
     sx, sy, sz = (k.hi[a] - k.lo[a] for a in range(3))
     dr.text((0, y), f"Größe: {sx:g} × {sy:g} × {sz:g} Einheiten  (B × L × H)", fill=INK, font=font(14)); y += 20
     dr.text((0, y), f"           = {sx/2:g} × {sy/2:g} × {sz/2:g} m", fill=INK, font=font(14)); y += 20
@@ -459,6 +471,12 @@ def blatt(k, path, maxw=2300):
     hinten = panel_ortho(k, "HINTEN", U, pad, -X1, -X0, Z0, Z1, "HINTEN  (Blick −Y)")
     seite = panel_ortho(k, "SEITE", U, pad, Y0, Y1, Z0, Z1, "SEITE RECHTS  (von +X, Kopf links)")
     oben = panel_ortho(k, "OBEN", U, pad, X0, X1, Y0, Y1, "OBEN  (Blick −Z, vorne unten)")
+    if oben.width < 400:
+        o2 = Image.new("RGB", (400, oben.height), BG)
+        o2.paste(oben, ((400 - oben.width) // 2, 0))
+        ImageDraw.Draw(o2).rectangle([0, 0, 400, 30], fill=BG)
+        ImageDraw.Draw(o2).text((10, 6), "OBEN  (Blick −Z, vorne unten)", fill=INK, font=font(17, True))
+        oben = o2
     q = render34(k, U)
     leg = legende(k, LEG)
     row2w = vorne.width + seite.width + hinten.width
