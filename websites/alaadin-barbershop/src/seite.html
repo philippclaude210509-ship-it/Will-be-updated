@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<script>document.documentElement.classList.add('js');</script>
+<title>Alaadin Barbershop in Weinstadt-Endersbach (Entwurf)</title>
+<meta name="description" content="Herrenfriseur und Barber in der Schafgasse 2 in Endersbach. Preise ansehen und Termin anfragen.">
+<meta name="theme-color" content="#0b0705">
+<style>{{css}}</style>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt</a>
+<p class="entwurf">Unverbindlicher Entwurf, nicht vom Laden veröffentlicht. Preise sind Beispiele.</p>
+<header class="nav">
+  <div class="container nav__in">
+    <a class="marke" href="#inhalt">Alaadin Barbershop</a>
+    <nav aria-label="Seite"><a href="#preise">Preise</a><a href="#besuch">Zeiten und Weg</a></nav>
+  </div>
+</header>
+
+<main id="inhalt">
+  <section class="hero">
+    <div class="container hero__in">
+      <div class="hero__text">
+        <h1 class="display"><span>Schnitt</span> <span>sitzt.</span> <span>Bart <span class="hot">auch.</span></span></h1>
+        <p class="lead">Haare und Bart in der Schafgasse 2 in Endersbach.</p>
+        <div class="aktionen">
+          <a class="btn btn--primary" href="#termin">Termin anfragen</a>
+          <a class="btn btn--secondary" href="tel:+4971511671768">07151 1671768</a>
+        </div>
+      </div>
+      <div class="hero__bild">
+        <div class="saeule" id="saeule" role="img" aria-label="Eine sich drehende Barbersäule mit roten, weißen und blauen Streifen"></div>
+        <button class="textknopf" id="saeule-knopf" type="button">Säule anhalten</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="preise" id="preise">
+    <div class="container">
+      <div class="kopf">
+        <h2>Was es kostet</h2>
+        <p class="lead">Beispielpreise. Die echten trägt der Laden ein.</p>
+      </div>
+      <ul class="liste">{{preise}}</ul>
+    </div>
+  </section>
+
+  <section class="termin" id="termin">
+    <div class="container">
+      <h2>Dein Termin</h2>
+      <form class="buchung" id="anfrage" novalidate>
+        <div class="felder">
+          <fieldset><legend>Was machen wir?</legend><div class="opts" id="leistungen"></div></fieldset>
+          <fieldset><legend>Welcher Tag passt?</legend><div class="opts opts--tage" id="tage"></div></fieldset>
+          <fieldset><legend>Um wie viel Uhr?</legend><div class="opts opts--zeit" id="zeiten"></div></fieldset>
+          <noscript><p>Ohne JavaScript geht die Anfrage am schnellsten per Telefon: 07151 1671768.</p></noscript>
+        </div>
+        <div class="bon">
+          <p class="bon__zeile"><span id="bon-was">Haarschnitt</span> <span id="bon-tag"></span> <span id="bon-zeit"></span></p>
+          <div class="feld"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required aria-describedby="hilfe"></div>
+          <div class="feld"><label for="tel">Telefon</label><input id="tel" name="tel" type="tel" autocomplete="tel" required aria-describedby="hilfe"></div>
+          <button class="btn btn--aufrot" type="submit">Termin anfragen</button>
+          <p class="hilfe" id="hilfe" aria-live="polite"></p>
+        </div>
+      </form>
+      <div class="vorschau" id="vorschau" tabindex="-1" hidden>
+        <h3>Es wurde nichts gesendet</h3>
+        <p>Im Entwurf ist der Versand noch aus. Diese Nachricht bekäme der Laden:</p>
+        <p class="vorschau__text" id="vorschau-text"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="note">
+    <div class="container note__in">
+      <p class="note__zahl">4,8</p>
+      <p class="lead">Sterne im Schnitt aus 398 Google-Bewertungen.</p>
+    </div>
+  </section>
+{{fotos}}
+  <section class="besuch" id="besuch">
+    <div class="container besuch__in">
+      <div>
+        <h2>Komm vorbei</h2>
+        <p class="lead" id="heute"></p>
+        <address>Alaadin Barbershop<br>Schafgasse 2<br>71384 Weinstadt-Endersbach</address>
+        <a class="weg" href="https://www.google.com/maps/dir/?api=1&amp;destination=Alaadin+Barbershop%2C+Schafgasse+2%2C+71384+Weinstadt" target="_blank" rel="noopener">Route in Google Maps öffnen</a>
+      </div>
+      <table>
+        <caption class="visually-hidden">Öffnungszeiten</caption>
+        <tbody>
+          <tr><th scope="row">Montag bis Freitag</th><td>9:30 bis 19:00</td></tr>
+          <tr><th scope="row">Samstag</th><td>9:00 bis 17:00</td></tr>
+          <tr><th scope="row">Sonntag</th><td>geschlossen</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container fuss">
+    <p class="fuss__marke">Alaadin Barbershop</p>
+    <p>Impressum und Datenschutzerklärung kommen vor der Veröffentlichung dazu.</p>
+  </div>
+</footer>
+
+<div class="leiste" id="leiste"><a class="btn btn--primary" href="#termin">Termin anfragen</a><a class="btn btn--secondary" href="tel:+4971511671768">Anrufen</a></div>
+<script type="module">{{js}}</script>
+</body>
+</html>
