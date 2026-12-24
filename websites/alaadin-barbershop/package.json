@@ -6,8 +6,8 @@
     "build": "node build.mjs"
   },
   "devDependencies": {
-    "@fontsource-variable/radio-canada": "5.3.1",
-    "@fontsource-variable/radio-canada-big": "5.3.1",
+    "@fontsource-variable/readex-pro": "5.3.1",
+    "@fontsource/rakkas": "5.3.1",
     "esbuild": "0.28.2",
     "three": "0.188.0"
   }

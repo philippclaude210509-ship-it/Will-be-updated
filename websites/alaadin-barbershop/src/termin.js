@@ -21,7 +21,10 @@ export function oeffnung(d) {
   return feiertage(d.getFullYear()).has(tagId(d)) ? null : DATEN.zeiten[d.getDay()];
 }
 
+export const istUnklar = (d) => DATEN.unklar.includes(tagId(d).slice(5));
+
 export function freieZeiten(d, minuten, jetzt) {
+  if (istUnklar(d)) return [];
   const offen = oeffnung(d);
   if (!offen) return [];
   const heute = tagId(d) === tagId(jetzt);

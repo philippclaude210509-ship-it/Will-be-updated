@@ -1,6 +1,6 @@
 import { DATEN } from './daten.js';
-import { uhr, tagId, freieZeiten, offeneTage, oeffnung } from './termin.js';
-import { starteSaeule } from './saeule.js';
+import { uhr, tagId, freieZeiten, offeneTage, oeffnung, istUnklar } from './termin.js';
+import { starteBuehne } from './buehne.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const jetzt = new Date();
@@ -45,6 +45,7 @@ function bon() {
   $('#bon-was').textContent = wahl.leistung.name;
   $('#bon-wer').textContent = wahl.wer ? `bei ${wahl.wer.name}` : '';
   $('#bon-tag').textContent = wahl.tag ? lang(wahl.tag) : 'Kein Tag frei';
+  $('#bon-preis').textContent = `${wahl.leistung.preis} €`;
   $('#bon-zeit').textContent = wahl.zeit === null ? 'Uhrzeit wählen' : `${uhr(wahl.zeit)} Uhr`;
   vorschau.hidden = true;
   hilfe.textContent = '';
@@ -58,7 +59,7 @@ function waehleLeistung(id) {
   bon();
 }
 
-radios($('#leistungen'), 'leistung', DATEN.leistungen.map((l) => ({ wert: l.id, html: l.name })), wahl.leistung.id, waehleLeistung);
+radios($('#leistungen'), 'leistung', DATEN.leistungen.map((l) => ({ wert: l.id, html: `<b>${l.name}</b><small>${l.info}, ${l.minuten}\u00a0Min.</small><strong>${l.preis} €</strong>` })), wahl.leistung.id, waehleLeistung);
 const waehleWer = (id) => {
   wahl.wer = DATEN.team.find((t) => t.id === id) || null;
   const r = $(`input[name="wer"][value="${id}"]`);
@@ -92,34 +93,56 @@ form.addEventListener('submit', (e) => {
 });
 
 const heute = oeffnung(jetzt), min = jetzt.getHours() * 60 + jetzt.getMinutes();
-$('#heute').textContent = !heute ? 'Heute ist geschlossen.' : min < heute[0] ? `Heute ab ${uhr(heute[0])} Uhr geöffnet.` : min < heute[1] ? `Heute bis ${uhr(heute[1])} Uhr geöffnet.` : 'Für heute ist geschlossen.';
+$('#heute').textContent = istUnklar(jetzt) ? 'Ob heute offen ist, erfährst du am Telefon.' : !heute ? 'Heute ist zu.' : min < heute[0] ? `Heute offen ab ${uhr(heute[0])} Uhr.` : min < heute[1] ? `Gerade offen, bis ${uhr(heute[1])} Uhr.` : 'Für heute ist Feierabend.';
 
-// Team: ein Name ist gewählt, die anderen bleiben als Knöpfe stehen
-const namen = [...document.querySelectorAll('[data-zeige]')];
-const zeigePerson = (id) => {
-  namen.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.zeige === id)));
-  document.querySelectorAll('.person').forEach((p) => { p.hidden = p.id !== `person-${id}`; });
-};
-namen.forEach((k) => k.addEventListener('click', () => zeigePerson(k.dataset.zeige)));
+// Team: ein Feld ist offen, die anderen warten schmal daneben
+const personen = [...document.querySelectorAll('.person')];
+const zeigePerson = (id) => personen.forEach((p) => {
+  const da = p.id === `person-${id}`;
+  p.classList.toggle('ist-da', da);
+  $('.person__name', p).setAttribute('aria-expanded', String(da));
+});
+personen.forEach((p) => $('.person__name', p).addEventListener('click', () => zeigePerson(p.id.slice(7))));
 zeigePerson(DATEN.team[0].id);
 
-// Bewertungen nach Thema; am Handy erst fünf, dann alle
-const wand = $('#wand'), mehr = $('#mehr');
-document.querySelectorAll('[data-thema]').forEach((k, _, alle) => k.addEventListener('click', () => {
-  alle.forEach((x) => x.setAttribute('aria-pressed', String(x === k)));
-  const t = k.dataset.thema;
-  wand.querySelectorAll('figure').forEach((f) => { f.hidden = t !== 'alle' && !f.dataset.themen.split(' ').includes(t); });
-  wand.classList.toggle('kurz', t === 'alle' && !mehr.dataset.offen);
-  mehr.hidden = t !== 'alle' || Boolean(mehr.dataset.offen);
-}));
-mehr.addEventListener('click', () => { mehr.dataset.offen = '1'; wand.classList.remove('kurz'); mehr.hidden = true; const f = wand.querySelectorAll('figure')[5]; f.tabIndex = -1; f.focus({ preventScroll: true }); });
-
-const leiste = $('#leiste');
-const sicht = new Set();
+// Knopfleiste am Handy: nur dort, wo kein anderer Buchungsknopf zu sehen ist
+const leiste = $('#leiste'), sicht = new Set();
 const io = new IntersectionObserver((es) => {
   es.forEach((x) => (x.isIntersecting ? sicht.add(x.target) : sicht.delete(x.target)));
   leiste.classList.toggle('ist-da', sicht.size === 0);
 }, { rootMargin: '-30% 0px' });
-[$('.hero'), $('#termin'), $('footer')].forEach((el) => io.observe(el));
+[$('.buehne'), $('#termin'), $('footer')].forEach((el) => io.observe(el));
 
-starteSaeule($('#saeule'), $('#saeule-knopf'));
+// Bühne: erst wenn 3D läuft, wird aus den vier Bildern eine Scrollstrecke
+const wurzel = document.documentElement, buehne = $('.buehne'), pause = $('#pause');
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const b3d = ruhig ? null : starteBuehne($('#leinwand'));
+if (b3d) {
+  wurzel.classList.add('hat-3d');
+  const lies = () => {
+    const h = buehne.offsetHeight - innerHeight;
+    b3d.setze(h > 0 ? Math.min(1, Math.max(0, (scrollY - buehne.offsetTop) / h)) : 0);
+  };
+  addEventListener('scroll', lies, { passive: true }); addEventListener('resize', lies); lies();
+  b3d.beiStufe = (n) => { buehne.dataset.stufe = n; };
+}
+pause.hidden = ruhig;
+pause.addEventListener('click', () => {
+  const still = wurzel.classList.toggle('still');
+  pause.textContent = still ? 'Bewegung an' : 'Bewegung aus';
+  b3d?.halte(still);
+});
+
+// An der Lampe reiben: Rauch und eine echte Kundenstimme
+const geist = $('#geist'), stimmen = DATEN.bewertungen.filter(([t]) => t.length < 100);
+let nr = 0, weg = 0;
+function reibe() {
+  b3d?.reibe(1);
+  const [t, von] = stimmen[nr++ % stimmen.length];
+  geist.replaceChildren(Object.assign(document.createElement('span'), { textContent: `„${t}“` }), Object.assign(document.createElement('small'), { textContent: von }));
+  geist.classList.remove('neu'); void geist.offsetWidth; geist.classList.add('neu');
+}
+$('#reiben').addEventListener('click', reibe);
+const griff = $('#lampenfeld');
+griff.addEventListener('click', reibe);
+griff.addEventListener('pointermove', (e) => { weg += Math.abs(e.movementX) + Math.abs(e.movementY); if (e.pointerType === 'mouse' && weg > 1100) { weg = 0; reibe(); } });
