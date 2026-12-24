@@ -6,105 +6,132 @@
 <meta name="robots" content="noindex, nofollow">
 <script>document.documentElement.classList.add('js');</script>
 <title>Alaadin Barbershop in Weinstadt-Endersbach (Entwurf)</title>
-<meta name="description" content="Herrenfriseur und Barber in der Schafgasse 2 in Endersbach. Preise ansehen und Termin anfragen.">
-<meta name="theme-color" content="#0b0705">
+<meta name="description" content="Herrenfriseur und Barber in der Schafgasse 2 in Endersbach. Bewertungen lesen, Friseur aussuchen, Termin anfragen.">
+<meta name="theme-color" content="#f8f7f3">
 <style>{{css}}</style>
 </head>
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt</a>
-<p class="entwurf">Unverbindlicher Entwurf, nicht vom Laden veröffentlicht. Preise sind Beispiele.</p>
-<header class="nav">
-  <div class="container nav__in">
-    <a class="marke" href="#inhalt">Alaadin Barbershop</a>
-    <nav aria-label="Seite"><a href="#preise">Preise</a><a href="#besuch">Zeiten und Weg</a></nav>
-  </div>
-</header>
+<svg width="0" height="0" class="visually-hidden" aria-hidden="true"><symbol id="stern" viewBox="0 0 24 24" width="24" height="24" overflow="visible"><path d="M12 1.8l3.1 6.7 7.3.8-5.4 5 1.5 7.2L12 17.9l-6.5 3.6L7 14.3l-5.4-5 7.3-.8z"/></symbol></svg>
+<p class="entwurf">Unverbindlicher Entwurf, nicht vom Laden veröffentlicht. Preise und Team sind noch nicht bestätigt.</p>
 
-<main id="inhalt">
-  <section class="hero">
-    <div class="container hero__in">
-      <div class="hero__text">
-        <h1 class="display"><span>Schnitt</span> <span>sitzt.</span> <span>Bart <span class="hot">auch.</span></span></h1>
+<div class="hero">
+  <div class="container hero__in">
+    <div class="hero__feld" aria-hidden="true"></div>
+    <header class="nav">
+      <a class="wordmark" href="#inhalt"><span>Alaadin</span><span>Barbershop</span></a>
+      <nav aria-label="Seite"><a href="#stimmen">Bewertungen</a><a href="#team">Team</a><a href="#preise">Preise</a><a href="#besuch">Zeiten</a></nav>
+    </header>
+    <main id="inhalt" class="hero__blatt">
+      <h1 class="poster"><span>„Die besten</span> <span>Friseure im</span> <span>Rems Murr Kreis.“</span></h1>
+      <p class="poster poster--ueber" aria-hidden="true"><span>„Die besten</span> <span>Friseure im</span> <span>Rems Murr Kreis.“</span></p>
+      <div class="hero__fuss">
+        <p class="von">Haldun S. über den Alaadin Barbershop</p>
         <p class="lead">Haare und Bart in der Schafgasse 2 in Endersbach.</p>
         <div class="aktionen">
           <a class="btn btn--primary" href="#termin">Termin anfragen</a>
           <a class="btn btn--secondary" href="tel:+4971511671768">07151 1671768</a>
         </div>
       </div>
+      <div class="hero__note">
+        <p class="zahl">4,8</p>
+        {{schnitt}}
+        <p>aus 398 Google-Bewertungen</p>
+      </div>
       <div class="hero__bild">
         <div class="saeule" id="saeule" role="img" aria-label="Eine sich drehende Barbersäule mit roten, weißen und blauen Streifen"></div>
         <button class="textknopf" id="saeule-knopf" type="button">Säule anhalten</button>
       </div>
-    </div>
-  </section>
+    </main>
+  </div>
+</div>
 
-  <section class="preise" id="preise">
-    <div class="container">
-      <div class="kopf">
-        <h2>Was es kostet</h2>
-        <p class="lead">Beispielpreise. Die echten trägt der Laden ein.</p>
-      </div>
-      <ul class="liste">{{preise}}</ul>
+<section class="stimmen" id="stimmen">
+  <div class="container">
+    <div class="stimmen__kopf">
+      <h2>Das sagen die Kunden</h2>
+      <div class="themen" role="group" aria-label="Bewertungen nach Thema">{{themen}}</div>
     </div>
-  </section>
+    <div class="wand kurz" id="wand" aria-live="polite">{{bewertungen}}
+    </div>
+    <button class="btn btn--primary" id="mehr" type="button">Mehr Bewertungen</button>
+    <p class="klein">Auswahl aus den Google-Bewertungen, teils gekürzt. <a href="https://www.google.com/maps/search/?api=1&amp;query=Alaadin+Barbershop%2C+Schafgasse+2%2C+71384+Weinstadt" target="_blank" rel="noopener">Alle bei Google lesen</a></p>
+  </div>
+</section>
 
-  <section class="termin" id="termin">
-    <div class="container">
-      <h2>Dein Termin</h2>
-      <form class="buchung" id="anfrage" novalidate>
-        <div class="felder">
-          <fieldset><legend>Was machen wir?</legend><div class="opts" id="leistungen"></div></fieldset>
-          <fieldset><legend>Welcher Tag passt?</legend><div class="opts opts--tage" id="tage"></div></fieldset>
-          <fieldset><legend>Um wie viel Uhr?</legend><div class="opts opts--zeit" id="zeiten"></div></fieldset>
-          <noscript><p>Ohne JavaScript geht die Anfrage am schnellsten per Telefon: 07151 1671768.</p></noscript>
-        </div>
-        <div class="bon">
-          <p class="bon__zeile"><span id="bon-was">Haarschnitt</span> <span id="bon-tag"></span> <span id="bon-zeit"></span></p>
-          <div class="feld"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required aria-describedby="hilfe"></div>
-          <div class="feld"><label for="tel">Telefon</label><input id="tel" name="tel" type="tel" autocomplete="tel" required aria-describedby="hilfe"></div>
-          <button class="btn btn--aufrot" type="submit">Termin anfragen</button>
-          <p class="hilfe" id="hilfe" aria-live="polite"></p>
-        </div>
-      </form>
-      <div class="vorschau" id="vorschau" tabindex="-1" hidden>
-        <h3>Es wurde nichts gesendet</h3>
-        <p>Im Entwurf ist der Versand noch aus. Diese Nachricht bekäme der Laden:</p>
-        <p class="vorschau__text" id="vorschau-text"></p>
-      </div>
+<section class="team" id="team">
+  <div class="container">
+    <div class="team__kopf">
+      <h2>Zu wem willst du?</h2>
+      <div class="namen" role="group" aria-label="Friseur auswählen">{{namen}}</div>
     </div>
-  </section>
-
-  <section class="note">
-    <div class="container note__in">
-      <p class="note__zahl">4,8</p>
-      <p class="lead">Sterne im Schnitt aus 398 Google-Bewertungen.</p>
+    <div class="personen" aria-live="polite">{{personen}}
     </div>
-  </section>
+    <p class="klein">Vornamen aus Kundenbewertungen. Der Laden bestätigt noch, wer heute im Team ist.</p>
+  </div>
+</section>
 {{fotos}}
-  <section class="besuch" id="besuch">
-    <div class="container besuch__in">
-      <div>
-        <h2>Komm vorbei</h2>
-        <p class="lead" id="heute"></p>
-        <address>Alaadin Barbershop<br>Schafgasse 2<br>71384 Weinstadt-Endersbach</address>
-        <a class="weg" href="https://www.google.com/maps/dir/?api=1&amp;destination=Alaadin+Barbershop%2C+Schafgasse+2%2C+71384+Weinstadt" target="_blank" rel="noopener">Route in Google Maps öffnen</a>
+<section class="preise" id="preise">
+  <div class="container preise__in">
+    <div><h2>Preise</h2><p class="lead">Das sind Beispiele. Die echten Preise trägt der Laden ein.</p></div>
+    <table class="tafel">
+      <caption class="visually-hidden">Beispielpreise</caption>
+      <tbody>{{preise}}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="termin" id="termin">
+  <div class="container">
+    <h2>Dein Termin</h2>
+    <form class="buchung" id="anfrage" novalidate>
+      <div class="felder">
+        <fieldset><legend>Was machen wir?</legend><div class="opts" id="leistungen"></div></fieldset>
+        <fieldset><legend>Bei wem?</legend><div class="opts" id="wer"></div></fieldset>
+        <fieldset><legend>Welcher Tag passt?</legend><div class="opts opts--raster" id="tage"></div></fieldset>
+        <fieldset><legend>Um wie viel Uhr?</legend><div class="opts opts--raster" id="zeiten"></div></fieldset>
+        <noscript><p>Ohne JavaScript geht die Anfrage am schnellsten per Telefon: 07151 1671768.</p></noscript>
       </div>
-      <table>
-        <caption class="visually-hidden">Öffnungszeiten</caption>
-        <tbody>
-          <tr><th scope="row">Montag bis Freitag</th><td>9:30 bis 19:00</td></tr>
-          <tr><th scope="row">Samstag</th><td>9:00 bis 17:00</td></tr>
-          <tr><th scope="row">Sonntag</th><td>geschlossen</td></tr>
-        </tbody>
-      </table>
+      <div class="bon">
+        <p class="bon__zeile"><span id="bon-was">Haarschnitt</span> <span id="bon-wer"></span> <span id="bon-tag"></span> <span id="bon-zeit"></span></p>
+        <div class="feld"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required aria-describedby="hilfe"></div>
+        <div class="feld"><label for="tel">Telefon</label><input id="tel" name="tel" type="tel" autocomplete="tel" required aria-describedby="hilfe"></div>
+        <button class="btn btn--primary" type="submit">Termin anfragen</button>
+        <p class="hilfe" id="hilfe" aria-live="polite"></p>
+        <div class="vorschau" id="vorschau" tabindex="-1" hidden>
+          <h3>Es wurde nichts gesendet</h3>
+          <p>Im Entwurf ist der Versand noch aus. Diese Nachricht bekäme der Laden:</p>
+          <p class="vorschau__text" id="vorschau-text"></p>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="besuch" id="besuch">
+  <div class="container besuch__in">
+    <h2>Komm vorbei</h2>
+    <div>
+      <p class="lead" id="heute"></p>
+      <address>Schafgasse 2<br>71384 Weinstadt-Endersbach</address>
+      <a class="btn btn--secondary" href="https://www.google.com/maps/dir/?api=1&amp;destination=Alaadin+Barbershop%2C+Schafgasse+2%2C+71384+Weinstadt" target="_blank" rel="noopener">Route in Google Maps öffnen</a>
     </div>
-  </section>
-</main>
+    <table>
+      <caption class="visually-hidden">Öffnungszeiten</caption>
+      <tbody>
+        <tr><th scope="row">Montag bis Freitag</th><td>9:30 bis 19:00</td></tr>
+        <tr><th scope="row">Samstag</th><td>9:00 bis 17:00</td></tr>
+        <tr><th scope="row">Sonntag</th><td>geschlossen</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
 
 <footer>
   <div class="container fuss">
-    <p class="fuss__marke">Alaadin Barbershop</p>
-    <p>Impressum und Datenschutzerklärung kommen vor der Veröffentlichung dazu.</p>
+    <p class="wordmark wordmark--gross"><span>Alaadin</span><span>Barbershop</span></p>
+    <p class="klein">Impressum und Datenschutzerklärung kommen vor der Veröffentlichung dazu.</p>
   </div>
 </footer>
 
