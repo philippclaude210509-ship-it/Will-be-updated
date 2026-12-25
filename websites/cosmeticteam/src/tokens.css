@@ -11,6 +11,7 @@
   --schwarz: oklch(15.5% 0.008 55); --kohle: oklch(20.5% 0.01 55); --knochen: oklch(94% 0.014 82); --sand: oklch(89% 0.022 78); --cognac: oklch(71% 0.165 52);
   --beere-tief: oklch(30% 0.085 5); --beere: oklch(42% 0.105 4); --himbeer: oklch(52% 0.14 356); --champagner: oklch(86% 0.06 82); --champagner-hell: oklch(94% 0.03 84); --mauve: oklch(65% 0.035 22); --mauve-hell: oklch(91% 0.014 20); --rose: oklch(92% 0.028 2); --weiss: oklch(99% 0.004 10); --tinte: oklch(27% 0.06 5);
   --champagner-28: oklch(94% 0.03 84 / 0.28);
+  --streifen: 34px;
   --rand: max(var(--gutter), calc((100vw - 1440px) / 2 + var(--gutter)));
   --color-paper: var(--weiss); --color-paper-2: var(--rose); --color-paper-3: var(--mauve-hell);
   --color-ink: var(--tinte); --color-ink-2: oklch(36% 0.05 5); --color-muted: oklch(44% 0.035 5);

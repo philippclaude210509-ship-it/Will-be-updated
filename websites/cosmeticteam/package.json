@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs", "live": "node build.mjs live"
   },
   "devDependencies": {
     "@fontsource-variable/ysabeau": "^5.3.1",

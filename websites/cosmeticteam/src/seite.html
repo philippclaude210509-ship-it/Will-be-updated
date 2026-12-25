@@ -1,19 +1,18 @@
 <!doctype html>
-<html lang="de">
+<html lang="de"{{klasse}}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
+{{kopf}}
 <script>document.documentElement.classList.add('js');</script>
-<title>cosmeticteam in Weinstadt-Endersbach (Entwurf)</title>
-<meta name="description" content="Kosmetik, Massage und Fußpflege bei Heike Isele-Schulze, Schmiedgasse 6 in Endersbach.">
+<title>cosmeticteam: Kosmetik, Massage und Fußpflege in Weinstadt-Endersbach</title>
+<meta name="description" content="Gesichtsbehandlungen, Anti-Aging, Massage, Maniküre und Fußpflege bei Heike Isele-Schulze, Schmiedgasse 6 in Endersbach. Preise ansehen und Termin anfragen.">
 <meta name="theme-color" content="#4a1c2b">
 <style>{{css}}</style>
 </head>
 <body>
 <a class="skip" href="#termin">Direkt zum Termin</a>
-<p class="entwurf">Unverbindlicher Entwurf, nicht vom Studio. Bilder und Preise stammen von der jetzigen Website.</p>
-<header class="kopf"><nav class="container" aria-label="Seite"><a href="#preise">Preise</a><a href="#termin">Termin</a><a href="#studio">Studio</a><a href="#kontakt">Kontakt</a></nav></header>
+{{entwurf}}<header class="kopf"><nav class="container" aria-label="Seite"><a href="#preise">Preise</a><a href="#termin">Termin</a><a href="#studio">Studio</a><a href="#kontakt">Kontakt</a></nav></header>
 <main>
 <section class="start">
   <div class="container"><h1><b>cosmetic</b>team</h1></div>
@@ -54,13 +53,14 @@
         </div></fieldset>
         <div class="feld"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required aria-describedby="hilfe"></div>
         <div class="feld"><label for="tel">Telefon</label><input id="tel" name="tel" type="tel" autocomplete="tel" required aria-describedby="hilfe"></div>
-        <button class="btn" type="submit">Termin anfragen</button>
+        <div class="aktionen"><button class="btn" type="submit" value="whatsapp">Per WhatsApp anfragen</button><button class="btn btn--leer" type="submit" value="mail">Per E-Mail</button></div>
+        <p class="klein">Ihr Termin steht, sobald wir ihn bestätigen.</p>
         <p class="hilfe" id="hilfe" aria-live="polite"></p>
         <noscript><p>Ohne JavaScript geht es am schnellsten per Telefon: 07151 906296.</p></noscript>
         <div class="vorschau" id="vorschau" tabindex="-1" hidden>
-          <h3>Es wurde nichts gesendet</h3>
-          <p>Im Entwurf ist der Versand noch aus. Diese Nachricht bekäme das Studio per WhatsApp:</p>
+          {{hinweis}}
           <p class="vorschau__text" id="vorschau-text"></p>
+          <a class="link" id="vorschau-link" href="#termin" target="_blank" rel="noopener">WhatsApp öffnen</a>
         </div>
       </div>
     </form>
@@ -81,10 +81,11 @@
     <h2>Schmiedgasse 6<br>in Endersbach</h2>
     <div class="kontakt__spalten">
       <div><h3>Anrufen oder schreiben</h3><p><a class="link" href="tel:+497151906296">07151 906296</a></p><p><a class="link" href="tel:+491703421593">0170 3421593</a> (auch WhatsApp)</p><p><a class="link" href="mailto:info@cosmeticteam-endersbach.de">info@cosmeticteam-endersbach.de</a></p></div>
-      <div><h3>Vorbeikommen</h3><p>Schmiedgasse 6, 71384 Weinstadt</p><p><a class="link" href="https://www.google.com/maps/dir/?api=1&amp;destination=cosmeticteam%2C+Schmiedgasse+6%2C+71384+Weinstadt" target="_blank" rel="noopener">Route öffnen</a></p><p><span class="fehlt">Öffnungszeiten fehlen noch</span></p></div>
+      <div><h3>Vorbeikommen</h3><p>Schmiedgasse 6, 71384 Weinstadt</p><p><a class="link" href="https://www.google.com/maps/dir/?api=1&amp;destination=cosmeticteam%2C+Schmiedgasse+6%2C+71384+Weinstadt" target="_blank" rel="noopener">Route öffnen</a></p>{{zeiten}}</div>
       <div><h3>Mitarbeiten</h3><p>Das Studio sucht eine Kosmetikerin oder einen Kosmetiker.</p><p><a class="link" href="mailto:info@cosmeticteam-endersbach.de?subject=Bewerbung">Bewerben</a></p></div>
-      <div id="impressum"><h3>Impressum</h3><p>cosmeticteam, Inhaberin Heike Isele-Schulze, Schmiedgasse 6, 71384 Weinstadt</p><p><span class="fehlt">Steuerangabe prüfen</span></p><p><span class="fehlt">Datenschutz kommt vor dem Start</span></p></div>
+      <div id="impressum"><h3>Impressum</h3><p>Angaben nach § 5 DDG</p><p>cosmeticteam, Inhaberin Heike Isele-Schulze, Schmiedgasse 6, 71384 Weinstadt</p>{{ust}}</div>
     </div>
+    <details class="datenschutz" id="datenschutz"><summary>Datenschutzerklärung</summary>{{datenschutz}}</details>
   </div>
 </footer>
 

@@ -1,9 +1,25 @@
 // Alles, was das Studio später selbst ändern will, steht hier.
 // Texte und Preise: www.cosmeticteam-endersbach.de, abgerufen im Dezember 2026.
 export const DATEN = {
-  // Im Entwurf wird nichts verschickt. Auf true öffnet die Anfrage WhatsApp mit fertigem Text.
-  versand: false,
+  // ---- Vom Studio ausfüllen lassen. Solange hier etwas fehlt, baut `npm run live` nicht. ----
+  // Beispiel: [['Montag bis Freitag', '9:00 bis 18:00'], ['Samstag', 'geschlossen']]
+  oeffnungszeiten: [],
+  // USt-IdNr. (DE und 9 Ziffern). Hat das Studio keine, hier 'keine' eintragen.
+  ustId: '',
+  // Name und Anschrift der Firma, bei der die Website liegt, für die Datenschutzerklärung.
+  hoster: '',
+  // Auf true setzen, sobald das Studio es bestätigt hat.
+  bestaetigt: {
+    'Fotos dürfen verwendet werden, auch das Porträt': false,
+    'Preise und Behandlungen sind aktuell': false,
+    'Raumnamen passen zu den Fotos': false,
+    'Anfragen dürfen per WhatsApp und E-Mail kommen': false,
+    'Impressum und Datenschutz sind geprüft': false,
+  },
+  // ---- Kontakt, von der bisherigen Website ----
+  domain: 'https://www.cosmeticteam-endersbach.de/',
   whatsapp: '491703421593',
+  email: 'info@cosmeticteam-endersbach.de',
   // Jede Behandlung: name, text, preise als [Dauer oder Zusatz, Preis]
   bereiche: [
     { id: 'aging', name: 'Anti-Aging', gruppen: [
@@ -31,7 +47,7 @@ export const DATEN = {
       { behandlungen: [
         { name: 'Wolke 7', text: 'Fußbad, Peeling, Fußpflege, Massage und Packung.', preise: [['65 Minuten', '79 €']] },
         { name: 'Fußreflexzonen-Massage', text: 'Auf Wunsch mit Edelsteinen.', preise: [['45 Minuten', '59 €']] },
-        { name: 'Basic Fußpflege', text: 'Pflege für Füße und Nägel.', preise: [['30 Minuten', 'ab 52 €'], ['Mit Lack', 'ab 58 €'], ['Mit French-Lack', 'ab 63 €']] },
+        { name: 'Basic Fußpflege', text: 'Auf Wunsch mit Lack oder French-Lack.', preise: [['30 Minuten', 'ab 52 €'], ['Mit Lack', 'ab 58 €'], ['Mit French-Lack', 'ab 63 €']] },
         { name: 'Maniküre', text: 'Basic oder mit Peeling und Paraffinbad oder Spezial-Maske.', preise: [['Basic', '35 €'], ['Basic mit Lack', 'ab 48 €'], ['45 Minuten, mit Peeling', '69 €']] },
         { name: 'Basische Figur- und Cellulitebehandlung', text: 'Mit Peeling.', preise: [['Einzeln', '52 €'], ['10er-Abo', '470 €']] },
         { name: 'Ohrkerzen', text: 'Zur Tiefenentspannung.', preise: [['30 Minuten', '35 €']] },
@@ -46,7 +62,7 @@ export const DATEN = {
     { bild: 'schildglueck', b: 800, h: 533, text: 'Hinter dieser Tür: Glückszeit' },
     { bild: 'glueckszeit', b: 800, h: 533, text: 'Liege, Kerzenlicht, Orchidee' },
     { bild: 'schildsonne', b: 800, h: 533, text: 'Und nebenan: Sonnenreich' },
-    { bild: 'sonnenreich', b: 719, h: 600, text: 'Viel Licht für die Haut' },
+    { bild: 'sonnenreich', b: 719, h: 600, text: 'Behandeln bei Tageslicht' },
     { bild: 'ruheraum', b: 800, h: 577, text: 'Zurücklehnen' },
     { bild: 'sessel', b: 800, h: 533, text: 'Platz zum Ankommen' },
     { bild: 'terrasse', b: 800, h: 533, text: 'Die Terrasse mit Feuerkorb' },

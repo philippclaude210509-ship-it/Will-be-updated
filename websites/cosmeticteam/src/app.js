@@ -61,8 +61,15 @@ form.addEventListener('submit', (e) => {
   const wann = tag.value ? new Date(`${tag.value}T12:00`).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Tag egal';
   const zeit = form.elements.zeit.value;
   const text = `Guten Tag, ich wünsche mir einen Termin. ${wunsch.size ? [...wunsch.keys()].join(', ') : 'Beratung'}. ${wann}${zeit === 'egal' ? '' : `, ${zeit}`}. Name: ${name.value.trim()}, Telefon: ${tel.value.trim()}`;
-  if (DATEN.versand) { window.open(`https://wa.me/${DATEN.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener'); return; }
+  // In der Vorschau bleibt der Empfänger leer: WhatsApp und Mailprogramm fragen dann, an wen es gehen soll.
+  const mail = e.submitter?.value === 'mail';
+  const url = mail
+    ? `mailto:${LIVE ? DATEN.email : ''}?subject=${encodeURIComponent('Terminanfrage')}&body=${encodeURIComponent(text)}`
+    : `https://wa.me/${LIVE ? DATEN.whatsapp : ''}?text=${encodeURIComponent(text)}`;
+  const link = $('#vorschau-link');
+  link.href = url; link.textContent = mail ? 'E-Mail öffnen' : 'WhatsApp öffnen';
   $('#vorschau-text').textContent = text; vorschau.hidden = false; vorschau.focus();
+  if (LIVE) mail ? location.assign(url) : window.open(url, '_blank', 'noopener');
 });
 
 // Rundgang mit Knöpfen
