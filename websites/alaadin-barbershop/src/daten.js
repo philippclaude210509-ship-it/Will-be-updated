@@ -4,14 +4,17 @@ export const DATEN = {
   whatsapp: '',
   // BEISPIELE: Preise und Dauer sind nicht vom Laden bestätigt.
   leistungen: [
-    { id: 'schnitt', name: 'Haarschnitt', info: 'Schneiden und stylen', minuten: 30, preis: 25,
-      wunsch: { wort: 'Haare', satz: 'Dein erster Wunsch', zitat: ['Immer einen perfekten Schnitt!', 'Roland H.'] } },
-    { id: 'bart', name: 'Bart', info: 'Trimmen und Konturen', minuten: 20, preis: 15,
-      wunsch: { wort: 'Bart', satz: 'Dein zweiter Wunsch', zitat: ['Bart Stutzen top und fairer Preis - auf jeden Fall wieder', 'Alexander S.'] } },
-    { id: 'rasur', name: 'Rasur', info: 'Mit heißem Handtuch', minuten: 30, preis: 20,
-      wunsch: { wort: 'Rasur', satz: 'Dein dritter Wunsch', zitat: ['Ob Frisur oder Rasur hier wird man immer gut bedient.', 'Walter H.'] } },
+    { id: 'schnitt', name: 'Haarschnitt', info: 'Schneiden und stylen', minuten: 30, preis: 25 },
+    { id: 'bart', name: 'Bart', info: 'Trimmen und Konturen', minuten: 20, preis: 15 },
+    { id: 'rasur', name: 'Rasur', info: 'Mit heißem Handtuch', minuten: 30, preis: 20 },
     { id: 'beides', name: 'Haare und Bart', info: 'Beides in einem Termin', minuten: 50, preis: 35 },
   ],
+  // Beispielfotos aus src/beispielfotos. Ein eigenes Bild in fotos/ mit gleichem Namen ersetzt sie.
+  beispielfotos: {
+    start: { alt: 'Rasur mit dem Rasiermesser', seite: 'https://commons.wikimedia.org/wiki/File:Attractive_hairdresser_is_shaving_male_beard_with_the_knife.jpg' },
+    laden: { alt: 'Haarschnitt mit Maschine und Kamm', seite: 'https://commons.wikimedia.org/wiki/File:Barber_cutting_hair_with_comb._Back_view_of_young_man_in_barber_shop.jpg' },
+    preise: { alt: 'Maschinenschnitt am Hinterkopf', seite: 'https://commons.wikimedia.org/wiki/File:Barber_cutting_hair_with_comb._Back_view_of_man_in_barber_shop.jpg' },
+  },
   // Vornamen stammen aus öffentlichen Kundenbewertungen. Der Laden muss bestätigen, wer heute dort arbeitet.
   // Foto dazu: fotos/team-<id>.jpg
   team: [
@@ -31,13 +34,14 @@ export const DATEN = {
   bewertungen: [
     ['Reden bringt nichts. Einfach vorbei gehen und selbst erleben. Die machen einen affen zu einem Modell', 'fu ras'],
     ['Ich war mit meinem sechsjährigen Sohn dort. Spontan, ohne Termin. Er kam sofort dran und der Frisör war super nett und professionell.', 'Margarita B.'],
+    ['Immer einen perfekten Schnitt!', 'Roland H.'],
     ['Von Tag 1 Kunde, fahre regelmäßig fast eine Stunde hin nur für haare, bart und Augenbrauen, was es mir definitiv Wert ist.', 'Gianni R.'],
     ['Ich bin seit Jahren Stammkunde bei diesen Jungs, das Problem ist nur, ich kann nicht alle zum Urlaub mitnehmen', 'EDO Umzüge'],
     ['Schnell und günstig. Kurze Wartezeiten. Gute Haarschnitte. Freundliches Personal.', 'Michael W.'],
-    ['Super Barbershop, ich habe mir meine Haare sowie meinen Bart schneiden lassen und bin mehr als zufrieden.', 'Nico'],
+    ['Bart Stutzen top und fairer Preis - auf jeden Fall wieder', 'Alexander S.'],
     ['Sehr nette Menschen, mein Sohn hat zum ersten Mal gesagt das er da unbedingt wieder hin möchte.', 'Salvatore C.'],
     ['Gute Jungs! Freundlich und beherrschen ihr Handwerk 1A. Außerdem sehr sauberer Laden.', 'Nick'],
-    ['Ich kam direkt ohne Wartezeit dran. Die Mitarbeiter waren sehr freundlich und haben mir gut bei der Beratung zugehört & sind aufmerksam auf meine Wünsche eingegangen.', 'Günther O.'],
+    ['Ob Frisur oder Rasur hier wird man immer gut bedient.', 'Walter H.'],
     ['Ein gutes Händchen für Kinder. Mein Sohn geht sehr gerne zu den Jungs.', 'A. K.'],
     ['Besonders behutsam bei Kindern! Ganz toll', 'Hayat K.'],
   ],

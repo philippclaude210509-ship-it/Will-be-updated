@@ -1,4 +1,8 @@
 Fotos hier ablegen (jpg, png oder webp), dann `npm run build`. Nur Fotos nehmen, die der Laden freigegeben hat.
 
+- `start.jpg`: großes Startbild, quer, unten dunkel. Ersetzt das Beispielfoto.
+- `laden.jpg`: hochkant, neben der Adresse.
+- `preise.jpg`: quer oder hochkant, neben den Preisen.
 - Friseure: `team-alaa.jpg`, `team-musti.jpg`, `team-saed.jpg`, `team-valeria.jpg`. Jede gezeigte Person muss zustimmen.
-- Laden: die ersten zwei anderen Bilder nach Dateinamen. Der Name wird zur Bildbeschreibung, zum Beispiel `1-Der Laden von innen.jpg`.
+
+Sind alle drei Beispielfotos ersetzt, verschwindet auch der Bildnachweis im Impressum.

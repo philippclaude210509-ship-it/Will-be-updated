@@ -8,14 +8,16 @@
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --nacht: oklch(27% 0.05 188); --nacht-2: oklch(34% 0.055 188); --creme: oklch(96% 0.03 92);
-  --safran: oklch(82% 0.165 78); --himbeer: oklch(51% 0.2 10); --eis: oklch(93% 0.035 185); --kupfer: oklch(71% 0.16 45);
-  --color-paper: var(--nacht); --color-paper-2: var(--nacht-2); --color-paper-3: oklch(40% 0.055 188);
-  --color-ink: var(--creme); --color-ink-2: oklch(90% 0.03 110); --color-muted: oklch(80% 0.03 150);
-  --color-rule: oklch(46% 0.05 188);
-  --color-accent: var(--safran); --color-accent-ink: var(--nacht); --color-focus: var(--safran);
-  --font-display: "Rakkas", ui-serif, Georgia, serif; --font-body: "Readex Pro", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
-  --radius-card: 14px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
-  --tracking-display: -0.01em; --display-weight: 400;
-  --text-titel: min(14.6vw, 22svh, 17rem); --text-wort: min(36vw, 62svh); --text-kopf: clamp(3.25rem, 8.6vw, 9rem); --text-stimme: clamp(1.375rem, 1vw + 1rem, 2rem); --text-zahl: clamp(9rem, 27vw, 26rem);
+  --schwarz: oklch(15.5% 0.008 55); --kohle: oklch(20.5% 0.01 55); --knochen: oklch(94% 0.014 82); --sand: oklch(89% 0.022 78); --cognac: oklch(71% 0.165 52);
+  --rand: max(var(--gutter), calc((100vw - 1440px) / 2 + var(--gutter)));
+  --tinte-2: oklch(33% 0.015 55); --tinte-3: oklch(44% 0.018 55); --sand-linie: oklch(78% 0.02 75); --feldrand: oklch(55% 0.015 60);
+  --schatten-12: oklch(15.5% 0.008 55 / 0.12); --schatten-45: oklch(15.5% 0.008 55 / 0.45); --schatten-65: oklch(15.5% 0.008 55 / 0.65); --schatten-72: oklch(15.5% 0.008 55 / 0.72);
+  --color-paper: var(--schwarz); --color-paper-2: var(--kohle); --color-paper-3: oklch(27% 0.012 55);
+  --color-ink: var(--knochen); --color-ink-2: oklch(84% 0.014 78); --color-muted: oklch(73% 0.016 72);
+  --color-rule: oklch(36% 0.012 55);
+  --color-accent: var(--cognac); --color-accent-ink: var(--schwarz); --color-focus: var(--cognac);
+  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display); --font-outlier: var(--font-display);
+  --radius-card: 0px; --radius-pill: 2px; --rule-hair: 1px; --shadow-card: none;
+  --tracking-display: -0.015em; --display-weight: 900;
+  --text-name: min(calc((min(100vw, 1440px) - 2 * var(--gutter)) / 3.36), 52svh); --text-kopf: clamp(4rem, 11vw, 11rem); --text-person: clamp(3.5rem, 8.4vw, 8.5rem); --text-preis: clamp(2rem, 3.6vw, 3.5rem); --text-zahl: clamp(9rem, 26vw, 25rem);
 }

@@ -6,72 +6,73 @@
 <meta name="robots" content="noindex, nofollow">
 <script>document.documentElement.classList.add('js');</script>
 <title>Alaadin Barbershop in Weinstadt-Endersbach (Entwurf)</title>
-<meta name="description" content="Du hast drei Wünsche frei: Haare, Bart, Rasur. Alaadin Barbershop, Schafgasse 2 in Endersbach.">
-<meta name="theme-color" content="#0b2f2c">
+<meta name="description" content="Alaadin Barbershop, Schafgasse 2 in Weinstadt-Endersbach. Termine, Preise und Bewertungen.">
+<meta name="theme-color" content="#0f0c0a">
 <style>{{css}}</style>
 </head>
 <body>
-<a class="skip" href="#termin">Direkt zum Termin</a>
+<a class="skip" href="#termine">Direkt zum Termin</a>
 <svg width="0" height="0" class="visually-hidden" aria-hidden="true"><symbol id="stern" viewBox="0 0 24 24" width="24" height="24" overflow="visible"><path d="M12 1.8l3.1 6.7 7.3.8-5.4 5 1.5 7.2L12 17.9l-6.5 3.6L7 14.3l-5.4-5 7.3-.8z"/></symbol></svg>
+<p class="entwurf">Entwurf, nicht vom Laden. Fotos und Preise sind Beispiele, das Team ist noch nicht bestätigt.</p>
+<header class="kopf"><div class="container">
+  <a class="marke" href="#">Alaadin</a>
+  <nav aria-label="Seite"><a href="#wo">Wo</a><a href="#wer">Wer</a><a href="#termine">Termine</a><a href="#preise">Preise</a><a href="#bewertungen">Bewertungen</a><a class="nur-breit" href="#impressum">Impressum</a></nav>
+</div></header>
 <main>
-<section class="buehne" data-stufe="0">
-  <div class="buehne__klebt">
-    <p class="entwurf">Unverbindlicher Entwurf, nicht vom Laden. Preise und Team sind noch nicht bestätigt.</p>
-    <header class="nav">
-      <a class="marke" href="#">Alaadin <span>Barbershop</span></a>
-      <nav aria-label="Seite"><a href="#stimmen">Bewertungen</a><a href="#team">Team</a><a href="#termin">Preise</a><a href="#besuch">Zeiten</a></nav>
-    </header>
-    <div class="leinwand" id="leinwand" aria-hidden="true"></div>
-    <div class="auftakt">
-      <h1><span>Du hast drei</span> <span>Wünsche frei.</span></h1>
-      <div class="auftakt__bild">{{lampe}}</div>
-      <div class="lampenfeld" id="lampenfeld" aria-hidden="true"></div>
-      <div class="auftakt__text">
-        <p class="lead">Haare, Bart, Rasur. In der Schafgasse 2 in Endersbach.</p>
-        <div class="aktionen"><a class="btn" href="#termin">Termin anfragen</a><a class="link" href="tel:+4971511671768">07151 1671768</a></div>
-      </div>
-      <div class="auftakt__geist">
-        <p class="geist" id="geist" aria-live="polite"></p>
-        <button class="link" type="button" id="reiben">Reib an der Lampe</button>
-      </div>
-    </div>{{wuensche}}
-    <button class="link pause" id="pause" type="button">Bewegung aus</button>
-  </div>
-</section>
-
-<section class="stimmen" id="stimmen">
-  <div class="container stimmen__kopf">
-    <p class="zahl">4,8</p>
-    <div><h2>398 Mal bei Google bewertet</h2>{{schnitt}}
-    <p>Das ist eine Auswahl, teils gekürzt. <a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Alaadin+Barbershop%2C+Schafgasse+2%2C+71384+Weinstadt" target="_blank" rel="noopener">Alle bei Google lesen</a></p></div>
-  </div>
-  {{bewertungen}}
-</section>
-
-<section class="team" id="team">
-  <div class="container">
-    <h2>Wen wünschst du dir?</h2>
-    <div class="team__tafel">{{personen}}
+<section class="start">
+  <div class="start__bild">{{start}}</div>
+  <div class="start__text">
+    <h1><span>Alaadin</span></h1>
+    <div class="start__fuss">
+      <p class="start__was">Barbershop in Endersbach</p>
+      <div class="aktionen"><a class="btn" href="#termine">Termin anfragen</a><a class="link" href="tel:+4971511671768">07151 1671768</a></div>
     </div>
+  </div>
+</section>
+
+<section class="wo hell" id="wo">
+  <div class="wo__bild">{{laden}}</div>
+  <div class="wo__text">
+    <h2>Wo</h2>
+    <address>Schafgasse 2<br>71384 Weinstadt-Endersbach</address>
+    <p class="wo__heute" id="heute"></p>
+    <table>
+      <caption class="visually-hidden">Öffnungszeiten</caption>
+      <tbody>
+        <tr><th scope="row">Montag bis Freitag</th><td>9:30 bis 19:00</td></tr>
+        <tr><th scope="row">Samstag</th><td>9:00 bis 17:00</td></tr>
+        <tr><th scope="row">Sonntag</th><td>geschlossen</td></tr>
+      </tbody>
+    </table>
+    <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Alaadin+Barbershop%2C+Schafgasse+2%2C+71384+Weinstadt" target="_blank" rel="noopener">Route öffnen</a>
+  </div>
+</section>
+
+<section class="wer" id="wer">
+  <div class="container">
+    <h2>Wer</h2>
+    <ul class="wer__liste">{{team}}
+    </ul>
     <p class="klein">Vornamen aus Kundenbewertungen. Der Laden bestätigt noch, wer heute im Team ist.</p>
   </div>
 </section>
-{{fotos}}
-<section class="termin" id="termin">
+
+<section class="termine" id="termine">
   <div class="container">
-    <h2>Was darf es sein?</h2>
+    <h2>Termine</h2>
     <form class="buchung" id="anfrage" novalidate>
       <div class="felder">
-        <fieldset><legend>Leistung und Beispielpreis</legend><div class="opts opts--preise" id="leistungen"></div></fieldset>
-        <fieldset><legend>Bei wem?</legend><div class="opts" id="wer"></div></fieldset>
-        <fieldset><legend>Welcher Tag passt?</legend><div class="opts opts--raster" id="tage"></div></fieldset>
+        <fieldset><legend>Was?</legend><div class="opts" id="leistungen"></div></fieldset>
+        <fieldset><legend>Bei wem?</legend><div class="opts" id="bei-wem"></div></fieldset>
+        <fieldset><legend>Welcher Tag?</legend><div class="opts opts--raster" id="tage"></div></fieldset>
         <fieldset><legend>Um wie viel Uhr?</legend><div class="opts opts--raster" id="zeiten"></div></fieldset>
         <noscript><p>Ohne JavaScript geht die Anfrage am schnellsten per Telefon: 07151 1671768.</p></noscript>
       </div>
       <div class="zettel">
-        <h3>Dein Wunschzettel</h3>
+        <h3>Dein Termin</h3>
         <p class="zettel__was"><span id="bon-was">Haarschnitt</span> <span id="bon-wer"></span></p>
-        <p class="zettel__wann"><span id="bon-tag"></span> <span id="bon-zeit"></span> <span class="zettel__preis" id="bon-preis"></span></p>
+        <p class="zettel__wann"><span id="bon-tag"></span> <span id="bon-zeit"></span> </p>
+        <p class="zettel__preis"><b id="bon-preis"></b> Beispielpreis</p>
         <div class="zettel__unten">
           <div class="feld"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required aria-describedby="hilfe"></div>
           <div class="feld"><label for="tel">Telefon</label><input id="tel" name="tel" type="tel" autocomplete="tel" required aria-describedby="hilfe"></div>
@@ -88,29 +89,43 @@
   </div>
 </section>
 
-<section class="besuch" id="besuch">
-  <div class="container besuch__in">
-    <h2>Schafgasse 2, Endersbach</h2>
-    <p class="besuch__heute" id="heute">71384 Weinstadt</p>
-    <table>
-      <caption class="visually-hidden">Öffnungszeiten</caption>
-      <tbody>
-        <tr><th scope="row">Montag bis Freitag</th><td>9:30 bis 19:00</td></tr>
-        <tr><th scope="row">Samstag</th><td>9:00 bis 17:00</td></tr>
-        <tr><th scope="row">Sonntag</th><td>geschlossen</td></tr>
-      </tbody>
-    </table>
-    <div class="aktionen"><a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Alaadin+Barbershop%2C+Schafgasse+2%2C+71384+Weinstadt" target="_blank" rel="noopener">Route öffnen</a><a class="link" href="tel:+4971511671768">07151 1671768</a></div>
+<section class="preise hell" id="preise">
+  <div class="preise__text">
+    <h2>Preise</h2>
+    <ul class="preise__liste">{{preise}}
+    </ul>
+    <p class="klein">Beispielpreise. Die echte Preisliste kommt vom Laden.</p>
+  </div>
+  <div class="preise__bild">{{preisbild}}</div>
+</section>
+
+<section class="bewertungen" id="bewertungen">
+  <div class="container">
+    <h2>Bewertungen</h2>
+    <div class="note"><p class="note__zahl">4,8</p><div>{{schnitt}}<p class="note__text">398 Mal bei Google bewertet</p><a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Alaadin+Barbershop%2C+Schafgasse+2%2C+71384+Weinstadt" target="_blank" rel="noopener">Alle bei Google lesen</a></div></div>
+    <div class="zitate" tabindex="0" role="group" aria-label="Kundenstimmen">{{bewertungen}}</div>
+    <p class="klein">Auswahl echter Google-Bewertungen, teils gekürzt.</p>
   </div>
 </section>
 </main>
 
-<footer>
-  <div class="container"><p class="fuss__name">Alaadin</p>
-  <p class="klein">Entwurf. Impressum und Datenschutzerklärung kommen vor der Veröffentlichung dazu.</p></div>
+<footer class="impressum" id="impressum">
+  <div class="container">
+    <h2>Impressum</h2>
+    <dl>
+      <div><dt>Betrieb</dt><dd>Alaadin Barbershop<br>Schafgasse 2, 71384 Weinstadt</dd></div>
+      <div><dt>Telefon</dt><dd><a href="tel:+4971511671768">07151 1671768</a></dd></div>
+      <div><dt>Inhaber</dt><dd><span class="fehlt">Name fehlt noch</span></dd></div>
+      <div><dt>E-Mail</dt><dd><span class="fehlt">Adresse fehlt noch</span></dd></div>
+      <div><dt>Umsatzsteuer-ID</dt><dd><span class="fehlt">fehlt noch, falls vorhanden</span></dd></div>
+      <div><dt>Kammer und Beruf</dt><dd><span class="fehlt">fehlt noch</span></dd></div>
+      <div><dt>Datenschutz</dt><dd><span class="fehlt">Erklärung kommt vor dem Start</span></dd></div>
+      {{bildnachweis}}
+    </dl>
+  </div>
 </footer>
 
-<div class="leiste" id="leiste"><a class="btn" href="#termin">Termin anfragen</a><a class="link" href="tel:+4971511671768">Anrufen</a></div>
+<div class="leiste" id="leiste"><a class="btn" href="#termine">Termin anfragen</a><a class="link" href="tel:+4971511671768">Anrufen</a></div>
 <script type="module">{{js}}</script>
 </body>
 </html>

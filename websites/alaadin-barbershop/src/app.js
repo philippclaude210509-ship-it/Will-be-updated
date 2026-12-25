@@ -1,6 +1,5 @@
 import { DATEN } from './daten.js';
 import { uhr, tagId, freieZeiten, offeneTage, oeffnung, istUnklar } from './termin.js';
-import { starteBuehne } from './buehne.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const jetzt = new Date();
@@ -45,7 +44,7 @@ function bon() {
   $('#bon-was').textContent = wahl.leistung.name;
   $('#bon-wer').textContent = wahl.wer ? `bei ${wahl.wer.name}` : '';
   $('#bon-tag').textContent = wahl.tag ? lang(wahl.tag) : 'Kein Tag frei';
-  $('#bon-preis').textContent = `${wahl.leistung.preis} €`;
+  $('#bon-preis').textContent = `${wahl.leistung.preis}\u00a0€`;
   $('#bon-zeit').textContent = wahl.zeit === null ? 'Uhrzeit wählen' : `${uhr(wahl.zeit)} Uhr`;
   vorschau.hidden = true;
   hilfe.textContent = '';
@@ -59,14 +58,14 @@ function waehleLeistung(id) {
   bon();
 }
 
-radios($('#leistungen'), 'leistung', DATEN.leistungen.map((l) => ({ wert: l.id, html: `<b>${l.name}</b><small>${l.info}, ${l.minuten}\u00a0Min.</small><strong>${l.preis} €</strong>` })), wahl.leistung.id, waehleLeistung);
+radios($('#leistungen'), 'leistung', DATEN.leistungen.map((l) => ({ wert: l.id, html: `<b>${l.name}</b><small>${l.minuten}\u00a0Min.</small>` })), wahl.leistung.id, waehleLeistung);
 const waehleWer = (id) => {
   wahl.wer = DATEN.team.find((t) => t.id === id) || null;
   const r = $(`input[name="wer"][value="${id}"]`);
   if (r) r.checked = true;
   bon();
 };
-radios($('#wer'), 'wer', [{ wert: 'egal', html: 'Egal' }, ...DATEN.team.map((t) => ({ wert: t.id, html: t.name }))], 'egal', waehleWer);
+radios($('#bei-wem'), 'wer', [{ wert: 'egal', html: 'Egal' }, ...DATEN.team.map((t) => ({ wert: t.id, html: t.name }))], 'egal', waehleWer);
 zeigeTage();
 bon();
 document.querySelectorAll('[data-wer]').forEach((a) => a.addEventListener('click', () => waehleWer(a.dataset.wer)));
@@ -95,54 +94,11 @@ form.addEventListener('submit', (e) => {
 const heute = oeffnung(jetzt), min = jetzt.getHours() * 60 + jetzt.getMinutes();
 $('#heute').textContent = istUnklar(jetzt) ? 'Ob heute offen ist, erfährst du am Telefon.' : !heute ? 'Heute ist zu.' : min < heute[0] ? `Heute offen ab ${uhr(heute[0])} Uhr.` : min < heute[1] ? `Gerade offen, bis ${uhr(heute[1])} Uhr.` : 'Für heute ist Feierabend.';
 
-// Team: ein Feld ist offen, die anderen warten schmal daneben
-const personen = [...document.querySelectorAll('.person')];
-const zeigePerson = (id) => personen.forEach((p) => {
-  const da = p.id === `person-${id}`;
-  p.classList.toggle('ist-da', da);
-  $('.person__name', p).setAttribute('aria-expanded', String(da));
-});
-personen.forEach((p) => $('.person__name', p).addEventListener('click', () => zeigePerson(p.id.slice(7))));
-zeigePerson(DATEN.team[0].id);
-
-// Knopfleiste am Handy: nur dort, wo kein anderer Buchungsknopf zu sehen ist
-const leiste = $('#leiste'), sicht = new Set();
+// Kopfzeile wird dunkel, sobald das Startbild vorbei ist. Die Knopfleiste am Handy fehlt dort, wo schon ein Buchungsknopf steht.
+const leiste = $('#leiste'), kopf = $('.kopf'), sicht = new Set();
 const io = new IntersectionObserver((es) => {
   es.forEach((x) => (x.isIntersecting ? sicht.add(x.target) : sicht.delete(x.target)));
   leiste.classList.toggle('ist-da', sicht.size === 0);
 }, { rootMargin: '-30% 0px' });
-[$('.buehne'), $('#termin'), $('footer')].forEach((el) => io.observe(el));
-
-// Bühne: erst wenn 3D läuft, wird aus den vier Bildern eine Scrollstrecke
-const wurzel = document.documentElement, buehne = $('.buehne'), pause = $('#pause');
-const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const b3d = ruhig ? null : starteBuehne($('#leinwand'));
-if (b3d) {
-  wurzel.classList.add('hat-3d');
-  const lies = () => {
-    const h = buehne.offsetHeight - innerHeight;
-    b3d.setze(h > 0 ? Math.min(1, Math.max(0, (scrollY - buehne.offsetTop) / h)) : 0);
-  };
-  addEventListener('scroll', lies, { passive: true }); addEventListener('resize', lies); lies();
-  b3d.beiStufe = (n) => { buehne.dataset.stufe = n; };
-}
-pause.hidden = ruhig;
-pause.addEventListener('click', () => {
-  const still = wurzel.classList.toggle('still');
-  pause.textContent = still ? 'Bewegung an' : 'Bewegung aus';
-  b3d?.halte(still);
-});
-
-// An der Lampe reiben: Rauch und eine echte Kundenstimme
-const geist = $('#geist'), stimmen = DATEN.bewertungen.filter(([t]) => t.length < 100);
-let nr = 0, weg = 0;
-function reibe() {
-  b3d?.reibe(1);
-  const [t, von] = stimmen[nr++ % stimmen.length];
-  geist.replaceChildren(Object.assign(document.createElement('span'), { textContent: `„${t}“` }), Object.assign(document.createElement('small'), { textContent: von }));
-  geist.classList.remove('neu'); void geist.offsetWidth; geist.classList.add('neu');
-}
-$('#reiben').addEventListener('click', reibe);
-const griff = $('#lampenfeld');
-griff.addEventListener('click', reibe);
-griff.addEventListener('pointermove', (e) => { weg += Math.abs(e.movementX) + Math.abs(e.movementY); if (e.pointerType === 'mouse' && weg > 1100) { weg = 0; reibe(); } });
+[$('.start'), $('#termine'), $('#impressum')].forEach((el) => io.observe(el));
+new IntersectionObserver(([x]) => kopf.classList.toggle('ist-fest', !x.isIntersecting), { rootMargin: '-64px 0px 0px' }).observe($('.start h1'));
