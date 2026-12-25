@@ -23,8 +23,7 @@ const listen = DATEN.bereiche.map((b) => `
       <div class="liste" id="liste-${b.id}" role="tabpanel" aria-labelledby="tab-${b.id}"><h3>${esc(b.name)}</h3>${b.gruppen.map((g) => (g.klein ? klein(g) : g.behandlungen.map(behandlung).join(''))).join('')}
       </div>`).join('');
 const rundgang = DATEN.rundgang.map((r) => `<figure>${bild(r.bild, r.text, r.b, r.h)}<figcaption>${esc(r.text)}</figcaption></figure>`).join('');
-const gutscheine = DATEN.gutscheine.map((g) => `<option>${esc(g)}</option>`).join('');
 
-const teile = { css, js: js.replaceAll('</script', '<\\/script'), portraet: bild('portraet', 'Im Studio von cosmeticteam', 800, 533, 'fetchpriority="high"'), tabs, listen, rundgang, gutscheine };
+const teile = { css, js: js.replaceAll('</script', '<\\/script'), portraet: bild('portraet', 'Im Studio von cosmeticteam', 800, 533, 'fetchpriority="high"'), tabs, listen, rundgang };
 writeFileSync('index.html', text('src/seite.html').replace(/\{\{(\w+)\}\}/g, (_, k) => teile[k]));
 console.log('index.html fertig');

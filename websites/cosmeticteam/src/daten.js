@@ -51,5 +51,4 @@ export const DATEN = {
     { bild: 'sessel', b: 800, h: 533, text: 'Platz zum Ankommen' },
     { bild: 'terrasse', b: 800, h: 533, text: 'Die Terrasse mit Feuerkorb' },
   ],
-  gutscheine: ['eine Gesichtsbehandlung', 'eine Verwöhnbehandlung', 'eine Fußreflexzonen-Massage', 'Wolke 7', 'eine Maniküre'],
 };

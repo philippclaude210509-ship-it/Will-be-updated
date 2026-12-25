@@ -8,7 +8,6 @@ const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BEERE = [[92, 34, 52], [123, 61, 77], [163, 114, 126], [219, 197, 202], [255, 255, 255]];
 const CHAMPAGNER = [[178, 146, 96], [196, 169, 125], [223, 198, 158], [243, 229, 203], [255, 255, 255]];
 pailletten($('#pailletten-start'), { vorn: BEERE, hinten: CHAMPAGNER, licht: [0.72, 0.1], weich: matchMedia('(min-width: 60.01rem)').matches ? 'links' : null, ruhig });
-const karte = pailletten($('#pailletten-karte'), { vorn: CHAMPAGNER, hinten: BEERE, licht: [0.5, 0.05], ruhig });
 
 // Bereiche umschalten
 const tabs = $$('.bereich'), listen = $$('.liste'), preise = $('#preise');
@@ -64,16 +63,6 @@ form.addEventListener('submit', (e) => {
   const text = `Guten Tag, ich wünsche mir einen Termin. ${wunsch.size ? [...wunsch.keys()].join(', ') : 'Beratung'}. ${wann}${zeit === 'egal' ? '' : `, ${zeit}`}. Name: ${name.value.trim()}, Telefon: ${tel.value.trim()}`;
   if (DATEN.versand) { window.open(`https://wa.me/${DATEN.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener'); return; }
   $('#vorschau-text').textContent = text; vorschau.hidden = false; vorschau.focus();
-});
-
-// Gutschein
-const fuer = $('#fuer'), wofuer = $('#wofuer');
-const schreibe = () => { $('#karte-fuer').textContent = fuer.value.trim() || 'einen lieben Menschen'; $('#karte-wofuer').textContent = wofuer.value; };
-fuer.addEventListener('input', schreibe); wofuer.addEventListener('change', () => { schreibe(); karte.alle(wofuer.selectedIndex % 2); }); schreibe();
-$('#gutschein-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  wunsch.set(`Gutschein für ${wofuer.value}${fuer.value.trim() ? `, für ${fuer.value.trim()}` : ''}`, ''); zeigeListe();
-  $('#termin').scrollIntoView({ behavior: ruhig ? 'auto' : 'smooth' }); $('#termin h2').focus({ preventScroll: true });
 });
 
 // Rundgang mit Knöpfen

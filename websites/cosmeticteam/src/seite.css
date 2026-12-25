@@ -19,7 +19,7 @@ nav a { display: inline-flex; align-items: center; font-weight: 700; text-decora
 
 .start { display: grid; grid-template-rows: auto minmax(0, 1fr); height: calc(100svh - 94px); min-height: 480px; overflow: hidden; }
 .start h1 { font-size: var(--text-name); line-height: 0.92; letter-spacing: -0.035em; color: var(--champagner); white-space: nowrap; padding-bottom: 0.06em; }
-.start h1 b, .karte__marke b { font-weight: 800; }
+.start h1 b { font-weight: 800; }
 .start__unten { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); min-height: 0; margin-top: var(--space-md); }
 .start__feld { position: relative; grid-column: 2; grid-row: 1; min-height: 0; display: grid; place-items: center end; padding: var(--space-lg) var(--rand) var(--space-xl) 0; touch-action: pan-y; }
 .start__feld canvas { position: absolute; inset: 0 0 0 -12%; width: 112%; height: 100%; }
@@ -61,10 +61,10 @@ nav a { display: inline-flex; align-items: center; font-weight: 700; text-decora
 #gemerkt { margin: var(--space-xl) 0 0; padding: 0; list-style: none; }
 #gemerkt li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-lg); padding: var(--space-xs) 0; border-top: 1px solid var(--color-rule); font-size: var(--text-lg); overflow-wrap: anywhere; line-height: 1.2; }
 #gemerkt b { white-space: nowrap; } #gemerkt .link { font-size: var(--text-sm); }
-.zettel__rechts, #gutschein-form { display: grid; gap: var(--space-lg); align-content: start; }
+.zettel__rechts { display: grid; gap: var(--space-lg); align-content: start; }
 .feld { display: grid; gap: var(--space-xs); min-width: 0; }
 .feld label, legend { font-weight: 700; padding: 0; }
-.feld input, .feld select { width: 100%; min-width: 0; min-height: 54px; padding: 0 var(--space-md); border: 1px solid var(--color-muted); border-radius: 12px; background: var(--weiss); color: var(--tinte); }
+.feld input { width: 100%; min-width: 0; min-height: 54px; padding: 0 var(--space-md); border: 1px solid var(--color-muted); border-radius: 12px; background: var(--weiss); color: var(--tinte); }
 .feld input[aria-invalid] { border-color: var(--himbeer); outline: 1px solid var(--himbeer); }
 .feld :focus-visible { outline: 2px solid var(--himbeer); outline-offset: 2px; }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; } legend { margin-bottom: var(--space-xs); }
@@ -86,15 +86,6 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; } legend { margin-bot
 .zug img { width: auto; height: min(480px, 58svh); border-radius: var(--radius-card); }
 .zug figcaption { margin-top: var(--space-sm); font-size: var(--text-lg); font-weight: 700; }
 
-.gutschein { padding: var(--section-gap-s) 0; background: var(--mauve-hell); }
-.gutschein__in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-2xl); align-items: center; }
-.karte { position: relative; aspect-ratio: 8 / 5; overflow: hidden; border-radius: 24px; background: var(--champagner); display: grid; align-items: end; touch-action: pan-y; }
-.karte canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.karte__text { position: relative; margin: var(--space-lg); padding: var(--space-lg); border-radius: 12px; background: var(--beere-tief); color: var(--champagner-hell); pointer-events: none; }
-.karte__marke { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 300; color: var(--champagner); }
-.karte__gross { margin: var(--space-xs) 0; font-family: var(--font-display); font-size: clamp(1.75rem, 3.6vw, 3.25rem); font-weight: 300; line-height: 1.02; letter-spacing: -0.02em; overflow-wrap: anywhere; }
-.gutschein h2 { font-size: clamp(2.5rem, 4.2vw, 4.25rem); }
-
 .kontakt { padding: var(--section-gap-s) 0 var(--space-2xl); }
 .kontakt h2 { font-size: clamp(3rem, 8.4vw, 8.25rem); color: var(--champagner); }
 .kontakt__spalten { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xl) var(--gap-columns); margin-top: var(--space-2xl); }
@@ -110,7 +101,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; } legend { margin-bot
   .start__feld canvas { inset: 0; width: 100%; }
   .start__foto { max-width: 100%; height: auto; width: min(100%, 60svh); aspect-ratio: 4 / 3; }
   .start__text { grid-column: 1; grid-row: 2; padding: var(--space-lg) var(--gutter); gap: var(--space-md); }
-  .bereiche, .zettel, .gutschein__in { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+  .bereiche, .zettel { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
   .bereiche__wahl { grid-template-columns: repeat(3, minmax(0, 1fr)); top: 59px; z-index: var(--z-raised); margin-inline: calc(var(--gutter) * -1); padding: var(--space-sm) var(--gutter); background: var(--flaeche); transition: background-color var(--dur-long) var(--ease-out); }
   .bereich { grid-template-columns: minmax(0, 1fr); gap: 0; font-size: var(--text-lg); }
   .bereich img { width: 100%; height: 84px; }
@@ -130,7 +121,6 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; } legend { margin-bot
   .bereich { font-size: var(--text-sm); } .bereich img { height: 72px; }
   .zug { gap: var(--space-sm); } .zug img { height: 224px; }
   .studio__knoepfe, .js .studio__knoepfe { display: none; }
-  .karte { aspect-ratio: 1; } .karte__text { margin: var(--space-md); padding: var(--space-md); }
   .kontakt { padding-bottom: var(--space-3xl); }
   .leiste { position: fixed; inset: auto 0 0; z-index: var(--z-sticky); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-xs) var(--gutter); background: var(--weiss); border-top: 1px solid var(--color-rule); transition: transform var(--dur-short) var(--ease-out), visibility var(--dur-short); }
   .js .leiste:not(.ist-da) { transform: translateY(100%); visibility: hidden; }

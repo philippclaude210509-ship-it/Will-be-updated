@@ -76,5 +76,4 @@ export function pailletten(flaeche, { vorn, hinten, licht = [0.6, 0.2], weich = 
     if (!begruesst && !ruhig) { begruesst = true; for (const p of punkte) { p.f = 1; p.z = 0; p.w = 14 + Math.round(((p.x / b) * 0.8 + (p.y / h) * 0.4) * 55); } }
     los();
   }, { threshold: 0.05 }).observe(flaeche);
-  return { alle: (ziel) => { for (const p of punkte) { p.z = ziel; p.w = ruhig ? 0 : Math.round((p.x / b) * 30); if (ruhig) p.f = ziel; } ruhig ? male() : los(); } };
 }

@@ -13,7 +13,7 @@
 <body>
 <a class="skip" href="#termin">Direkt zum Termin</a>
 <p class="entwurf">Unverbindlicher Entwurf, nicht vom Studio. Bilder und Preise stammen von der jetzigen Website.</p>
-<header class="kopf"><nav class="container" aria-label="Seite"><a href="#preise">Preise</a><a href="#termin">Termin</a><a href="#studio">Studio</a><a href="#gutschein">Gutschein</a><a href="#kontakt">Kontakt</a></nav></header>
+<header class="kopf"><nav class="container" aria-label="Seite"><a href="#preise">Preise</a><a href="#termin">Termin</a><a href="#studio">Studio</a><a href="#kontakt">Kontakt</a></nav></header>
 <main>
 <section class="start">
   <div class="container"><h1><b>cosmetic</b>team</h1></div>
@@ -73,20 +73,6 @@
     <div class="studio__knoepfe"><button class="btn btn--leer" type="button" data-zug="-1">Zurück</button><button class="btn btn--leer" type="button" data-zug="1">Weiter</button></div>
   </div>
   <div class="zug" id="zug" tabindex="0" role="group" aria-label="Rundgang durch das Studio">{{rundgang}}</div>
-</section>
-
-<section class="gutschein" id="gutschein">
-  <div class="container gutschein__in">
-    <div class="karte"><canvas id="pailletten-karte" aria-hidden="true"></canvas>
-      <div class="karte__text"><p class="karte__marke"><b>cosmetic</b>team</p><p class="karte__gross">Glückszeit für <span id="karte-fuer">einen lieben Menschen</span></p><p>Gutschein für <span id="karte-wofuer">eine Gesichtsbehandlung</span></p></div></div>
-    <form id="gutschein-form">
-      <h2>Glückszeit verschenken</h2>
-      <p>Wir beraten Sie gerne und verpacken Ihren Gutschein liebevoll und kreativ.</p>
-      <div class="feld"><label for="fuer">Für wen?</label><input id="fuer" maxlength="24" autocomplete="off"></div>
-      <div class="feld"><label for="wofuer">Wofür?</label><select id="wofuer">{{gutscheine}}</select></div>
-      <button class="btn" type="submit">Gutschein anfragen</button>
-    </form>
-  </div>
 </section>
 </main>
 
