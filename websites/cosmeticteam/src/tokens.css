@@ -1,0 +1,23 @@
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.9375rem; --text-sm: 1rem; --text-md: 1.125rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --schwarz: oklch(15.5% 0.008 55); --kohle: oklch(20.5% 0.01 55); --knochen: oklch(94% 0.014 82); --sand: oklch(89% 0.022 78); --cognac: oklch(71% 0.165 52);
+  --beere-tief: oklch(30% 0.085 5); --beere: oklch(42% 0.105 4); --himbeer: oklch(52% 0.14 356); --champagner: oklch(86% 0.06 82); --champagner-hell: oklch(94% 0.03 84); --mauve: oklch(65% 0.035 22); --mauve-hell: oklch(91% 0.014 20); --rose: oklch(92% 0.028 2); --weiss: oklch(99% 0.004 10); --tinte: oklch(27% 0.06 5);
+  --champagner-28: oklch(94% 0.03 84 / 0.28);
+  --rand: max(var(--gutter), calc((100vw - 1440px) / 2 + var(--gutter)));
+  --color-paper: var(--weiss); --color-paper-2: var(--rose); --color-paper-3: var(--mauve-hell);
+  --color-ink: var(--tinte); --color-ink-2: oklch(36% 0.05 5); --color-muted: oklch(44% 0.035 5);
+  --color-rule: oklch(30% 0.085 5 / 0.24);
+  --color-accent: var(--beere-tief); --color-accent-ink: var(--weiss); --color-focus: var(--himbeer);
+  --font-display: "Ysabeau", ui-sans-serif, system-ui, sans-serif; --font-body: "Ysabeau Office", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
+  --radius-card: 18px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
+  --tracking-display: -0.025em; --display-weight: 300;
+  --text-name: calc((min(100vw, 1440px) - 2 * var(--gutter)) / 5.6); --text-kopf: clamp(2.75rem, 5.6vw, 5.75rem);
+}

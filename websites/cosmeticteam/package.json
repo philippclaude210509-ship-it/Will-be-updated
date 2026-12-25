@@ -1,0 +1,13 @@
+{
+  "name": "cosmeticteam",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/ysabeau": "^5.3.1",
+    "@fontsource-variable/ysabeau-office": "^5.3.1",
+    "esbuild": "^0.28.2"
+  }
+}

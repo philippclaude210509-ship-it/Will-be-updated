@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<script>document.documentElement.classList.add('js');</script>
+<title>cosmeticteam in Weinstadt-Endersbach (Entwurf)</title>
+<meta name="description" content="Kosmetik, Massage und Fußpflege bei Heike Isele-Schulze, Schmiedgasse 6 in Endersbach.">
+<meta name="theme-color" content="#4a1c2b">
+<style>{{css}}</style>
+</head>
+<body>
+<a class="skip" href="#termin">Direkt zum Termin</a>
+<p class="entwurf">Unverbindlicher Entwurf, nicht vom Studio. Bilder und Preise stammen von der jetzigen Website.</p>
+<header class="kopf"><nav class="container" aria-label="Seite"><a href="#preise">Preise</a><a href="#termin">Termin</a><a href="#studio">Studio</a><a href="#gutschein">Gutschein</a><a href="#kontakt">Kontakt</a></nav></header>
+<main>
+<section class="start">
+  <div class="container"><h1><b>cosmetic</b>team</h1></div>
+  <div class="start__unten">
+    <div class="start__feld"><canvas id="pailletten-start" aria-hidden="true"></canvas><div class="start__foto">{{portraet}}</div></div>
+    <div class="start__text">
+      <p class="lead">Glückszeit für Gesicht, Hände und Füße, bei Heike Isele-Schulze in Endersbach.</p>
+      <div class="aktionen"><a class="btn" href="#termin">Termin anfragen</a><a class="link" href="tel:+497151906296">07151 906296</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="preise" id="preise" data-farbe="aging">
+  <div class="container">
+    <h2>Behandlungen und Preise</h2>
+    <div class="bereiche">
+      <div class="bereiche__wahl" role="tablist" aria-label="Bereich">{{tabs}}</div>
+      <div class="bereiche__inhalt">{{listen}}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="termin" id="termin">
+  <div class="container">
+    <form class="zettel" id="anfrage" novalidate>
+      <div class="zettel__links">
+        <h2 tabindex="-1">Ihr Wunschtermin</h2>
+        <ul id="gemerkt"></ul>
+        <p id="leer">Merken Sie sich oben eine Behandlung. Oder fragen Sie einfach nach einer Beratung.</p>
+      </div>
+      <div class="zettel__rechts">
+        <div class="feld"><label for="tag">Welcher Tag?</label><input id="tag" name="tag" type="date" aria-describedby="hilfe"></div>
+        <fieldset><legend>Wann passt es?</legend><div class="opts">
+          <label class="opt"><input type="radio" name="zeit" value="egal" checked><span>Egal</span></label>
+          <label class="opt"><input type="radio" name="zeit" value="vormittags"><span>Vormittags</span></label>
+          <label class="opt"><input type="radio" name="zeit" value="nachmittags"><span>Nachmittags</span></label>
+        </div></fieldset>
+        <div class="feld"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required aria-describedby="hilfe"></div>
+        <div class="feld"><label for="tel">Telefon</label><input id="tel" name="tel" type="tel" autocomplete="tel" required aria-describedby="hilfe"></div>
+        <button class="btn" type="submit">Termin anfragen</button>
+        <p class="hilfe" id="hilfe" aria-live="polite"></p>
+        <noscript><p>Ohne JavaScript geht es am schnellsten per Telefon: 07151 906296.</p></noscript>
+        <div class="vorschau" id="vorschau" tabindex="-1" hidden>
+          <h3>Es wurde nichts gesendet</h3>
+          <p>Im Entwurf ist der Versand noch aus. Diese Nachricht bekäme das Studio per WhatsApp:</p>
+          <p class="vorschau__text" id="vorschau-text"></p>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="studio" id="studio">
+  <div class="container studio__kopf">
+    <h2>Birken, Feuerkorb, Sonnenreich</h2>
+    <div class="studio__knoepfe"><button class="btn btn--leer" type="button" data-zug="-1">Zurück</button><button class="btn btn--leer" type="button" data-zug="1">Weiter</button></div>
+  </div>
+  <div class="zug" id="zug" tabindex="0" role="group" aria-label="Rundgang durch das Studio">{{rundgang}}</div>
+</section>
+
+<section class="gutschein" id="gutschein">
+  <div class="container gutschein__in">
+    <div class="karte"><canvas id="pailletten-karte" aria-hidden="true"></canvas>
+      <div class="karte__text"><p class="karte__marke"><b>cosmetic</b>team</p><p class="karte__gross">Glückszeit für <span id="karte-fuer">einen lieben Menschen</span></p><p>Gutschein für <span id="karte-wofuer">eine Gesichtsbehandlung</span></p></div></div>
+    <form id="gutschein-form">
+      <h2>Glückszeit verschenken</h2>
+      <p>Wir beraten Sie gerne und verpacken Ihren Gutschein liebevoll und kreativ.</p>
+      <div class="feld"><label for="fuer">Für wen?</label><input id="fuer" maxlength="24" autocomplete="off"></div>
+      <div class="feld"><label for="wofuer">Wofür?</label><select id="wofuer">{{gutscheine}}</select></div>
+      <button class="btn" type="submit">Gutschein anfragen</button>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="kontakt" id="kontakt">
+  <div class="container">
+    <h2>Schmiedgasse 6<br>in Endersbach</h2>
+    <div class="kontakt__spalten">
+      <div><h3>Anrufen oder schreiben</h3><p><a class="link" href="tel:+497151906296">07151 906296</a></p><p><a class="link" href="tel:+491703421593">0170 3421593</a> (auch WhatsApp)</p><p><a class="link" href="mailto:info@cosmeticteam-endersbach.de">info@cosmeticteam-endersbach.de</a></p></div>
+      <div><h3>Vorbeikommen</h3><p>Schmiedgasse 6, 71384 Weinstadt</p><p><a class="link" href="https://www.google.com/maps/dir/?api=1&amp;destination=cosmeticteam%2C+Schmiedgasse+6%2C+71384+Weinstadt" target="_blank" rel="noopener">Route öffnen</a></p><p><span class="fehlt">Öffnungszeiten fehlen noch</span></p></div>
+      <div><h3>Mitarbeiten</h3><p>Das Studio sucht eine Kosmetikerin oder einen Kosmetiker.</p><p><a class="link" href="mailto:info@cosmeticteam-endersbach.de?subject=Bewerbung">Bewerben</a></p></div>
+      <div id="impressum"><h3>Impressum</h3><p>cosmeticteam, Inhaberin Heike Isele-Schulze, Schmiedgasse 6, 71384 Weinstadt</p><p><span class="fehlt">Steuerangabe prüfen</span></p><p><span class="fehlt">Datenschutz kommt vor dem Start</span></p></div>
+    </div>
+  </div>
+</footer>
+
+<div class="leiste" id="leiste"><a class="btn" href="#termin"><span>Termin anfragen<span class="zahl"></span></span></a><a class="link" href="tel:+497151906296">Anrufen</a></div>
+<script type="module">{{js}}</script>
+</body>
+</html>
