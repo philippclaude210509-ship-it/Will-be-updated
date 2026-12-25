@@ -3,11 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs", "live": "node build.mjs live"
+    "build": "node build.mjs",
+    "live": "node build.mjs live"
   },
   "devDependencies": {
-    "@fontsource-variable/ysabeau": "^5.3.1",
-    "@fontsource-variable/ysabeau-office": "^5.3.1",
     "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "@fontsource-variable/commissioner": "6.0.0",
+    "gsap": "3.15.1"
   }
 }

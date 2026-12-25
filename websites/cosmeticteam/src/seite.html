@@ -7,89 +7,107 @@
 <script>document.documentElement.classList.add('js');</script>
 <title>cosmeticteam: Kosmetik, Massage und Fußpflege in Weinstadt-Endersbach</title>
 <meta name="description" content="Gesichtsbehandlungen, Anti-Aging, Massage, Maniküre und Fußpflege bei Heike Isele-Schulze, Schmiedgasse 6 in Endersbach. Preise ansehen und Termin anfragen.">
-<meta name="theme-color" content="#4a1c2b">
+<meta name="theme-color" content="#f3eeeb">
 <style>{{css}}</style>
 </head>
 <body>
 <a class="skip" href="#termin">Direkt zum Termin</a>
-{{entwurf}}<header class="kopf"><nav class="container" aria-label="Seite"><a href="#preise">Preise</a><a href="#termin">Termin</a><a href="#studio">Studio</a><a href="#kontakt">Kontakt</a></nav></header>
+{{entwurf}}<header class="kopf"><nav class="rahmen" aria-label="Seite"><a href="#zeit">Zeit</a><a href="#studio">Studio</a><a href="#preise">Preise</a><a href="#termin">Termin</a><a href="#kontakt">Kontakt</a></nav></header>
 <main>
 <section class="start">
-  <div class="container"><h1><b>cosmetic</b>team</h1></div>
-  <div class="start__unten">
-    <div class="start__feld"><canvas id="pailletten-start" aria-hidden="true"></canvas><div class="start__foto">{{portraet}}</div></div>
-    <div class="start__text">
-      <p class="lead">Glückszeit für Gesicht, Hände und Füße, bei Heike Isele-Schulze in Endersbach.</p>
-      <div class="aktionen"><a class="btn" href="#termin">Termin anfragen</a><a class="link" href="tel:+497151906296">07151 906296</a></div>
-    </div>
+  <h1 class="rahmen"><b>cosmetic</b>team</h1>
+  <div class="streifen"><div class="streifen__zug" id="streifen">{{streifen}}</div></div>
+  <div class="start__fuss rahmen">
+    <p>Glückszeit für Gesicht, Hände und Füße, bei Heike Isele-Schulze in Endersbach.</p>
+    <div class="aktionen"><a class="btn" href="#termin">Termin anfragen</a><a class="link" href="tel:+497151906296">07151 906296</a></div>
   </div>
 </section>
 
-<section class="preise" id="preise" data-farbe="aging">
-  <div class="container">
-    <h2>Behandlungen und Preise</h2>
-    <div class="bereiche">
-      <div class="bereiche__wahl" role="tablist" aria-label="Bereich">{{tabs}}</div>
-      <div class="bereiche__inhalt">{{listen}}
+<section class="zeit" id="zeit">
+  <div class="rahmen">
+    <h2>Wie viel Glückszeit haben Sie?</h2>
+    <div class="zeit__spalten">
+      <div class="zeit__uhr">
+        <p class="zeit__zahl" id="zahl" aria-hidden="true">60</p>
+        <fieldset class="zeit__wahl"><legend class="visually-hidden">Zeit in Minuten</legend>{{zeitwahl}}</fieldset>
       </div>
+      <div class="zeit__liste" aria-live="polite">{{zeitlisten}}</div>
     </div>
-  </div>
-</section>
-
-<section class="termin" id="termin">
-  <div class="container">
-    <form class="zettel" id="anfrage" novalidate>
-      <div class="zettel__links">
-        <h2 tabindex="-1">Ihr Wunschtermin</h2>
-        <ul id="gemerkt"></ul>
-        <p id="leer">Merken Sie sich oben eine Behandlung. Oder fragen Sie einfach nach einer Beratung.</p>
-      </div>
-      <div class="zettel__rechts">
-        <div class="feld"><label for="tag">Welcher Tag?</label><input id="tag" name="tag" type="date" aria-describedby="hilfe"></div>
-        <fieldset><legend>Wann passt es?</legend><div class="opts">
-          <label class="opt"><input type="radio" name="zeit" value="egal" checked><span>Egal</span></label>
-          <label class="opt"><input type="radio" name="zeit" value="vormittags"><span>Vormittags</span></label>
-          <label class="opt"><input type="radio" name="zeit" value="nachmittags"><span>Nachmittags</span></label>
-        </div></fieldset>
-        <div class="feld"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required aria-describedby="hilfe"></div>
-        <div class="feld"><label for="tel">Telefon</label><input id="tel" name="tel" type="tel" autocomplete="tel" required aria-describedby="hilfe"></div>
-        <div class="aktionen"><button class="btn" type="submit" value="whatsapp">Per WhatsApp anfragen</button><button class="btn btn--leer" type="submit" value="mail">Per E-Mail</button></div>
-        <p class="klein">Ihr Termin steht, sobald wir ihn bestätigen.</p>
-        <p class="hilfe" id="hilfe" aria-live="polite"></p>
-        <noscript><p>Ohne JavaScript geht es am schnellsten per Telefon: 07151 906296.</p></noscript>
-        <div class="vorschau" id="vorschau" tabindex="-1" hidden>
-          {{hinweis}}
-          <p class="vorschau__text" id="vorschau-text"></p>
-          <a class="link" id="vorschau-link" href="#termin" target="_blank" rel="noopener">WhatsApp öffnen</a>
-        </div>
-      </div>
-    </form>
   </div>
 </section>
 
 <section class="studio" id="studio">
-  <div class="container studio__kopf">
-    <h2>Birken, Feuerkorb, Sonnenreich</h2>
-    <div class="studio__knoepfe"><button class="btn btn--leer" type="button" data-zug="-1">Zurück</button><button class="btn btn--leer" type="button" data-zug="1">Weiter</button></div>
+  <div class="rahmen">
+    <h2>Zwei Türen im Studio</h2>
+    <div class="tueren">{{tueren}}</div>
   </div>
-  <div class="zug" id="zug" tabindex="0" role="group" aria-label="Rundgang durch das Studio">{{rundgang}}</div>
+</section>
+
+<section class="preise" id="preise">
+  <div class="rahmen">
+    <h2>Behandlungen und Preise</h2>
+    <div class="bereiche">{{listen}}</div>
+  </div>
+</section>
+
+<section class="termin" id="termin">
+  <form class="rahmen zettel" id="anfrage" novalidate>
+    <div>
+      <h2 tabindex="-1">Ihr Wunschtermin</h2>
+      <ul id="gemerkt"></ul>
+      <p id="leer">Merken Sie sich oben eine Behandlung. Oder fragen Sie einfach nach einer Beratung.</p>
+    </div>
+    <div class="zettel__rechts">
+      <div class="feld"><label for="tag">Welcher Tag?</label><input id="tag" name="tag" type="date" aria-describedby="hilfe"></div>
+      <fieldset><legend>Wann passt es?</legend><div class="opts">
+        <label class="opt"><input type="radio" name="zeit" value="egal" checked><span>Egal</span></label>
+        <label class="opt"><input type="radio" name="zeit" value="vormittags"><span>Vormittags</span></label>
+        <label class="opt"><input type="radio" name="zeit" value="nachmittags"><span>Nachmittags</span></label>
+      </div></fieldset>
+      <div class="feld"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required aria-describedby="hilfe"></div>
+      <div class="feld"><label for="tel">Telefon</label><input id="tel" name="tel" type="tel" autocomplete="tel" required aria-describedby="hilfe"></div>
+      <div class="aktionen"><button class="btn" type="submit" value="whatsapp">Per WhatsApp anfragen</button><button class="btn btn--leer" type="submit" value="mail">Per E-Mail anfragen</button></div>
+      <p class="klein">Ihr Termin steht, sobald wir ihn bestätigen.</p>
+      <p class="hilfe" id="hilfe" aria-live="polite"></p>
+      <noscript><p>Ohne JavaScript geht es am schnellsten per Telefon: 07151 906296.</p></noscript>
+      <div class="vorschau" id="vorschau" tabindex="-1" hidden>
+        {{hinweis}}
+        <p class="vorschau__text" id="vorschau-text"></p>
+        <a class="link" id="vorschau-link" href="#termin" target="_blank" rel="noopener">WhatsApp öffnen</a>
+      </div>
+    </div>
+  </form>
+</section>
+
+<section class="ankommen">
+  <div class="rahmen">
+    <h2>Auf der Terrasse steht ein Feuerkorb</h2>
+    <figure class="ankommen__gross">{{terrasse}}</figure>
+    <figure>{{sessel}}<figcaption>Und drinnen warten zwei Sessel mit Fell.</figcaption></figure>
+  </div>
+</section>
+
+<section class="job">
+  <div class="rahmen">
+    <h2>Das Studio sucht eine Kosmetikerin oder einen Kosmetiker</h2>
+    <a class="btn btn--gold" href="mailto:info@cosmeticteam-endersbach.de?subject=Bewerbung">Per E-Mail bewerben</a>
+  </div>
 </section>
 </main>
 
 <footer class="kontakt" id="kontakt">
-  <div class="container">
-    <h2>Schmiedgasse 6<br>in Endersbach</h2>
+  <div class="rahmen">
+    <h2>Schmiedgasse&nbsp;6 in Endersbach</h2>
     <div class="kontakt__spalten">
       <div><h3>Anrufen oder schreiben</h3><p><a class="link" href="tel:+497151906296">07151 906296</a></p><p><a class="link" href="tel:+491703421593">0170 3421593</a> (auch WhatsApp)</p><p><a class="link" href="mailto:info@cosmeticteam-endersbach.de">info@cosmeticteam-endersbach.de</a></p></div>
       <div><h3>Vorbeikommen</h3><p>Schmiedgasse 6, 71384 Weinstadt</p><p><a class="link" href="https://www.google.com/maps/dir/?api=1&amp;destination=cosmeticteam%2C+Schmiedgasse+6%2C+71384+Weinstadt" target="_blank" rel="noopener">Route öffnen</a></p>{{zeiten}}</div>
-      <div><h3>Mitarbeiten</h3><p>Das Studio sucht eine Kosmetikerin oder einen Kosmetiker.</p><p><a class="link" href="mailto:info@cosmeticteam-endersbach.de?subject=Bewerbung">Bewerben</a></p></div>
       <div id="impressum"><h3>Impressum</h3><p>Angaben nach § 5 DDG</p><p>cosmeticteam, Inhaberin Heike Isele-Schulze, Schmiedgasse 6, 71384 Weinstadt</p>{{ust}}</div>
     </div>
     <details class="datenschutz" id="datenschutz"><summary>Datenschutzerklärung</summary>{{datenschutz}}</details>
   </div>
 </footer>
 
-<div class="leiste" id="leiste"><a class="btn" href="#termin"><span>Termin anfragen<span class="zahl"></span></span></a><a class="link" href="tel:+497151906296">Anrufen</a></div>
+<div class="leiste" id="leiste"><a class="btn btn--gold" href="#termin"><span>Termin anfragen<span class="zahl"></span></span></a><a class="link" href="tel:+497151906296">Anrufen</a></div>
 <script type="module">{{js}}</script>
 </body>
 </html>

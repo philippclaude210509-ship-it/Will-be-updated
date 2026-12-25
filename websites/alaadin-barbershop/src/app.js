@@ -1,4 +1,6 @@
 import { DATEN } from './daten.js';
+import { gsap } from 'gsap';
+import { pfade } from './buchstaben.js';
 import { uhr, tagId, freieZeiten, offeneTage, oeffnung, istUnklar } from './termin.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -92,7 +94,54 @@ form.addEventListener('submit', (e) => {
 });
 
 const heute = oeffnung(jetzt), min = jetzt.getHours() * 60 + jetzt.getMinutes();
-$('#heute').textContent = istUnklar(jetzt) ? 'Ob heute offen ist, erfährst du am Telefon.' : !heute ? 'Heute ist zu.' : min < heute[0] ? `Heute offen ab ${uhr(heute[0])} Uhr.` : min < heute[1] ? `Gerade offen, bis ${uhr(heute[1])} Uhr.` : 'Für heute ist Feierabend.';
+$('#heute').textContent = istUnklar(jetzt) ? 'Ob heute offen ist, erfährst du am Telefon.' : !heute ? (jetzt.getDay() ? 'Heute ist Feiertag und zu.' : 'Heute ist zu.') : min < heute[0] ? `Heute offen ab ${uhr(heute[0])} Uhr.` : min < heute[1] ? `Gerade offen, bis ${uhr(heute[1])} Uhr.` : 'Für heute ist Feierabend.';
+
+if (!jetzt.getDay() || (heute && !istUnklar(jetzt))) $(`.woche__tag[data-tag="${jetzt.getDay()}"]`).classList.add('ist-heute');
+
+// ---- Bewegung ----
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const setze = (g, c, H) => { const p = pfade(c, H); g.children[0].setAttribute('d', p.l); g.children[1]?.setAttribute('d', p.f); };
+
+// Start: ungleich lange Buchstaben werden von links nach rechts auf eine Länge geschnitten.
+// Jeder Buchstabe wächst über das Foto hinaus nach oben, das blaue Feld hinter ihm wächst mit.
+const UNGLEICH = [0.72, 0.95, 0.5, 0.84, 0.62, 1, 0.7];
+function schneide() {
+  const bild = [...document.querySelectorAll('.name')].find((s) => s.getClientRects().length);
+  const einheit = bild.getBoundingClientRect().width / bild.viewBox.baseVal.width, H = Number(bild.dataset.h);
+  const platz = ($('.start__bild').getBoundingClientRect().height - 64) / einheit;
+  const teile = [...bild.children], x = teile.map((g) => g.transform.baseVal[0].matrix.e), rand = 60 / einheit;
+  const plan = gsap.timeline({ delay: 0.9 });
+  teile.forEach((g, i) => {
+    const feld = document.createElementNS('http://www.w3.org/2000/svg', 'rect'), polster = 20 / einheit;
+    const links = i ? x[i] - 1.85 : -rand, rechts = i < 6 ? x[i + 1] - 1.65 : bild.viewBox.baseVal.width + rand;
+    feld.setAttribute('x', links); feld.setAttribute('width', rechts - links); bild.prepend(feld);
+    const stand = { mehr: platz * UNGLEICH[i] };
+    const zeichne = () => {
+      setze(g, 'ALAADIN'[i], H + stand.mehr); g.setAttribute('transform', `translate(${x[i]} ${-stand.mehr})`);
+      feld.setAttribute('y', -stand.mehr - polster); feld.setAttribute('height', stand.mehr + polster + 1);
+    };
+    zeichne();
+    plan.to(stand, { mehr: 0, duration: 0.55, ease: 'expo.inOut', onUpdate: zeichne, onComplete: () => feld.remove() }, i * 0.17);
+  });
+}
+if (!ruhig && scrollY < 80) schneide();
+
+// Wer: der gewählte Name wird lang, die anderen kurz
+const KURZ = 38, LANG = () => (innerWidth <= 640 ? 100 : 110);
+const personen = [...document.querySelectorAll('.person')].map((li) => {
+  const bild = $('.wort', li), name = bild.dataset.name.toUpperCase(), breite = bild.viewBox.baseVal.width, stand = { H: Number(bild.dataset.h) };
+  const zeichne = () => { bild.setAttribute('viewBox', `0 0 ${breite} ${stand.H}`); [...bild.children].forEach((g, i) => setze(g, name[i], stand.H)); };
+  return { li, knopf: $('button', li), stand, zeichne };
+});
+function oeffne(p, sofort) {
+  personen.forEach((q) => {
+    const an = q === p;
+    q.li.classList.toggle('ist-offen', an); q.knopf.setAttribute('aria-expanded', String(an));
+    gsap.to(q.stand, { H: an ? LANG() : KURZ, duration: sofort || ruhig ? 0 : 0.6, ease: 'expo.out', overwrite: true, onUpdate: q.zeichne });
+  });
+}
+personen.forEach((p) => p.knopf.addEventListener('click', () => oeffne(p)));
+oeffne(personen[0], true);
 
 // Kopfzeile wird dunkel, sobald das Startbild vorbei ist. Die Knopfleiste am Handy fehlt dort, wo schon ein Buchungsknopf steht.
 const leiste = $('#leiste'), kopf = $('.kopf'), sicht = new Set();
@@ -101,4 +150,4 @@ const io = new IntersectionObserver((es) => {
   leiste.classList.toggle('ist-da', sicht.size === 0);
 }, { rootMargin: '-30% 0px' });
 [$('.start'), $('#termine'), $('#impressum')].forEach((el) => io.observe(el));
-new IntersectionObserver(([x]) => kopf.classList.toggle('ist-fest', !x.isIntersecting), { rootMargin: '-64px 0px 0px' }).observe($('.start h1'));
+new IntersectionObserver(([x]) => kopf.classList.toggle('ist-fest', !x.isIntersecting), { rootMargin: '-64px 0px 0px' }).observe($('.start__block'));

@@ -1,32 +1,39 @@
 import { DATEN } from './daten.js';
-import { pailletten } from './pailletten.js';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+gsap.registerPlugin(ScrollTrigger);
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Farben der drei Kacheln von der bisherigen Website
-const BEERE = [[92, 34, 52], [123, 61, 77], [163, 114, 126], [219, 197, 202], [255, 255, 255]];
-const CHAMPAGNER = [[178, 146, 96], [196, 169, 125], [223, 198, 158], [243, 229, 203], [255, 255, 255]];
-pailletten($('#pailletten-start'), { vorn: BEERE, hinten: CHAMPAGNER, licht: [0.72, 0.1], weich: matchMedia('(min-width: 60.01rem)').matches ? 'links' : null, ruhig });
-
-// Bereiche umschalten
-const tabs = $$('.bereich'), listen = $$('.liste'), preise = $('#preise');
-function zeige(id, fokus) {
-  tabs.forEach((t) => { const an = t.dataset.bereich === id; t.setAttribute('aria-selected', String(an)); t.tabIndex = an ? 0 : -1; if (an && fokus) t.focus(); });
-  listen.forEach((l) => { l.hidden = l.id !== `liste-${id}`; });
-  preise.dataset.farbe = id;
+// Start: die Bilder kommen von beiden Seiten zum Porträt, beim Scrollen wandert der Streifen weiter
+if (!ruhig) {
+  const bilder = $$('#streifen img'), mitte = (bilder.length - 1) / 2;
+  gsap.from(bilder, { x: (i) => (i - mitte) * 260, duration: 1.5, ease: 'expo.out' });
+  gsap.to('#streifen', { xPercent: -7, ease: 'none', scrollTrigger: { trigger: '.start', start: 'top top', end: 'bottom top', scrub: 0.6 } });
 }
-tabs.forEach((t, i) => {
-  t.addEventListener('click', () => {
-    zeige(t.dataset.bereich);
-    if (preise.getBoundingClientRect().top < 0) $('.bereiche__inhalt').scrollIntoView({ behavior: ruhig ? 'auto' : 'smooth' });
-  });
-  t.addEventListener('keydown', (e) => {
-    const n = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-    if (n) { e.preventDefault(); zeige(tabs[(i + n + tabs.length) % tabs.length].dataset.bereich, true); }
-  });
+
+// Wie viel Zeit haben Sie?
+const zahl = $('#zahl'), stand = { min: 60 };
+function zeigeZeit(min) {
+  $$('.zeit__gruppe').forEach((g) => { g.hidden = Number(g.dataset.minuten) !== min; });
+  gsap.to(stand, { min, duration: ruhig ? 0 : 0.7, ease: 'power3.out', overwrite: true, onUpdate: () => { zahl.textContent = Math.round(stand.min); zahl.style.backgroundPosition = `50% ${stand.min}%`; } });
+  if (!ruhig) gsap.from(`.zeit__gruppe[data-minuten="${min}"] .passt`, { y: 18, opacity: 0, duration: 0.45, stagger: 0.05, ease: 'power2.out', clearProps: 'all' });
+}
+$$('input[name="minuten"]').forEach((i) => i.addEventListener('change', () => zeigeZeit(Number(i.value))));
+zeigeZeit(Number($('input[name="minuten"]:checked').value));
+
+// Türen: gehen einmal von selbst auf, danach per Knopf
+$$('.tuer').forEach((t, i) => {
+  const wand = $('.tuer__wand', t), knopf = $('.tuer__knopf', t);
+  const stelle = (auf) => {
+    knopf.setAttribute('aria-expanded', String(auf)); knopf.textContent = auf ? 'Tür schließen' : 'Tür öffnen'; knopf.setAttribute('aria-label', `${knopf.textContent}: ${knopf.dataset.name}`);
+    gsap.to(wand, { xPercent: auf ? (i ? 101 : -101) : 0, autoAlpha: 1, duration: ruhig ? 0 : 1.3, ease: 'power3.inOut', overwrite: true });
+  };
+  stelle(false);
+  knopf.addEventListener('click', () => { warte?.kill(); stelle(knopf.getAttribute('aria-expanded') !== 'true'); });
+  const warte = ScrollTrigger.create({ trigger: t, start: 'center 62%', once: true, onEnter: () => stelle(true) });
 });
-zeige(DATEN.bereiche[0].id);
 
 // Merkliste
 const wunsch = new Map(), form = $('#anfrage'), hilfe = $('#hilfe'), vorschau = $('#vorschau');
@@ -72,11 +79,8 @@ form.addEventListener('submit', (e) => {
   if (LIVE) mail ? location.assign(url) : window.open(url, '_blank', 'noopener');
 });
 
-// Rundgang mit Knöpfen
-const zug = $('#zug');
-$$('[data-zug]').forEach((b) => b.addEventListener('click', () => zug.scrollBy({ left: Number(b.dataset.zug) * zug.clientWidth * 0.7, behavior: ruhig ? 'auto' : 'smooth' })));
-
 const leiste = $('#leiste'), sicht = new Set();
 const io = new IntersectionObserver((es) => { es.forEach((x) => (x.isIntersecting ? sicht.add(x.target) : sicht.delete(x.target))); leiste.classList.toggle('ist-da', sicht.size === 0); }, { rootMargin: '-30% 0px' });
 [$('.start'), $('#termin'), $('#kontakt')].forEach((el) => io.observe(el));
 zeigeListe();
+$$('.bereich').forEach((d) => d.addEventListener('toggle', () => ScrollTrigger.refresh()));

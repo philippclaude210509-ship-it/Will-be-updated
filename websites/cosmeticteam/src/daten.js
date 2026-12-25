@@ -55,16 +55,17 @@ export const DATEN = {
       { titel: 'Haare entfernen, mit Wachs oder Sugaring', klein: [['Oberlippe', 'ab 16 €'], ['Kinn', 'ab 16 €'], ['Achseln', 'ab 19 €'], ['Bikini-Zone', 'ab 19 €'], ['Intim komplett', '39 €'], ['Beine bis Knie', 'ab 37 €'], ['Oberschenkel', 'ab 29 €'], ['Beine komplett', 'ab 52 €'], ['Brust', 'ab 39 €'], ['Rücken', 'ab 39 €'], ['Brust und Rücken', 'ab 71 €']] },
     ] },
   ],
+  // Bilderstreifen im Start, das Porträt steht in der Mitte
+  streifen: [
+    { bild: 'empfang', b: 800, h: 533, text: 'Empfang mit Holzstapel' },
+    { bild: 'birken', b: 800, h: 480, text: 'Beleuchtete Birkenstämme im Flur' },
+    { bild: 'portraet', b: 800, h: 533, text: 'Lachende Frau mit langen roten Haaren am Tisch auf der Terrasse' },
+    { bild: 'ruheraum', b: 800, h: 577, text: 'Behandlungsraum mit Liegestuhl' },
+    { bild: 'sessel', b: 800, h: 533, text: 'Zwei graue Sessel mit Fell' },
+  ],
   // Zuordnung der Raumnamen zu den Fotos ist aus der Reihenfolge der alten Galerie geschlossen, bitte bestätigen lassen.
-  rundgang: [
-    { bild: 'empfang', b: 800, h: 533, text: 'Der Empfang' },
-    { bild: 'birken', b: 800, h: 480, text: 'Birken im Flur' },
-    { bild: 'schildglueck', b: 800, h: 533, text: 'Hinter dieser Tür: Glückszeit' },
-    { bild: 'glueckszeit', b: 800, h: 533, text: 'Liege, Kerzenlicht, Orchidee' },
-    { bild: 'schildsonne', b: 800, h: 533, text: 'Und nebenan: Sonnenreich' },
-    { bild: 'sonnenreich', b: 719, h: 600, text: 'Behandeln bei Tageslicht' },
-    { bild: 'ruheraum', b: 800, h: 577, text: 'Zurücklehnen' },
-    { bild: 'sessel', b: 800, h: 533, text: 'Platz zum Ankommen' },
-    { bild: 'terrasse', b: 800, h: 533, text: 'Die Terrasse mit Feuerkorb' },
+  tueren: [
+    { id: 'glueck', name: 'Glückszeit', schild: 'schildglueck', bild: 'glueckszeit', b: 800, h: 533, text: 'Liege vor dem großen Fenster' },
+    { id: 'sonne', name: 'Sonnenreich', schild: 'schildsonne', bild: 'sonnenreich', b: 719, h: 600, text: 'Behandlungsstuhl im Tageslicht' },
   ],
 };
